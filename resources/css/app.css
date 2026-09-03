@@ -1,0 +1,49 @@
+@import 'tailwindcss';
+@import '../../vendor/livewire/flux/dist/flux.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../../vendor/livewire/flux/stubs/**/*.blade.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --color-ink: #102235;
+    --color-coral: #f06b4e;
+    --color-coral-dark: #d9583d;
+    --color-mint: #eaf7f1;
+    --color-sand: #f8f5ee;
+    --color-sun: #f6c85f;
+    --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        background: #f8f5ee;
+        color: #102235;
+    }
+}
+
+@layer components {
+    .container-shell {
+        @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+    }
+
+    .eyebrow {
+        @apply text-xs font-bold uppercase tracking-[0.18em] text-coral;
+    }
+
+    .soft-card {
+        @apply rounded-[1.75rem] border border-ink/8 bg-white shadow-[0_18px_60px_rgba(16,34,53,0.07)];
+    }
+
+    .focus-ring {
+        @apply focus:outline-none focus:ring-4 focus:ring-coral/20;
+    }
+}
