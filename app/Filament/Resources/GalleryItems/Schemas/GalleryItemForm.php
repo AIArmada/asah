@@ -15,18 +15,18 @@ class GalleryItemForm
         return $schema
             ->components([
                 TextInput::make('title')
-                    ->label('Tajuk')
+                    ->label('Field note title')
                     ->required()
                     ->maxLength(255),
                 TextInput::make('image_url')
-                    ->label('URL gambar')
+                    ->label('AI training image URL')
                     ->url()
                     ->required()
                     ->maxLength(2048),
                 DatePicker::make('event_date')
-                    ->label('Tarikh event'),
+                    ->label('Event date'),
                 TextInput::make('sort_order')
-                    ->label('Susunan')
+                    ->label('Sort order')
                     ->numeric()
                     ->minValue(0)
                     ->default(0)

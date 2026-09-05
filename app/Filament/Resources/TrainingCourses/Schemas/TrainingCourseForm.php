@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\TrainingCourses\Schemas;
 
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -15,10 +16,10 @@ class TrainingCourseForm
     {
         return $schema
             ->components([
-                Section::make('Maklumat kursus')
+                Section::make('AI training course')
                     ->schema([
                         TextInput::make('title')
-                            ->label('Tajuk')
+                            ->label('Title')
                             ->required()
                             ->maxLength(255),
                         TextInput::make('slug')
@@ -27,48 +28,90 @@ class TrainingCourseForm
                             ->unique(ignoreRecord: true)
                             ->maxLength(255),
                         TextInput::make('category')
-                            ->label('Kategori')
+                            ->label('AI topic')
                             ->maxLength(255),
                         Select::make('level')
-                            ->label('Tahap')
+                            ->label('Level')
                             ->options([
                                 'beginner' => 'Beginner friendly',
                                 'intermediate' => 'Intermediate',
                             ])
                             ->required(),
                         Textarea::make('short_description')
-                            ->label('Ringkasan')
+                            ->label('Short description')
                             ->required()
                             ->maxLength(500)
                             ->columnSpanFull(),
                         Textarea::make('description')
-                            ->label('Penerangan penuh')
+                            ->label('Full description')
                             ->required()
                             ->rows(8)
                             ->columnSpanFull(),
+                        Repeater::make('modules')
+                            ->label('Course modules')
+                            ->schema([
+                                TextInput::make('title')
+                                    ->label('Module title')
+                                    ->required(),
+                                Textarea::make('description')
+                                    ->label('Module description')
+                                    ->required()
+                                    ->rows(3),
+                            ])
+                            ->itemLabel(fn (array $state): ?string => $state['title'] ?? null)
+                            ->addActionLabel('Add module')
+                            ->collapsible()
+                            ->defaultItems(0)
+                            ->columnSpanFull(),
+                        Repeater::make('outcomes')
+                            ->label('Participant outcomes')
+                            ->simple(TextInput::make('outcome')->required())
+                            ->addActionLabel('Add outcome')
+                            ->defaultItems(0)
+                            ->columnSpanFull(),
+                        Repeater::make('gallery')
+                            ->label('Course visual playbook')
+                            ->schema([
+                                TextInput::make('path')
+                                    ->label('Local image path or URL')
+                                    ->required()
+                                    ->maxLength(2048),
+                                TextInput::make('alt')
+                                    ->label('Alt text')
+                                    ->required()
+                                    ->maxLength(255),
+                                TextInput::make('caption')
+                                    ->label('Caption')
+                                    ->maxLength(500),
+                            ])
+                            ->itemLabel(fn (array $state): ?string => $state['caption'] ?? $state['alt'] ?? null)
+                            ->addActionLabel('Add visual')
+                            ->collapsible()
+                            ->defaultItems(0)
+                            ->columnSpanFull(),
                     ])
                     ->columns(2),
-                Section::make('Harga & penerbitan')
+                Section::make('Delivery & publishing')
                     ->schema([
                         TextInput::make('duration_hours')
-                            ->label('Tempoh (jam)')
+                            ->label('Duration (hours)')
                             ->numeric()
                             ->step(0.5)
                             ->minValue(0.5)
                             ->required(),
                         TextInput::make('price_per_pax')
-                            ->label('Harga per pax')
+                            ->label('Price per person')
                             ->numeric()
                             ->prefix('RM')
                             ->minValue(0)
-                            ->required(),
+                            ->placeholder('To be announced')
+                            ->helperText('Leave blank while the public price is being confirmed.'),
                         TextInput::make('hero_image_url')
-                            ->label('URL gambar utama')
-                            ->url()
+                            ->label('AI training hero image path or URL')
                             ->maxLength(2048)
                             ->columnSpanFull(),
                         Toggle::make('is_featured')
-                            ->label('Paparkan sebagai featured'),
+                            ->label('Show as featured AI training'),
                         Toggle::make('is_published')
                             ->label('Published')
                             ->default(true),

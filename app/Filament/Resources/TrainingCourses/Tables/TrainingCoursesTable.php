@@ -16,19 +16,19 @@ class TrainingCoursesTable
         return $table
             ->columns([
                 TextColumn::make('title')
-                    ->label('Kursus')
+                    ->label('AI course')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('category')
-                    ->label('Kategori')
+                    ->label('Topic')
                     ->badge()
                     ->toggleable(),
                 TextColumn::make('price_per_pax')
-                    ->label('Harga / pax')
+                    ->label('Price / person')
                     ->money('MYR')
                     ->sortable(),
                 TextColumn::make('sessions_count')
-                    ->label('Sesi')
+                    ->label('Upcoming sessions')
                     ->counts('sessions'),
                 IconColumn::make('is_featured')
                     ->label('Featured')

@@ -43,6 +43,6 @@ class CourseShow extends Component
     public function render(): View
     {
         return view('livewire.course-show')
-            ->layout('layouts.app', ['title' => $this->course->title]);
+            ->layout('layouts.app', ['title' => $this->course->title.' | AI Training | Asah']);
     }
 }

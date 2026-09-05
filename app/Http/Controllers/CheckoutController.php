@@ -11,6 +11,7 @@ class CheckoutController extends Controller
     {
         $enrollment->load('courseSession.trainingCourse');
 
-        return view('checkout.confirmation', compact('enrollment'));
+        return view('checkout.confirmation', compact('enrollment'))
+            ->with('title', 'Registration Confirmed | AI Training | Asah');
     }
 }

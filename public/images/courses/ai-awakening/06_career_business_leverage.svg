@@ -1,0 +1,9 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="bg" x1="34" y1="33" x2="222" y2="221"><stop stop-color="#EDE9FE"/><stop offset=".45" stop-color="#D1FAE5"/><stop offset="1" stop-color="#FFE4E6"/></linearGradient><linearGradient id="growth" x1="64" y1="190" x2="190" y2="57"><stop stop-color="#14B8A6"/><stop offset=".32" stop-color="#3B82F6"/><stop offset=".67" stop-color="#F43F5E"/><stop offset="1" stop-color="#F59E0B"/></linearGradient><filter id="shadow"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#10233F" flood-opacity=".16"/></filter></defs>
+  <circle cx="128" cy="128" r="104" fill="url(#bg)" filter="url(#shadow)"/><circle cx="128" cy="128" r="104" stroke="#fff" stroke-width="8" opacity=".85"/>
+  <path d="M64 188h128" stroke="#10233F" stroke-width="10" stroke-linecap="round" opacity=".75"/>
+  <path d="M76 188v-30h24v30M116 188v-55h24v55M156 188v-82h24v82" fill="#fff" stroke="url(#growth)" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M70 139c35-10 68-34 98-74" stroke="url(#growth)" stroke-width="12" stroke-linecap="round"/>
+  <path d="M143 67h27v27" stroke="url(#growth)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M62 80l7 7 7-7-7-7-7 7ZM194 123l7 7 7-7-7-7-7 7Z" stroke="#FFB000" stroke-width="5" stroke-linejoin="round"/>
+</svg>

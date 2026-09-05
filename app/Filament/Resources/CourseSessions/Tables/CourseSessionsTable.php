@@ -16,7 +16,7 @@ class CourseSessionsTable
         return $table
             ->columns([
                 TextColumn::make('trainingCourse.title')
-                    ->label('Kursus')
+                    ->label('AI course')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('mode')
@@ -24,19 +24,19 @@ class CourseSessionsTable
                     ->badge()
                     ->formatStateUsing(fn ($state): string => $state instanceof SessionMode ? $state->label() : (string) $state),
                 TextColumn::make('starts_at')
-                    ->label('Mula')
+                    ->label('Starts at')
                     ->dateTime('d M Y, g:i A')
                     ->sortable(),
                 TextColumn::make('location')
-                    ->label('Lokasi')
+                    ->label('Location')
                     ->limit(32),
                 TextColumn::make('capacity')
-                    ->label('Kapasiti')
+                    ->label('Capacity')
                     ->sortable(),
                 TextColumn::make('is_active')
                     ->label('Status')
                     ->badge()
-                    ->formatStateUsing(fn (bool $state): string => $state ? 'Aktif' : 'Tidak aktif')
+                    ->formatStateUsing(fn (bool $state): string => $state ? 'Active' : 'Inactive')
                     ->color(fn (bool $state): string => $state ? 'success' : 'gray'),
             ])
             ->recordActions([

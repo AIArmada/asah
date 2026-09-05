@@ -1,0 +1,9 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="bg" x1="42" y1="38" x2="215" y2="220"><stop stop-color="#E0FFE9"/><stop offset=".5" stop-color="#E0F2FE"/><stop offset="1" stop-color="#FFE1E8"/></linearGradient><linearGradient id="rocket" x1="67" y1="185" x2="185" y2="66"><stop stop-color="#00C853"/><stop offset=".35" stop-color="#00B8FF"/><stop offset=".7" stop-color="#8B5CF6"/><stop offset="1" stop-color="#FF477E"/></linearGradient><filter id="shadow"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#10233F" flood-opacity=".16"/></filter></defs>
+  <circle cx="128" cy="128" r="104" fill="url(#bg)" filter="url(#shadow)"/><circle cx="128" cy="128" r="104" stroke="#fff" stroke-width="8" opacity=".85"/>
+  <path d="M91 154l-23 23M108 174l-18 34M82 137l-34 18" stroke="#FF8A00" stroke-width="10" stroke-linecap="round"/>
+  <path d="M91 130c23-52 58-75 104-78-3 45-26 82-78 105l-26-27Z" stroke="url(#rocket)" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M83 137l-22-1 28-31 17 17M117 169l1 24 31-29-17-17" fill="#fff" stroke="url(#rocket)" stroke-width="10" stroke-linejoin="round"/>
+  <circle cx="150" cy="97" r="15" fill="#fff" stroke="#00B8FF" stroke-width="9"/>
+  <path d="M53 78l7 7 7-7-7-7-7 7ZM179 178l8 8 8-8-8-8-8 8Z" stroke="#8B5CF6" stroke-width="5" stroke-linejoin="round"/>
+</svg>

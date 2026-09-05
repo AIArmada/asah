@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CourseSession;
-use App\Models\GalleryItem;
+use App\Models\TrainingEvent;
 use App\Models\TrainingCourse;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
@@ -19,6 +19,13 @@ class TrainingController extends Controller
                 ->where('is_active', true)
                 ->where('starts_at', '>', now())
                 ->orderBy('starts_at')])
+            ->orderByRaw("CASE
+                WHEN slug = 'ai-data-masterclass' THEN 0
+                WHEN slug = 'ai-awakening' THEN 1
+                WHEN slug = 'ai-brand-makeover-101' THEN 2
+                ELSE 3
+            END")
+            ->orderBy('title')
             ->take(3)
             ->get();
 
@@ -31,13 +38,15 @@ class TrainingController extends Controller
             ->take(4)
             ->get();
 
-        $galleryItems = GalleryItem::query()
-            ->where('is_published', true)
-            ->orderBy('sort_order')
-            ->latest('event_date')
-            ->take(6)
+        $featuredPastTrainings = TrainingEvent::query()
+            ->published()
+            ->where('is_featured', true)
+            ->with(['media' => fn ($query) => $query->where('is_published', true)])
+            ->orderByDesc('event_date')
+            ->take(3)
             ->get();
 
-        return view('home', compact('featuredCourses', 'upcomingSessions', 'galleryItems'));
+        return view('home', compact('featuredCourses', 'upcomingSessions', 'featuredPastTrainings'))
+            ->with('title', 'Asah | AI Training for Real Work');
     }
 }

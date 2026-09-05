@@ -1,0 +1,8 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs><radialGradient id="bg" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(86 67) rotate(50) scale(204)"><stop stop-color="#FFF5B8"/><stop offset=".45" stop-color="#C9F7FF"/><stop offset="1" stop-color="#E7D9FF"/></radialGradient><linearGradient id="bulb" x1="81" y1="67" x2="176" y2="190"><stop stop-color="#FFD600"/><stop offset=".45" stop-color="#00D1FF"/><stop offset="1" stop-color="#7C3AED"/></linearGradient><filter id="shadow"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#10233F" flood-opacity=".16"/></filter></defs>
+  <circle cx="128" cy="128" r="104" fill="url(#bg)" filter="url(#shadow)"/><circle cx="128" cy="128" r="104" stroke="#fff" stroke-width="8" opacity=".85"/>
+  <path d="M128 57v19M80 78l13 14M176 78l-13 14M58 128h18M180 128h18" stroke="url(#bulb)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M95 125c0-22 15-39 33-39s33 17 33 39c0 15-8 25-18 35-4 4-5 8-5 13h-20c0-5-2-9-5-13-10-10-18-20-18-35Z" stroke="url(#bulb)" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M111 190h34M116 210h24" stroke="#FF6B35" stroke-width="11" stroke-linecap="round"/>
+  <path d="M115 143c6-10 20-10 26 0" stroke="#00AEEF" stroke-width="8" stroke-linecap="round"/>
+</svg>

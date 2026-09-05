@@ -17,14 +17,14 @@ class GalleryItemsTable
         return $table
             ->columns([
                 ImageColumn::make('image_url')
-                    ->label('Gambar')
+                    ->label('Image')
                     ->square(),
                 TextColumn::make('title')
-                    ->label('Tajuk')
+                    ->label('Title')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('event_date')
-                    ->label('Tarikh')
+                    ->label('Date')
                     ->date('d M Y')
                     ->sortable(),
                 IconColumn::make('is_published')

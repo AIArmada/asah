@@ -11,46 +11,54 @@ use Filament\Schemas\Schema;
 
 class CourseSessionForm
 {
-    public static function configure(Schema $schema): Schema
+    public static function configure(Schema $schema, bool $includeCourse = true): Schema
     {
-        return $schema
-            ->components([
+        $components = [
+            Select::make('mode')
+                ->label('AI delivery format')
+                ->options(collect(SessionMode::cases())->mapWithKeys(fn (SessionMode $mode): array => [$mode->value => $mode->label()]))
+                ->required(),
+            DateTimePicker::make('starts_at')
+                ->label('Starts at')
+                ->seconds(false)
+                ->required(),
+            DateTimePicker::make('ends_at')
+                ->label('Ends at')
+                ->seconds(false)
+                ->after('starts_at')
+                ->required(),
+            TextInput::make('location')
+                ->label('Location')
+                ->placeholder('Online via Zoom / venue address')
+                ->maxLength(255),
+            TextInput::make('meeting_url')
+                ->label('Online meeting URL')
+                ->url()
+                ->maxLength(2048),
+            TextInput::make('capacity')
+                ->label('Places available')
+                ->numeric()
+                ->minValue(1)
+                ->required()
+                ->default(20),
+            Toggle::make('is_active')
+                ->label('Active session')
+                ->default(true),
+        ];
+
+        if ($includeCourse) {
+            array_unshift(
+                $components,
                 Select::make('training_course_id')
-                    ->label('Kursus')
+                    ->label('AI course')
                     ->relationship('trainingCourse', 'title')
                     ->searchable()
                     ->preload()
                     ->required(),
-                Select::make('mode')
-                    ->label('Format')
-                    ->options(collect(SessionMode::cases())->mapWithKeys(fn (SessionMode $mode): array => [$mode->value => $mode->label()]))
-                    ->required(),
-                DateTimePicker::make('starts_at')
-                    ->label('Mula')
-                    ->seconds(false)
-                    ->required(),
-                DateTimePicker::make('ends_at')
-                    ->label('Tamat')
-                    ->seconds(false)
-                    ->after('starts_at')
-                    ->required(),
-                TextInput::make('location')
-                    ->label('Lokasi')
-                    ->placeholder('Online via Zoom / alamat venue')
-                    ->maxLength(255),
-                TextInput::make('meeting_url')
-                    ->label('Meeting URL')
-                    ->url()
-                    ->maxLength(2048),
-                TextInput::make('capacity')
-                    ->label('Kapasiti')
-                    ->numeric()
-                    ->minValue(1)
-                    ->required()
-                    ->default(20),
-                Toggle::make('is_active')
-                    ->label('Sesi aktif')
-                    ->default(true),
-            ]);
+            );
+        }
+
+        return $schema
+            ->components($components);
     }
 }

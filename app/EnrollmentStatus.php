@@ -11,9 +11,9 @@ enum EnrollmentStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Pending => 'Menunggu bayaran',
-            self::Paid => 'Disahkan',
-            self::Cancelled => 'Dibatalkan',
+            self::Pending => 'Awaiting payment',
+            self::Paid => 'Confirmed',
+            self::Cancelled => 'Cancelled',
         };
     }
 }

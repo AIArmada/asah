@@ -20,6 +20,14 @@ class GalleryItemResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
+    protected static ?string $navigationLabel = 'Field Notes';
+
+    protected static ?string $modelLabel = 'AI field note';
+
+    protected static ?string $pluralModelLabel = 'AI field notes';
+
+    protected static \UnitEnum|string|null $navigationGroup = 'Proof & past AI';
+
     public static function form(Schema $schema): Schema
     {
         return GalleryItemForm::configure($schema);

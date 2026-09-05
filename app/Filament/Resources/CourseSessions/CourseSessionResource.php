@@ -18,6 +18,14 @@ class CourseSessionResource extends Resource
 {
     protected static ?string $model = CourseSession::class;
 
+    protected static ?string $navigationLabel = 'Upcoming AI Sessions';
+
+    protected static ?string $modelLabel = 'AI training session';
+
+    protected static ?string $pluralModelLabel = 'AI training sessions';
+
+    protected static \UnitEnum|string|null $navigationGroup = 'AI training';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     public static function form(Schema $schema): Schema

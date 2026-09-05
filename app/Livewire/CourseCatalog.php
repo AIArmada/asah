@@ -63,6 +63,6 @@ class CourseCatalog extends Component
             ->pluck('category');
 
         return view('livewire.course-catalog', compact('courses', 'categories'))
-            ->layout('layouts.app', ['title' => 'Kursus AI']);
+            ->layout('layouts.app', ['title' => 'AI Training | Asah']);
     }
 }

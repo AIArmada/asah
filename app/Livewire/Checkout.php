@@ -62,7 +62,7 @@ class Checkout extends Component
 
             if (! $session->isAvailable((int) $data['pax'])) {
                 throw ValidationException::withMessages([
-                    'pax' => 'Slot untuk sesi ini sudah tidak mencukupi. Sila pilih jumlah peserta yang lain.',
+                    'pax' => 'This session no longer has enough availability. Please choose a different number of participants.',
                 ]);
             }
 
@@ -103,6 +103,6 @@ class Checkout extends Component
     public function render(): View
     {
         return view('livewire.checkout')
-            ->layout('layouts.app', ['title' => 'Daftar '.$this->session->trainingCourse->title]);
+            ->layout('layouts.app', ['title' => 'Register '.$this->session->trainingCourse->title.' | Asah']);
     }
 }

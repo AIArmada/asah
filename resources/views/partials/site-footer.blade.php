@@ -1,26 +1,25 @@
-<footer class="border-t border-ink/8 bg-ink text-white">
-    <div class="container-shell grid gap-10 py-14 sm:grid-cols-[1.4fr_1fr_1fr]">
+<footer class="site-footer">
+    <div class="container-shell site-footer__grid">
         <div>
-            <div class="mb-4 flex items-center gap-3">
-                <span class="grid size-9 place-items-center rounded-xl bg-coral text-xs font-bold tracking-[0.12em]">A.</span>
-                <span class="text-xl font-bold">asah</span>
+            <div class="mb-5 flex items-center gap-3">
+                <span class="site-brand__mark"><x-asah-mark class="size-6" /></span>
+                <span class="site-brand__name">asah</span>
             </div>
-            <p class="max-w-xs text-sm leading-7 text-white/60">Belajar AI dengan cara yang praktikal, manusiawi dan terus boleh dipakai dalam kerja sebenar.</p>
+            <p class="site-footer__copy">An AI learning space for people who refuse to stop at the old way — and believe the future can be built with intention.</p>
         </div>
         <div>
-            <p class="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-white/40">Explore</p>
-            <div class="space-y-3 text-sm text-white/70">
-                <a href="{{ route('courses.index') }}" wire:navigate class="block transition hover:text-white">Semua kursus</a>
-                <a href="{{ route('home') }}#gallery" class="block transition hover:text-white">Galeri training</a>
+            <p class="site-footer__label">Explore</p>
+            <div class="site-footer__links">
+                <a href="{{ route('courses.index') }}" wire:navigate>AI training</a>
+                <a href="{{ route('why-asah') }}" wire:navigate>Why Asah</a>
+                <a href="{{ route('past-trainings.index') }}" wire:navigate>Past AI stories</a>
             </div>
         </div>
         <div id="contact">
-            <p class="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-white/40">Untuk organisasi</p>
-            <p class="text-sm leading-7 text-white/70">Perlukan sesi khas untuk team? Hubungi kami untuk reka training yang sesuai.</p>
-            <a href="mailto:hello@asah.test" class="mt-3 inline-block text-sm font-bold text-sun hover:underline">hello@asah.test</a>
+            <p class="site-footer__label">For organizations</p>
+            <p class="site-footer__copy">Need a custom AI training experience for your team? Let’s build the right format for your workplace.</p>
+            <a href="mailto:hello@asah.test" class="mt-4 inline-block text-sm font-bold text-[#e1f16b] hover:text-white">hello@asah.test ↗</a>
         </div>
     </div>
-    <div class="container-shell border-t border-white/10 py-5 text-xs text-white/40">
-        © {{ now()->year }} Asah. Dibina untuk kerja yang lebih bermakna.
-    </div>
+    <div class="container-shell site-footer__bottom">© {{ now()->year }} Asah. Keep making better possible.</div>
 </footer>

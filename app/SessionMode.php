@@ -11,15 +11,15 @@ enum SessionMode: string
     {
         return match ($this) {
             self::Online => 'Online',
-            self::Offline => 'Bersemuka',
+            self::Offline => 'In person',
         };
     }
 
     public function description(): string
     {
         return match ($this) {
-            self::Online => 'Belajar dari mana-mana sahaja',
-            self::Offline => 'Sesi fizikal dengan fasilitator',
+            self::Online => 'Learn from anywhere',
+            self::Offline => 'In-person session with a facilitator',
         };
     }
 }

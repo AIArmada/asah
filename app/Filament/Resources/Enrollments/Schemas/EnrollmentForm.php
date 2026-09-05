@@ -15,7 +15,7 @@ class EnrollmentForm
         return $schema
             ->components([
                 Select::make('course_session_id')
-                    ->label('Sesi')
+                    ->label('AI training session')
                     ->relationship('courseSession', 'id')
                     ->getOptionLabelFromRecordUsing(fn ($record): string => $record->trainingCourse->title.' · '.$record->starts_at->format('d M Y, g:i A'))
                     ->searchable()
@@ -26,7 +26,7 @@ class EnrollmentForm
                     ->disabled()
                     ->dehydrated(),
                 TextInput::make('name')
-                    ->label('Nama')
+                    ->label('Name')
                     ->required()
                     ->maxLength(120),
                 TextInput::make('email')
@@ -35,24 +35,24 @@ class EnrollmentForm
                     ->required()
                     ->maxLength(120),
                 TextInput::make('phone')
-                    ->label('Telefon')
+                    ->label('Phone')
                     ->required()
                     ->maxLength(30),
                 TextInput::make('company')
-                    ->label('Organisasi')
+                    ->label('Organization')
                     ->maxLength(120),
                 TextInput::make('pax')
-                    ->label('Pax')
+                    ->label('Participants')
                     ->numeric()
                     ->minValue(1)
                     ->required(),
                 TextInput::make('unit_price')
-                    ->label('Harga unit')
+                    ->label('Unit price')
                     ->numeric()
                     ->prefix('RM')
                     ->required(),
                 TextInput::make('total_amount')
-                    ->label('Jumlah')
+                    ->label('Total amount')
                     ->numeric()
                     ->prefix('RM')
                     ->required(),
@@ -61,7 +61,7 @@ class EnrollmentForm
                     ->options(collect(EnrollmentStatus::cases())->mapWithKeys(fn (EnrollmentStatus $status): array => [$status->value => $status->label()]))
                     ->required(),
                 Select::make('payment_status')
-                    ->label('Status bayaran')
+                    ->label('Payment status')
                     ->options([
                         'pending' => 'Pending',
                         'paid' => 'Paid',
@@ -69,13 +69,13 @@ class EnrollmentForm
                     ])
                     ->required(),
                 TextInput::make('payment_method')
-                    ->label('Kaedah bayaran')
+                    ->label('Payment method')
                     ->maxLength(50),
                 TextInput::make('payment_reference')
                     ->label('Payment reference')
                     ->maxLength(120),
                 Textarea::make('notes')
-                    ->label('Nota')
+                    ->label('Notes')
                     ->rows(4)
                     ->columnSpanFull(),
             ]);

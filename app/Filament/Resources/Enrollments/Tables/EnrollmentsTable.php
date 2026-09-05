@@ -20,21 +20,21 @@ class EnrollmentsTable
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('name')
-                    ->label('Peserta')
+                    ->label('Participant')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('courseSession.trainingCourse.title')
-                    ->label('Kursus')
+                    ->label('AI course')
                     ->searchable(),
                 TextColumn::make('courseSession.starts_at')
-                    ->label('Sesi')
+                    ->label('AI session')
                     ->dateTime('d M Y, g:i A')
                     ->sortable(),
                 TextColumn::make('pax')
-                    ->label('Pax')
+                    ->label('Participants')
                     ->sortable(),
                 TextColumn::make('total_amount')
-                    ->label('Jumlah')
+                    ->label('Total')
                     ->money('MYR')
                     ->sortable(),
                 TextColumn::make('status')

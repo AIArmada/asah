@@ -20,6 +20,14 @@ class EnrollmentResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
+    protected static ?string $navigationLabel = 'AI Enrollments';
+
+    protected static ?string $modelLabel = 'AI enrollment';
+
+    protected static ?string $pluralModelLabel = 'AI enrollments';
+
+    protected static \UnitEnum|string|null $navigationGroup = 'AI training';
+
     public static function form(Schema $schema): Schema
     {
         return EnrollmentForm::configure($schema);
