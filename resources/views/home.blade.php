@@ -3,6 +3,7 @@
 @section('content')
     @php($heroSession = $upcomingSessions->first())
     @php($heroEvent = $featuredPastTrainings->first())
+    @php($heroMedia = $heroEvent?->featuredMedia)
 
     <section class="cinema-hero cinema-hero--portal">
         <div class="hero-art" aria-hidden="true">
@@ -164,9 +165,9 @@
     @if ($featuredPastTrainings->isNotEmpty())
         @php($featuredEvent = $featuredPastTrainings->first())
         <section class="past-training-home">
-            @if ($featuredEvent?->featuredMedia?->media_type === 'image')
+            @if ($heroMedia?->media_type === 'image')
                 <div class="past-training-home__backdrop" aria-hidden="true">
-                    <img src="{{ route('past-trainings.media', [$featuredEvent, $featuredEvent->featuredMedia]) }}" alt="" data-parallax="0.06">
+                    <img src="{{ route('past-trainings.media', [$featuredEvent, $heroMedia]) }}" alt="" data-parallax="0.06">
                 </div>
             @endif
             <div class="container-shell">
@@ -176,10 +177,11 @@
                 </div>
                 <div class="past-training-home-grid {{ $featuredPastTrainings->count() === 1 ? 'past-training-home-grid--feature' : '' }}" data-reveal>
                     @foreach ($featuredPastTrainings as $event)
+                        @php($eventMedia = $event->featuredMedia)
                         <a href="{{ route('past-trainings.show', $event) }}" class="past-training-home-card">
                             <div class="past-training-home-card__visual">
-                                @if ($event->featuredMedia?->media_type === 'image')
-                                    <img src="{{ route('past-trainings.media', [$event, $event->featuredMedia]) }}" alt="{{ $event->featuredMedia->alt_text ?: $event->title }}" loading="lazy">
+                                @if ($eventMedia?->media_type === 'image')
+                                    <img src="{{ route('past-trainings.media', [$event, $eventMedia]) }}" alt="{{ $eventMedia->alt_text ?: $event->title }}" loading="lazy">
                                 @else
                                     <div class="past-training-card__placeholder"><span>Asah<br>in action</span></div>
                                 @endif
@@ -210,7 +212,7 @@
             <div><p class="eyebrow text-[#d76542]">Your next move</p><h2 class="mt-4">One question can<br><em>change how you work.</em></h2></div>
             <div class="home-cta-actions">
                 <a href="{{ route('courses.index') }}" wire:navigate class="button-dark">Explore public sessions <span aria-hidden="true">↗</span></a>
-                <a href="mailto:hello@asah.test" class="home-cta-link">Bring Asah to your team <span aria-hidden="true">↗</span></a>
+                <a href="mailto:{{ config('services.asah.contact_email') }}" class="home-cta-link">Bring Asah to your team <span aria-hidden="true">↗</span></a>
             </div>
         </div>
     </section>

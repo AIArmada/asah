@@ -42,11 +42,15 @@ Panel admin tersedia di /admin.
 
 ## Payment
 
-Checkout menggunakan CHIP Collect melalui `aiarmada/checkout` dan `aiarmada/chip`. Tetapkan `CHIP_ENVIRONMENT=sandbox`, `CHIP_COLLECT_API_KEY` dan `CHIP_COLLECT_BRAND_ID` untuk ujian sandbox, kemudian daftarkan webhook CHIP kepada:
+Checkout uses CHIP Collect through `aiarmada/checkout` and `aiarmada/chip`. Set `CHIP_ENVIRONMENT=sandbox`, `CHIP_COLLECT_API_KEY` and `CHIP_COLLECT_BRAND_ID` for sandbox testing, then register the CHIP webhook at:
 
        https://your-domain.example/chip/webhooks
 
-Signature webhook wajib diaktifkan. `CHIP_COLLECT_WEBHOOK_PUBLIC_KEYS` menerima JSON mapping webhook ID kepada public key yang diberikan CHIP. Selepas bayaran berjaya, callback CHIP menggunakan sesi browser untuk membuka `/confirmation-session/{order_id}`; checkout terus yang selesai dalam browser menggunakan pautan pengesahan bertandatangan di `/confirmation/{order}`.
+Webhook signature verification must remain enabled with `CHIP_WEBHOOK_VERIFY_SIGNATURE=true`. `CHIP_COLLECT_WEBHOOK_PUBLIC_KEYS` must contain a JSON object mapping each CHIP webhook ID to the public key supplied by CHIP, for example `{"webhook-id":"public-key"}`. Replace the placeholder before deployment; an empty or placeholder mapping is not a valid production configuration.
+
+After payment, the browser callback opens `/confirmation-session/{order_id}`. A checkout completed directly in the browser uses the signed `/confirmation/{order}` URL. Public website routes use English path segments, including `/courses`, `/checkout`, `/confirmation`, and `/past-trainings`.
+
+The public website is currently English-only. Set `ASAH_CONTACT_EMAIL` to the address shown in the site footer and course interest links.
 
 ## Tests
 

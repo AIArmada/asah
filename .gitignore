@@ -6,6 +6,9 @@
 .phpactor.json
 .phpunit.result.cache
 /.codex
+/bootstrap/cache/*.php
+/bootstrap/cache/*.json
+!/bootstrap/cache/.gitignore
 /.cursor/
 /.idea
 /.nova

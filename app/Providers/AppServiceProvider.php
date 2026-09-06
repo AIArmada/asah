@@ -6,10 +6,14 @@ namespace App\Providers;
 
 use AIArmada\Events\Models\Event;
 use AIArmada\Events\Models\EventOccurrence;
+use App\Models\TrainingEvent;
+use App\Models\User;
 use App\Observers\EventObserver;
 use App\Observers\OccurrenceObserver;
+use App\Policies\TrainingEventPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -28,6 +32,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::before(function (?User $user, string $ability): ?bool {
+            return $user?->isAdmin() === true ? true : null;
+        });
+        Gate::policy(TrainingEvent::class, TrainingEventPolicy::class);
+
         RateLimiter::for('checkout', fn (Request $request): Limit => Limit::perMinute(10)->by($request->ip()));
         RateLimiter::for('confirmation', fn (Request $request): Limit => Limit::perMinute(30)->by($request->ip()));
         RateLimiter::for('media', fn (Request $request): Limit => Limit::perMinute(120)->by($request->ip()));

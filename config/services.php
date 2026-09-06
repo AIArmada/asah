@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'asah' => [
+        'contact_email' => env('ASAH_CONTACT_EMAIL', 'hello@asah.ai'),
+    ],
+
 ];

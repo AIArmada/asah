@@ -9,6 +9,7 @@ use App\Support\EventPresenter;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -65,12 +66,17 @@ class CourseCatalog extends Component
 
         $courses = $events->through(fn (Event $event): EventPresenter => new EventPresenter($event));
 
+        $categoryExpression = DB::connection()->getDriverName() === 'pgsql'
+            ? "metadata->>'category'"
+            : "json_extract(metadata, '$.category')";
+
         $categories = EventPresenter::activeQuery()
-            ->get(['metadata'])
-            ->map(fn (Event $event): mixed => is_array($event->metadata) ? ($event->metadata['category'] ?? null) : null)
+            ->whereNotNull('metadata->category')
+            ->selectRaw("{$categoryExpression} as category")
+            ->distinct()
+            ->orderBy('category')
+            ->pluck('category')
             ->filter(fn (mixed $category): bool => is_string($category) && $category !== '')
-            ->unique()
-            ->sort()
             ->values();
 
         return view('livewire.course-catalog', compact('courses', 'categories'))

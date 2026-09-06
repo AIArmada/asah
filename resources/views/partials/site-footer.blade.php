@@ -18,7 +18,7 @@
         <div id="contact">
             <p class="site-footer__label">For organizations</p>
             <p class="site-footer__copy">Need a custom AI training experience for your team? Let’s build the right format for your workplace.</p>
-            <a href="mailto:hello@asah.test" class="mt-4 inline-block text-sm font-bold text-[#e1f16b] hover:text-white">hello@asah.test ↗</a>
+            <a href="mailto:{{ config('services.asah.contact_email') }}" class="mt-4 inline-block text-sm font-bold text-[#e1f16b] hover:text-white">{{ config('services.asah.contact_email') }} ↗</a>
         </div>
     </div>
     <div class="container-shell site-footer__bottom">© {{ now()->year }} Asah. Keep making better possible.</div>

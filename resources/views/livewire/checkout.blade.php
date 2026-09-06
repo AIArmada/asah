@@ -18,7 +18,7 @@
                             <flux:input wire:model="phone" type="tel" label="Phone number" placeholder="+60 12 345 6789" />
                             <flux:input wire:model="company" label="Organization (optional)" placeholder="Company or team name" />
                             <div>
-                                <flux:input wire:model="pax" type="number" min="1" max="{{ $this->capacity }}" label="Number of participants" />
+                                <flux:input wire:model="pax" type="number" min="1" max="{{ $this->remainingSlots }}" label="Number of participants" />
                                 <p class="mt-2 text-[10px] uppercase tracking-[0.1em] text-[#777a70]">{{ $this->remainingSlots }} spots still available</p>
                             </div>
                         </div>
@@ -29,11 +29,11 @@
                     </div>
 
                     @error('payment')
-                        <p class="text-sm font-bold text-red-600">{{ $message }}</p>
+                        <p role="alert" class="text-sm font-bold text-red-600">{{ $message }}</p>
                     @enderror
 
                     <div class="lg:hidden">
-                        <button type="submit" wire:loading.attr="disabled" class="button-dark w-full justify-center disabled:opacity-50">Pay & confirm your place <span aria-hidden="true">→</span></button>
+                        <button type="submit" wire:loading.attr="disabled" wire:target="submit" class="button-dark w-full justify-center disabled:opacity-50">Pay & confirm your place <span aria-hidden="true">→</span></button>
                     </div>
                 </form>
             </div>
@@ -51,7 +51,7 @@
                             <div><span>Location</span><strong class="text-right">{{ \App\Support\OccurrenceBooking::location($session) }}</strong></div>
                         </div>
                         <div class="order-summary__total"><span>RM {{ number_format((\App\Support\OccurrenceBooking::priceCents($session) ?? 0) / 100, 2) }} × {{ $pax }} {{ $pax === 1 ? 'participant' : 'participants' }}</span><strong>RM {{ number_format($this->total, 2) }}</strong></div>
-                        <button type="submit" form="checkout-form" class="mt-7 hidden h-12 w-full items-center justify-center rounded-full bg-[#e1f16b] text-[11px] font-bold uppercase tracking-[0.12em] text-[#151714] transition hover:bg-white lg:inline-flex">Pay & confirm your place <span class="ml-2" aria-hidden="true">→</span></button>
+                        <button type="submit" form="checkout-form" wire:loading.attr="disabled" wire:target="submit" class="mt-7 hidden h-12 w-full items-center justify-center rounded-full bg-[#e1f16b] text-[11px] font-bold uppercase tracking-[0.12em] text-[#151714] transition hover:bg-white disabled:opacity-50 lg:inline-flex">Pay & confirm your place <span class="ml-2" aria-hidden="true">→</span></button>
                         <p class="mt-5 text-center text-[10px] leading-5 text-white/40">Secure payment via CHIP (FPX / card). By continuing, you agree to Asah’s AI training registration terms.</p>
                     </div>
                 </div>

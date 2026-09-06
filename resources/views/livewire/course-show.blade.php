@@ -86,7 +86,7 @@
                     @if ($sessions->isNotEmpty())
                         <a href="#sessions" class="button-lime">Choose your session <span aria-hidden="true">↘</span></a>
                     @else
-                        <a href="mailto:hello@asah.test?subject={{ rawurlencode($course->title.' interest') }}" class="button-lime">Register your interest <span aria-hidden="true">↗</span></a>
+                        <a href="mailto:{{ config('services.asah.contact_email') }}?subject={{ rawurlencode($course->title.' interest') }}" class="button-lime">Register your interest <span aria-hidden="true">↗</span></a>
                     @endif
                     <a href="#curriculum" class="button-ghost">See the learning journey <span aria-hidden="true">↓</span></a>
                 </div>
@@ -302,7 +302,7 @@
                 @empty
                     <div class="empty-state">
                         <p class="font-bold text-[#151714]">The next public session is being prepared.</p>
-                        <p class="mt-2">Bring this training to your team now by emailing <a href="mailto:hello@asah.test" class="font-bold text-[#d76542]">hello@asah.test</a>.</p>
+                        <p class="mt-2">Bring this training to your team now by emailing <a href="mailto:{{ config('services.asah.contact_email') }}" class="font-bold text-[#d76542]">{{ config('services.asah.contact_email') }}</a>.</p>
                     </div>
                 @endforelse
 

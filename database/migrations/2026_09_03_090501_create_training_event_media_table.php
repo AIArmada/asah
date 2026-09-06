@@ -9,8 +9,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('training_event_media', function (Blueprint $table): void {
-            $table->id();
-            $table->foreignId('training_event_id')->constrained()->cascadeOnDelete();
+            $table->uuid('id')->primary();
+            $table->foreignUuid('training_event_id')->constrained()->cascadeOnDelete();
             $table->string('media_type')->default('image');
             $table->string('storage_disk')->default('local');
             $table->string('storage_path')->nullable();

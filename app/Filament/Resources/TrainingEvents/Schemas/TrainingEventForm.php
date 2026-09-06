@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\TrainingEvents\Schemas;
 
+use Closure;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\TagsInput;
@@ -92,6 +93,17 @@ class TrainingEventForm
                         TextInput::make('source_folder_url')
                             ->label('Source / reference')
                             ->url()
+                            ->rules([
+                                function (string $attribute, mixed $value, Closure $fail): void {
+                                    if ($value === null || $value === '') {
+                                        return;
+                                    }
+
+                                    if (! is_string($value) || filter_var($value, FILTER_VALIDATE_URL) === false || parse_url($value, PHP_URL_SCHEME) !== 'https') {
+                                        $fail('Use a valid HTTPS source URL.');
+                                    }
+                                },
+                            ])
                             ->columnSpanFull(),
                         TextInput::make('sort_order')
                             ->label('Sort order')

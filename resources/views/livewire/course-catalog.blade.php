@@ -13,18 +13,22 @@
     <section class="catalog-body">
         <div class="container-shell">
             <div class="filter-bar" data-reveal>
-                <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass" placeholder="Search AI topics, workflows or skills..." />
-                <select wire:model.live="category" aria-label="Choose a category">
-                    <option value="">All AI topics</option>
-                    @foreach ($categories as $categoryOption)
-                        <option value="{{ $categoryOption }}">{{ $categoryOption }}</option>
-                    @endforeach
-                </select>
-                <select wire:model.live="mode" aria-label="Choose a format">
-                    <option value="">All formats</option>
-                    <option value="online">Online only</option>
-                    <option value="offline">In person only</option>
-                </select>
+                <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass" label="Search" placeholder="Search AI topics, workflows or skills..." />
+                <label for="course-category" class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#777a70]">Category
+                    <select id="course-category" wire:model.live="category">
+                        <option value="">All AI topics</option>
+                        @foreach ($categories as $categoryOption)
+                            <option value="{{ $categoryOption }}">{{ $categoryOption }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label for="course-mode" class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#777a70]">Format
+                    <select id="course-mode" wire:model.live="mode">
+                        <option value="">All formats</option>
+                        <option value="online">Online only</option>
+                        <option value="offline">In person only</option>
+                    </select>
+                </label>
             </div>
 
             <div class="catalog-grid">

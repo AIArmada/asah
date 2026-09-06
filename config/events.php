@@ -293,7 +293,7 @@ return [
     'notifications' => [
         'welcome' => [
             'enabled' => (bool) env('EVENTS_WELCOME_NOTIFICATION_ENABLED', true),
-            'from_address' => env('EVENTS_WELCOME_FROM_ADDRESS', env('MAIL_FROM_ADDRESS', 'hello@example.com')),
+            'from_address' => env('EVENTS_WELCOME_FROM_ADDRESS', env('MAIL_FROM_ADDRESS', 'hello@asah.ai')),
             'from_name' => env('EVENTS_WELCOME_FROM_NAME', env('MAIL_FROM_NAME', $appName)),
             'event_name' => env('EVENTS_WELCOME_EVENT_NAME', $appName),
             'brand_name' => env('EVENTS_WELCOME_BRAND_NAME', $appName),

@@ -15,11 +15,12 @@
         @livewireStyles
     </head>
     <body class="site-body min-h-screen antialiased">
+        <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-bold">Skip to main content</a>
         <div class="site-progress" data-scroll-progress aria-hidden="true"><span></span></div>
 
         @include('partials.site-header')
 
-        <main>
+        <main id="main-content">
             {{ $slot ?? '' }}
             @yield('content')
         </main>

@@ -60,7 +60,7 @@ class MediaRelationManager extends RelationManager
                         'video/quicktime',
                         'video/webm',
                     ])
-                    ->maxSize(102400)
+                    ->maxSize(51200)
                     ->helperText('Files are stored locally, not as a Drive link.'),
                 TextInput::make('external_url')
                     ->label('Video URL')
@@ -88,6 +88,17 @@ class MediaRelationManager extends RelationManager
                 TextInput::make('source_url')
                     ->label('Source URL')
                     ->url()
+                    ->rules([
+                        function (string $attribute, mixed $value, Closure $fail): void {
+                            if ($value === null || $value === '') {
+                                return;
+                            }
+
+                            if (! is_string($value) || filter_var($value, FILTER_VALIDATE_URL) === false || parse_url($value, PHP_URL_SCHEME) !== 'https') {
+                                $fail('Use a valid HTTPS source URL.');
+                            }
+                        },
+                    ])
                     ->columnSpanFull(),
                 TextInput::make('sort_order')
                     ->label('Sort order')

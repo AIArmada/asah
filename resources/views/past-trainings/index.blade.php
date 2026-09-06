@@ -24,10 +24,11 @@
 
             <div class="past-training-grid">
                 @forelse ($events as $event)
+                    @php($eventMedia = $event->featuredMedia)
                     <a href="{{ route('past-trainings.show', $event) }}" class="past-training-card" data-reveal data-reveal-delay="{{ $loop->index * 80 }}">
                         <div class="past-training-card__visual">
-                            @if ($event->featuredMedia?->media_type === 'image')
-                                <img src="{{ route('past-trainings.media', [$event, $event->featuredMedia]) }}" alt="{{ $event->featuredMedia->alt_text ?: $event->title }}">
+                            @if ($eventMedia?->media_type === 'image')
+                                <img src="{{ route('past-trainings.media', [$event, $eventMedia]) }}" alt="{{ $eventMedia->alt_text ?: $event->title }}">
                             @else
                                 <div class="past-training-card__placeholder"><span>Asah<br>in action</span></div>
                             @endif

@@ -14,8 +14,10 @@ use AIArmada\Inventory\Exceptions\InsufficientInventoryException;
 use App\Support\EventPresenter;
 use App\Support\OccurrenceBooking;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Throwable;
@@ -117,8 +119,32 @@ class Checkout extends Component
 
         $participants = $this->buildParticipants($data, (int) $data['pax']);
 
-        $cart = app(CartManagerInterface::class)->getCurrentCart();
-        $cart->clear();
+        $lock = Cache::lock($this->checkoutLockKey(), 60);
+
+        if (! $lock->get()) {
+            throw ValidationException::withMessages([
+                'payment' => 'A checkout attempt is already in progress. Please wait a moment and try again.',
+            ]);
+        }
+
+        try {
+            $this->processCheckout($session, $ticketType, $data, $participants);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /**
+     * @param  array{name: string, email: string, phone: string, company?: ?string}  $data
+     * @param  array<int, array{name: string, email: string, phone: string, company: ?string}>  $participants
+     */
+    private function processCheckout(EventOccurrence $session, mixed $ticketType, array $data, array $participants): void
+    {
+        $cartManager = app(CartManagerInterface::class);
+        $cart = $cartManager->getCartInstance(
+            $cartManager->instance(),
+            'checkout-'.Str::uuid()->toString(),
+        );
 
         try {
             app(AddEventTicketTypeToCartAction::class)->handle(
@@ -185,6 +211,14 @@ class Checkout extends Component
         $this->addError('payment', self::PAYMENT_ERROR);
     }
 
+    private function checkoutLockKey(): string
+    {
+        return 'checkout-submit:'.hash('sha256', request()->ip().'|'.$this->occurrenceId);
+    }
+
+    /**
+     * Protect the Livewire submission endpoint in addition to the page route limiter.
+     */
     private function ensureSubmissionRateLimit(): void
     {
         $key = 'checkout-submit|'.request()->ip();

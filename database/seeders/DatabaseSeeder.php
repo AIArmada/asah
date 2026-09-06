@@ -20,14 +20,12 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         if ($adminPassword = env('ASAH_ADMIN_PASSWORD')) {
-            User::query()->updateOrCreate(
-                ['email' => 'admin@asah.test'],
-                [
-                    'name' => 'Asah Admin',
-                    'password' => Hash::make($adminPassword),
-                    'is_admin' => true,
-                ],
-            );
+            $admin = User::query()->firstOrNew(['email' => 'admin@asah.test']);
+            $admin->forceFill([
+                'name' => 'Asah Admin',
+                'password' => Hash::make($adminPassword),
+                'is_admin' => true,
+            ])->save();
         }
 
         $awakeningGallery = [

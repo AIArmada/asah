@@ -22,7 +22,7 @@ class TrainingController extends Controller
                 ->where('starts_at', '>', now())
                 ->with('ticketTypes')
                 ->orderBy('starts_at')])
-            ->orderByRaw("CASE WHEN slug = 'ai-data-masterclass' THEN 0 WHEN slug = 'ai-awakening' THEN 1 WHEN slug = 'ai-brand-makeover-101' THEN 2 ELSE 3 END")
+            ->orderByDesc('metadata->is_featured')
             ->orderBy('title')
             ->take(3)
             ->get()

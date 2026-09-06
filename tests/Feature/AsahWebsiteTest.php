@@ -7,10 +7,14 @@ use AIArmada\Events\Models\EventRegistration;
 use AIArmada\Orders\Events\OrderPaid;
 use AIArmada\Orders\Models\Order;
 use App\Livewire\Checkout;
+use App\Livewire\CourseCatalog;
 use App\Models\TrainingEvent;
 use App\Models\TrainingEventMedia;
 use App\Models\User;
+use Illuminate\Database\Eloquent\MassAssignmentException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
@@ -49,6 +53,19 @@ it('allows a visitor to browse the course catalog', function (): void {
         ->assertSee('AI untuk kerja harian');
 });
 
+it('filters the course catalog without loading every event into PHP', function (): void {
+    $prompting = $this->createCourse(['category' => 'Prompting']);
+    $prompting->update(['title' => 'Prompting for teams']);
+
+    $data = $this->createCourse(['category' => 'AI + Data']);
+    $data->update(['title' => 'AI Data foundations']);
+
+    Livewire::test(CourseCatalog::class)
+        ->set('search', 'Prompting')
+        ->assertSee('Prompting for teams')
+        ->assertDontSee('AI Data foundations');
+});
+
 it('restricts the admin panel to administrator accounts', function (): void {
     $this->get('/admin')
         ->assertRedirect('/admin/login');
@@ -60,6 +77,13 @@ it('restricts the admin panel to administrator accounts', function (): void {
     $this->actingAs(User::factory()->admin()->create())
         ->get('/admin')
         ->assertOk();
+});
+
+it('does not allow the administrator role to be mass assigned', function (): void {
+    $user = User::factory()->create();
+
+    expect(fn (): User => $user->fill(['is_admin' => true]))
+        ->toThrow(MassAssignmentException::class);
 });
 
 it('renders a course detail page with its upcoming sessions', function (): void {
@@ -204,6 +228,40 @@ it('rejects a checkout that exceeds the remaining capacity', function (): void {
         ->assertHasErrors(['pax']);
 
     expect(EventRegistration::query()->count())->toBe(1);
+});
+
+it('validates checkout participant details before starting payment', function (): void {
+    RateLimiter::clear('checkout-submit|127.0.0.1');
+
+    $event = $this->createCourse();
+    $session = $this->createSession($event);
+
+    Livewire::test(Checkout::class, ['occurrence' => $session->getKey()])
+        ->set('name', 'Aina Rahman')
+        ->set('email', 'not-an-email')
+        ->set('phone', '+60123456789')
+        ->set('pax', 0)
+        ->call('submit')
+        ->assertHasErrors(['pax', 'email']);
+});
+
+it('rejects a concurrent checkout submission for the same session', function (): void {
+    $event = $this->createCourse();
+    $session = $this->createSession($event);
+    $lock = Cache::lock('checkout-submit:'.hash('sha256', '127.0.0.1|'.$session->getKey()), 60);
+
+    expect($lock->get())->toBeTrue();
+
+    try {
+        Livewire::test(Checkout::class, ['occurrence' => $session->getKey()])
+            ->set('name', 'Aina Rahman')
+            ->set('email', 'aina@example.com')
+            ->set('phone', '+60123456789')
+            ->call('submit')
+            ->assertHasErrors(['payment']);
+    } finally {
+        $lock->release();
+    }
 });
 
 it('completes a checkout into an order and registrations', function (): void {
@@ -476,6 +534,13 @@ it('renders a confirmation page for a paid order', function (): void {
 
     $this->get(URL::temporarySignedRoute(
         'checkout.confirmation',
+        now()->subMinute(),
+        ['order' => $order->getKey()],
+    ))
+        ->assertForbidden();
+
+    $this->get(URL::temporarySignedRoute(
+        'checkout.confirmation',
         now()->addMinutes(10),
         ['order' => (string) Str::uuid()],
     ))
@@ -490,6 +555,29 @@ it('renders a confirmation page for a paid order', function (): void {
         ->assertSee($registration->fresh()->registration_no)
         ->assertSee('AI untuk organisasi')
         ->assertSee('Aina Rahman');
+});
+
+it('throttles repeated checkout page requests', function (): void {
+    RateLimiter::clear('checkout|127.0.0.1');
+
+    $session = $this->createSession($this->createCourse());
+
+    foreach (range(1, 10) as $attempt) {
+        $this->get(route('checkout', $session->getKey()))->assertOk();
+    }
+
+    $this->get(route('checkout', $session->getKey()))->assertTooManyRequests();
+});
+
+it('rejects a CHIP webhook with an invalid signature', function (): void {
+    config([
+        'chip.webhooks.verify_signature' => true,
+        'chip.webhooks.collect.webhook_keys' => [],
+    ]);
+
+    $this->postJson('/chip/webhooks', WebhookFactory::make()->paid()->toArray(), [
+        'X-Signature' => 'invalid-signature',
+    ])->assertUnauthorized();
 });
 
 it('requires a matching checkout session for the hosted confirmation callback', function (): void {
@@ -570,11 +658,13 @@ it('shows a published past training story with its local media', function (): vo
         'testimonial_consent_at' => now(),
     ]);
 
-    $media = TrainingEventMedia::factory()->for($event, 'trainingEvent')->create([
-        'storage_path' => 'events/test-training.jpg',
-        'is_featured' => true,
-        'is_published' => true,
-    ]);
+    $media = TrainingEventMedia::factory()
+        ->image('events/test-training.jpg')
+        ->for($event, 'trainingEvent')
+        ->create([
+            'is_featured' => true,
+            'is_published' => true,
+        ]);
 
     $this->get('/past-trainings/matrade-ai-training')
         ->assertOk()
@@ -601,10 +691,12 @@ it('scopes published media to its parent training event and safe media types', f
         'is_published' => true,
     ]);
 
-    $media = TrainingEventMedia::factory()->for($event, 'trainingEvent')->create([
-        'storage_path' => 'events/allowed.jpg',
-        'is_published' => true,
-    ]);
+    $media = TrainingEventMedia::factory()
+        ->image('events/allowed.jpg')
+        ->for($event, 'trainingEvent')
+        ->create([
+            'is_published' => true,
+        ]);
     $svg = TrainingEventMedia::factory()->for($event, 'trainingEvent')->create([
         'storage_path' => 'events/vector.svg',
         'mime_type' => 'image/svg+xml',
