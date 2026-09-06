@@ -42,7 +42,11 @@ Panel admin tersedia di /admin.
 
 ## Payment
 
-Flow checkout menggunakan DemoPaymentGateway supaya aliran pendaftaran boleh diuji tanpa credential pihak ketiga. Untuk live, gantikan binding PaymentGateway di AppServiceProvider dengan gateway pilihan dan tambah webhook/payment status handling.
+Checkout menggunakan CHIP Collect melalui `aiarmada/checkout` dan `aiarmada/chip`. Tetapkan `CHIP_ENVIRONMENT=sandbox`, `CHIP_COLLECT_API_KEY` dan `CHIP_COLLECT_BRAND_ID` untuk ujian sandbox, kemudian daftarkan webhook CHIP kepada:
+
+       https://your-domain.example/chip/webhooks
+
+Signature webhook wajib diaktifkan. `CHIP_COLLECT_WEBHOOK_PUBLIC_KEYS` menerima JSON mapping webhook ID kepada public key yang diberikan CHIP. Selepas bayaran berjaya, callback CHIP menggunakan sesi browser untuk membuka `/confirmation-session/{order_id}`; checkout terus yang selesai dalam browser menggunakan pautan pengesahan bertandatangan di `/confirmation/{order}`.
 
 ## Tests
 

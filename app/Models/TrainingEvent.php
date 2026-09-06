@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use Database\Factories\TrainingEventFactory;
@@ -7,11 +9,9 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'training_course_id',
     'slug',
     'title',
     'organization',
@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'testimonial_name',
     'testimonial_role',
     'testimonial_organization',
+    'testimonial_consent_at',
     'source_folder_url',
     'is_featured',
     'is_published',
@@ -45,12 +46,8 @@ class TrainingEvent extends Model
             'is_featured' => 'boolean',
             'is_published' => 'boolean',
             'sort_order' => 'integer',
+            'testimonial_consent_at' => 'datetime',
         ];
-    }
-
-    public function trainingCourse(): BelongsTo
-    {
-        return $this->belongsTo(TrainingCourse::class);
     }
 
     public function media(): HasMany

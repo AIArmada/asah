@@ -9,12 +9,20 @@ use App\Livewire\CourseShow;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [TrainingController::class, 'home'])->name('home');
-Route::get('/why-asah', fn () => view('why-asah', ['title' => 'Why Asah | AI Training | Asah']))->name('why-asah');
-Route::get('/kursus', CourseCatalog::class)->name('courses.index');
-Route::get('/kursus/{course:slug}', CourseShow::class)->name('courses.show');
-Route::get('/checkout/{session}', Checkout::class)->name('checkout');
-Route::get('/pengesahan/{enrollment:reference}', [CheckoutController::class, 'confirmation'])
+Route::view('/why-asah', 'why-asah', ['title' => 'Why Asah | AI Training | Asah'])->name('why-asah');
+Route::get('/courses', CourseCatalog::class)->name('courses.index');
+Route::get('/courses/{slug}', CourseShow::class)->name('courses.show');
+Route::get('/checkout/{occurrence}', Checkout::class)
+    ->middleware('throttle:checkout')
+    ->name('checkout');
+Route::get('/confirmation/{order}', [CheckoutController::class, 'confirmation'])
+    ->middleware(['signed', 'throttle:confirmation'])
     ->name('checkout.confirmation');
+Route::get('/confirmation-session/{order}', [CheckoutController::class, 'confirmationFromSession'])
+    ->middleware('throttle:confirmation')
+    ->name('checkout.confirmation.session');
 Route::get('/past-trainings', [TrainingEventController::class, 'index'])->name('past-trainings.index');
 Route::get('/past-trainings/{event:slug}', [TrainingEventController::class, 'show'])->name('past-trainings.show');
-Route::get('/past-trainings/{event:slug}/media/{media}', [TrainingEventController::class, 'media'])->name('past-trainings.media');
+Route::get('/past-trainings/{event:slug}/media/{media}', [TrainingEventController::class, 'media'])
+    ->middleware('throttle:media')
+    ->name('past-trainings.media');

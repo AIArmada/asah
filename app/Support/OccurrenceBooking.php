@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support;
+
+use AIArmada\Events\Models\EventOccurrence;
+use AIArmada\Ticketing\Models\TicketType;
+
+/**
+ * Booking helpers for occurrences: ticket lookup, pricing (minor units),
+ * capacity, and storefront-facing display labels.
+ */
+final class OccurrenceBooking
+{
+    public static function ticketType(EventOccurrence $occurrence): ?TicketType
+    {
+        if ($occurrence->relationLoaded('ticketTypes')) {
+            return $occurrence->ticketTypes
+                ->where('status', 'active')
+                ->sortBy('sort_order')
+                ->first();
+        }
+
+        return TicketType::query()
+            ->whereMorphedTo('ticketable', $occurrence)
+            ->where('status', 'active')
+            ->orderBy('sort_order')
+            ->first();
+    }
+
+    public static function priceCents(EventOccurrence $occurrence): ?int
+    {
+        $price = self::ticketType($occurrence)?->price;
+
+        return is_int($price) ? $price : null;
+    }
+
+    public static function remainingSlots(EventOccurrence $occurrence): int
+    {
+        return max(0, $occurrence->capacityRemaining() ?? 0);
+    }
+
+    public static function isBookable(EventOccurrence $occurrence, int $requestedSeats = 1): bool
+    {
+        if ($requestedSeats < 1) {
+            return false;
+        }
+
+        if (self::priceCents($occurrence) === null) {
+            return false;
+        }
+
+        if ($occurrence->starts_at === null || $occurrence->starts_at->isPast()) {
+            return false;
+        }
+
+        if (! $occurrence->status->equals('scheduled', 'published', 'live')) {
+            return false;
+        }
+
+        return self::remainingSlots($occurrence) >= $requestedSeats;
+    }
+
+    public static function mode(EventOccurrence $occurrence): string
+    {
+        $mode = is_array($occurrence->metadata) ? ($occurrence->metadata['mode'] ?? null) : null;
+
+        return is_string($mode) && $mode !== '' ? $mode : 'online';
+    }
+
+    public static function modeLabel(EventOccurrence $occurrence): string
+    {
+        return self::mode($occurrence) === 'offline' ? 'In person' : 'Online';
+    }
+
+    public static function location(EventOccurrence $occurrence): ?string
+    {
+        $location = is_array($occurrence->metadata) ? ($occurrence->metadata['location'] ?? null) : null;
+
+        return is_string($location) && $location !== '' ? $location : null;
+    }
+}

@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
+use App\Support\ExternalVideoUrl;
 use Database\Factories\TrainingEventMediaFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -25,6 +28,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class TrainingEventMedia extends Model
 {
+    /**
+     * @var array<int, string>
+     */
+    public const ALLOWED_INLINE_MIME_TYPES = [
+        'image/gif',
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+        'video/mp4',
+        'video/quicktime',
+        'video/webm',
+    ];
+
     /** @use HasFactory<TrainingEventMediaFactory> */
     use HasFactory;
 
@@ -40,5 +56,12 @@ class TrainingEventMedia extends Model
     public function trainingEvent(): BelongsTo
     {
         return $this->belongsTo(TrainingEvent::class);
+    }
+
+    public function getSafeExternalUrlAttribute(): ?string
+    {
+        $url = $this->external_url;
+
+        return is_string($url) ? ExternalVideoUrl::normalize($url) : null;
     }
 }

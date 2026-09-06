@@ -18,6 +18,7 @@ class TrainingEventMediaFactory extends Factory
             'storage_path' => null,
             'external_url' => null,
             'original_name' => fake()->word().'.jpg',
+            'mime_type' => 'image/jpeg',
             'caption' => null,
             'alt_text' => null,
             'sort_order' => 0,

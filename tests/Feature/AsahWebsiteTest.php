@@ -1,22 +1,24 @@
 <?php
 
-use App\EnrollmentStatus;
+use AIArmada\Checkout\Models\CheckoutSession;
+use AIArmada\Chip\Testing\WebhookFactory;
+use AIArmada\Events\Models\Event;
+use AIArmada\Events\Models\EventRegistration;
+use AIArmada\Orders\Events\OrderPaid;
+use AIArmada\Orders\Models\Order;
 use App\Livewire\Checkout;
-use App\Models\CourseSession;
-use App\Models\Enrollment;
 use App\Models\TrainingEvent;
 use App\Models\TrainingEventMedia;
-use App\Models\TrainingCourse;
+use App\Models\User;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 
 it('shows the essential AI training journey on the home page', function (): void {
-    $course = TrainingCourse::factory()->create([
-        'title' => 'AI untuk kerja harian',
-        'is_featured' => true,
-    ]);
-
-    CourseSession::factory()->for($course, 'trainingCourse')->create();
+    $event = $this->createCourse();
+    $this->createSession($event);
 
     $this->get('/')
         ->assertOk()
@@ -27,7 +29,7 @@ it('shows the essential AI training journey on the home page', function (): void
         ->assertSee('Three ways forward')
         ->assertSee('Learn for your own work')
         ->assertSee('If AI gave you back one hour this week')
-        ->assertSee(route('courses.show', $course));
+        ->assertSee(route('courses.show', $event->slug));
 });
 
 it('offers reflective prompts on the Why Asah page', function (): void {
@@ -40,71 +42,104 @@ it('offers reflective prompts on the Why Asah page', function (): void {
 });
 
 it('allows a visitor to browse the course catalog', function (): void {
-    TrainingCourse::factory()->create([
-        'title' => 'Prompting untuk semua',
-        'is_published' => true,
-    ]);
+    $this->createCourse(['category' => 'Prompting']);
 
-    $this->get('/kursus')
+    $this->get('/courses')
         ->assertOk()
-        ->assertSee('Prompting untuk semua');
+        ->assertSee('AI untuk kerja harian');
+});
+
+it('restricts the admin panel to administrator accounts', function (): void {
+    $this->get('/admin')
+        ->assertRedirect('/admin/login');
+
+    $this->actingAs(User::factory()->create())
+        ->get('/admin')
+        ->assertForbidden();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get('/admin')
+        ->assertOk();
 });
 
 it('renders a course detail page with its upcoming sessions', function (): void {
-    $course = TrainingCourse::factory()->create([
-        'slug' => 'ai-untuk-team',
+    $event = Event::factory()->create([
         'title' => 'AI untuk team',
+        'slug' => 'ai-untuk-team',
+        'summary' => 'Team course.',
+        'description' => 'Desc.',
+        'type' => 'course',
+        'status' => 'published',
+        'visibility' => 'public',
+        'pricing_mode' => 'paid',
+        'registration_mode' => 'required',
+        'metadata' => ['price_cents' => 59000],
     ]);
+    $this->createSession($event);
 
-    CourseSession::factory()->for($course, 'trainingCourse')->create([
-        'mode' => 'online',
-    ]);
-
-    $this->get('/kursus/ai-untuk-team')
+    $this->get('/courses/ai-untuk-team')
         ->assertOk()
         ->assertSee('AI untuk team')
         ->assertSee('Online');
 });
 
 it('presents the AI + Data Masterclass curriculum', function (): void {
-    $course = TrainingCourse::factory()->create([
-        'slug' => 'ai-data-masterclass',
+    $event = Event::factory()->create([
         'title' => 'AI + Data Masterclass',
-        'duration_hours' => 8,
-        'price_per_pax' => null,
-        'modules' => [
-            ['title' => 'Building Trusted, AI-Ready Data', 'description' => 'Clean and verify data.'],
-            ['title' => 'Connect, Automate, Verify & Act', 'description' => 'Turn insight into accountable action.'],
+        'slug' => 'ai-data-masterclass',
+        'summary' => 'Masterclass.',
+        'description' => 'Desc.',
+        'type' => 'course',
+        'status' => 'published',
+        'visibility' => 'public',
+        'pricing_mode' => 'paid',
+        'registration_mode' => 'required',
+        'metadata' => [
+            'duration_hours' => 8,
+            'price_cents' => 99700,
+            'modules' => [
+                ['title' => 'Building Trusted, AI-Ready Data', 'description' => 'Clean and verify data.'],
+                ['title' => 'Connect, Automate, Verify & Act', 'description' => 'Turn insight into accountable action.'],
+            ],
+            'outcomes' => ['Move from messy data to evidence and decisions'],
         ],
-        'outcomes' => ['Move from messy data to evidence and decisions'],
     ]);
+    $this->createSession($event);
 
-    $this->get(route('courses.show', $course))
+    $this->get(route('courses.show', 'ai-data-masterclass'))
         ->assertOk()
         ->assertSee('AI + Data Masterclass')
         ->assertSee('1 day')
-        ->assertSee('Price to be announced')
+        ->assertSee('RM 997')
         ->assertSee('Building Trusted, AI-Ready Data')
         ->assertSee('Move from messy data to evidence and decisions');
 });
 
 it('presents AI Awakening as a practical seven-key course', function (): void {
-    $course = TrainingCourse::factory()->create([
-        'slug' => 'ai-awakening',
+    Event::factory()->create([
         'title' => 'AI Awakening',
-        'short_description' => 'Think clearer, create faster and lead further with AI.',
-        'duration_hours' => 4,
-        'price_per_pax' => 97,
-        'modules' => [
-            ['title' => 'Model', 'description' => 'Choose the right AI model for the job.'],
-            ['title' => 'Leverage', 'description' => 'Multiply your impact.'],
-        ],
-        'gallery' => [
-            ['path' => '/images/courses/ai-awakening/navigation-map.webp', 'alt' => 'Navigation map', 'caption' => 'Seven keys.'],
+        'slug' => 'ai-awakening',
+        'summary' => 'Think clearer, create faster and lead further with AI.',
+        'description' => 'Desc.',
+        'type' => 'course',
+        'status' => 'published',
+        'visibility' => 'public',
+        'pricing_mode' => 'paid',
+        'registration_mode' => 'required',
+        'metadata' => [
+            'duration_hours' => 4,
+            'price_cents' => 9700,
+            'modules' => [
+                ['title' => 'Model', 'description' => 'Choose the right AI model for the job.'],
+                ['title' => 'Leverage', 'description' => 'Multiply your impact.'],
+            ],
+            'gallery' => [
+                ['path' => '/images/courses/ai-awakening/navigation-map.webp', 'alt' => 'Navigation map', 'caption' => 'Seven keys.'],
+            ],
         ],
     ]);
 
-    $this->get(route('courses.show', $course))
+    $this->get(route('courses.show', 'ai-awakening'))
         ->assertOk()
         ->assertSee('AI Awakening')
         ->assertSee('Think clearer, create faster')
@@ -114,22 +149,31 @@ it('presents AI Awakening as a practical seven-key course', function (): void {
 });
 
 it('presents AI Brand Makeover 101 with its local visual playbook', function (): void {
-    $course = TrainingCourse::factory()->create([
-        'slug' => 'ai-brand-makeover-101',
+    Event::factory()->create([
         'title' => 'AI Brand Makeover 101',
-        'duration_hours' => 8,
-        'price_per_pax' => 997,
-        'modules' => [
-            ['title' => 'AI Brand Scan', 'description' => 'Find the gaps.'],
-            ['title' => 'Brand-to-Growth', 'description' => 'Connect the brand to a goal.'],
-        ],
-        'gallery' => [
-            ['path' => '/images/courses/ai-brand-makeover/1.webp', 'alt' => 'Brand makeover visual 1', 'caption' => 'Bring your brand in.'],
-            ['path' => '/images/courses/ai-brand-makeover/37.webp', 'alt' => 'Brand makeover visual 37', 'caption' => 'Begin the makeover.'],
+        'slug' => 'ai-brand-makeover-101',
+        'summary' => 'Brand course.',
+        'description' => 'Desc.',
+        'type' => 'course',
+        'status' => 'published',
+        'visibility' => 'public',
+        'pricing_mode' => 'paid',
+        'registration_mode' => 'required',
+        'metadata' => [
+            'duration_hours' => 8,
+            'price_cents' => 99700,
+            'modules' => [
+                ['title' => 'AI Brand Scan', 'description' => 'Find the gaps.'],
+                ['title' => 'Brand-to-Growth', 'description' => 'Connect the brand to a goal.'],
+            ],
+            'gallery' => [
+                ['path' => '/images/courses/ai-brand-makeover/1.webp', 'alt' => 'Brand makeover visual 1', 'caption' => 'Bring your brand in.'],
+                ['path' => '/images/courses/ai-brand-makeover/37.webp', 'alt' => 'Brand makeover visual 37', 'caption' => 'Begin the makeover.'],
+            ],
         ],
     ]);
 
-    $this->get(route('courses.show', $course))
+    $this->get(route('courses.show', 'ai-brand-makeover-101'))
         ->assertOk()
         ->assertSee('AI Brand Makeover 101')
         ->assertSee('Make the brand clearer from the inside out.')
@@ -138,32 +182,20 @@ it('presents AI Brand Makeover 101 with its local visual playbook', function ():
         ->assertSee('Brand-to-Growth');
 });
 
-it('creates a paid enrollment after checkout', function (): void {
-    $course = TrainingCourse::factory()->create(['price_per_pax' => 590]);
-    $session = CourseSession::factory()->for($course, 'trainingCourse')->create(['capacity' => 10]);
-
-    Livewire::test(Checkout::class, ['session' => $session])
-        ->set('name', 'Aina Rahman')
-        ->set('email', 'aina@example.com')
-        ->set('phone', '+60123456789')
-        ->set('pax', 2)
-        ->call('submit')
-        ->assertRedirect();
-
-    $enrollment = Enrollment::query()->firstOrFail();
-
-    expect($enrollment->status)->toBe(EnrollmentStatus::Paid)
-        ->and($enrollment->pax)->toBe(2)
-        ->and((float) $enrollment->total_amount)->toBe(1180.0);
-});
-
 it('rejects a checkout that exceeds the remaining capacity', function (): void {
-    $course = TrainingCourse::factory()->create();
-    $session = CourseSession::factory()->for($course, 'trainingCourse')->create(['capacity' => 3]);
+    $event = $this->createCourse();
+    $session = $this->createSession($event, ['capacity' => 3]);
 
-    Enrollment::factory()->for($session, 'courseSession')->create(['pax' => 2]);
+    $registration = EventRegistration::create([
+        'event_id' => $event->getKey(),
+        'event_occurrence_id' => $session->getKey(),
+        'registration_type' => 'standard',
+        'source' => 'website',
+        'status' => 'confirmed',
+        'total_participants' => 2,
+    ]);
 
-    Livewire::test(Checkout::class, ['session' => $session])
+    Livewire::test(Checkout::class, ['occurrence' => $session->getKey()])
         ->set('name', 'Aina Rahman')
         ->set('email', 'aina@example.com')
         ->set('phone', '+60123456789')
@@ -171,22 +203,346 @@ it('rejects a checkout that exceeds the remaining capacity', function (): void {
         ->call('submit')
         ->assertHasErrors(['pax']);
 
-    expect(Enrollment::query()->count())->toBe(1);
+    expect(EventRegistration::query()->count())->toBe(1);
 });
 
-it('renders a confirmation page from the enrollment reference', function (): void {
-    $course = TrainingCourse::factory()->create(['title' => 'AI untuk organisasi']);
-    $session = CourseSession::factory()->for($course, 'trainingCourse')->create();
-    $enrollment = Enrollment::factory()->for($session, 'courseSession')->create([
-        'reference' => 'ASAH-CONFIRM',
-        'name' => 'Aina Rahman',
+it('completes a checkout into an order and registrations', function (): void {
+    $event = $this->createCourse(['price_cents' => 0]);
+    $session = $this->createSession($event, [
+        'capacity' => 10,
+        'pricing_mode' => 'free',
+        'price_cents' => 0,
     ]);
 
-    $this->get('/pengesahan/ASAH-CONFIRM')
+    $response = Livewire::test(Checkout::class, ['occurrence' => $session->getKey()])
+        ->set('name', 'Aina Rahman')
+        ->set('email', 'aina@example.com')
+        ->set('phone', '+60123456789')
+        ->set('pax', 2)
+        ->call('submit');
+
+    $response
+        ->assertHasNoErrors()
+        ->assertRedirectContains('/confirmation/');
+
+    $order = Order::query()->latest('created_at')->first();
+
+    expect($order)->not->toBeNull()
+        ->and(EventRegistration::query()
+            ->where('external_order_id', $order?->getKey())
+            ->where('external_order_type', Order::class)
+            ->count())->toBe(2);
+});
+
+it('sends a paid checkout to the CHIP hosted payment page', function (): void {
+    config([
+        'chip.collect.api_key' => 'test-api-key',
+        'chip.collect.brand_id' => (string) Str::uuid(),
+    ]);
+
+    $purchaseId = (string) Str::uuid();
+    $redirectUrl = 'https://gate.chip-in.asia/p/'.$purchaseId.'/invoice/';
+
+    Http::fake([
+        'https://gate.chip-in.asia/api/v1/purchases/' => Http::response(
+            WebhookFactory::make()
+                ->created()
+                ->with([
+                    'id' => $purchaseId,
+                    'checkout_url' => $redirectUrl,
+                ])
+                ->toArray(),
+            201,
+        ),
+    ]);
+
+    $event = $this->createCourse();
+    $session = $this->createSession($event);
+
+    Livewire::test(Checkout::class, ['occurrence' => $session->getKey()])
+        ->set('name', 'Aina Rahman')
+        ->set('email', 'aina@example.com')
+        ->set('phone', '+60123456789')
+        ->set('pax', 1)
+        ->call('submit')
+        ->assertHasNoErrors()
+        ->assertRedirect($redirectUrl);
+
+    expect(session('checkout_confirmation_session_id'))->toBeString()
+        ->and(Order::query()->count())->toBe(0)
+        ->and(EventRegistration::query()->count())->toBe(0);
+});
+
+it('shows a safe error when CHIP rejects a checkout', function (): void {
+    config([
+        'chip.collect.api_key' => 'test-api-key',
+        'chip.collect.brand_id' => (string) Str::uuid(),
+    ]);
+
+    Http::fake([
+        'https://gate.chip-in.asia/api/v1/purchases/' => Http::response([
+            'message' => 'CHIP test failure',
+        ], 422),
+    ]);
+
+    $event = $this->createCourse();
+    $session = $this->createSession($event);
+
+    Livewire::test(Checkout::class, ['occurrence' => $session->getKey()])
+        ->set('name', 'Aina Rahman')
+        ->set('email', 'aina@example.com')
+        ->set('phone', '+60123456789')
+        ->set('pax', 1)
+        ->call('submit')
+        ->assertHasErrors(['payment']);
+
+    expect(Order::query()->count())->toBe(0)
+        ->and(EventRegistration::query()->count())->toBe(0);
+});
+
+it('fulfills a hosted checkout once when CHIP sends a paid webhook', function (): void {
+    config([
+        'chip.collect.api_key' => 'test-api-key',
+        'chip.collect.brand_id' => (string) Str::uuid(),
+        'chip.webhooks.verify_signature' => false,
+    ]);
+
+    $purchaseId = (string) Str::uuid();
+    $redirectUrl = 'https://gate.chip-in.asia/p/'.$purchaseId.'/invoice/';
+
+    Http::fake([
+        'https://gate.chip-in.asia/api/v1/purchases/' => Http::response(
+            WebhookFactory::make()
+                ->created()
+                ->with([
+                    'id' => $purchaseId,
+                    'checkout_url' => $redirectUrl,
+                ])
+                ->toArray(),
+            201,
+        ),
+    ]);
+
+    $event = $this->createCourse();
+    $session = $this->createSession($event);
+
+    Livewire::test(Checkout::class, ['occurrence' => $session->getKey()])
+        ->set('name', 'Aina Rahman')
+        ->set('email', 'aina@example.com')
+        ->set('phone', '+60123456789')
+        ->set('pax', 1)
+        ->call('submit')
+        ->assertRedirect($redirectUrl);
+
+    $checkoutSessionId = session('checkout_confirmation_session_id');
+    $payload = WebhookFactory::make()
+        ->paid()
+        ->with([
+            'id' => $purchaseId,
+            'reference' => $checkoutSessionId,
+            'updated_on' => 1725600000,
+        ])
+        ->toArray();
+
+    $this->postJson('/chip/webhooks', $payload)
         ->assertOk()
-        ->assertSee('ASAH-CONFIRM')
+        ->assertJson(['status' => 'accepted']);
+
+    $checkoutSession = CheckoutSession::query()->findOrFail($checkoutSessionId);
+
+    expect($checkoutSession->status->name())->toBe('completed')
+        ->and(Order::query()->count())->toBe(1)
+        ->and(EventRegistration::query()->count())->toBe(1);
+
+    $this->postJson('/chip/webhooks', $payload)
+        ->assertOk()
+        ->assertJson(['status' => 'accepted']);
+
+    expect(Order::query()->count())->toBe(1)
+        ->and(EventRegistration::query()->count())->toBe(1);
+});
+
+it('marks a hosted checkout failed when CHIP sends a payment failure webhook', function (): void {
+    config([
+        'chip.collect.api_key' => 'test-api-key',
+        'chip.collect.brand_id' => (string) Str::uuid(),
+        'chip.webhooks.verify_signature' => false,
+    ]);
+
+    $purchaseId = (string) Str::uuid();
+    $redirectUrl = 'https://gate.chip-in.asia/p/'.$purchaseId.'/invoice/';
+
+    Http::fake([
+        'https://gate.chip-in.asia/api/v1/purchases/' => Http::response(
+            WebhookFactory::make()
+                ->created()
+                ->with([
+                    'id' => $purchaseId,
+                    'checkout_url' => $redirectUrl,
+                ])
+                ->toArray(),
+            201,
+        ),
+    ]);
+
+    $event = $this->createCourse();
+    $session = $this->createSession($event);
+
+    Livewire::test(Checkout::class, ['occurrence' => $session->getKey()])
+        ->set('name', 'Aina Rahman')
+        ->set('email', 'aina@example.com')
+        ->set('phone', '+60123456789')
+        ->set('pax', 1)
+        ->call('submit')
+        ->assertRedirect($redirectUrl);
+
+    $checkoutSessionId = session('checkout_confirmation_session_id');
+    $payload = WebhookFactory::make()
+        ->failed()
+        ->with([
+            'id' => $purchaseId,
+            'reference' => $checkoutSessionId,
+            'updated_on' => 1725600001,
+        ])
+        ->toArray();
+
+    $this->postJson('/chip/webhooks', $payload)
+        ->assertOk()
+        ->assertJson(['status' => 'accepted']);
+
+    $checkoutSession = CheckoutSession::query()->findOrFail($checkoutSessionId);
+
+    expect($checkoutSession->status->name())->toBe('payment_failed')
+        ->and(Order::query()->count())->toBe(0)
+        ->and(EventRegistration::query()->count())->toBe(0);
+});
+
+it('confirms registrations when a paid order completes', function (): void {
+    $event = $this->createCourse();
+    $session = $this->createSession($event, ['capacity' => 10]);
+
+    $order = Order::create([
+        'order_number' => 'ORD-TEST-001',
+        'currency' => 'MYR',
+        'grand_total' => 118000,
+    ]);
+
+    $registration = EventRegistration::create([
+        'event_id' => $event->getKey(),
+        'event_occurrence_id' => $session->getKey(),
+        'registration_type' => 'standard',
+        'source' => 'website',
+        'status' => 'pending',
+        'total_participants' => 2,
+        'external_order_id' => $order->getKey(),
+        'external_order_type' => Order::class,
+    ]);
+
+    OrderPaid::dispatch($order, 'txn-test', 'chip');
+
+    expect($registration->fresh()->status::name())->toBe('confirmed');
+});
+
+it('renders a confirmation page for a paid order', function (): void {
+    $event = Event::factory()->create([
+        'title' => 'AI untuk organisasi',
+        'slug' => 'ai-untuk-organisasi-'.Str::random(6),
+        'summary' => 'Org course.',
+        'description' => 'Desc.',
+        'type' => 'course',
+        'status' => 'published',
+        'visibility' => 'public',
+        'pricing_mode' => 'paid',
+        'registration_mode' => 'required',
+        'metadata' => ['price_cents' => 59000],
+    ]);
+    $session = $this->createSession($event);
+
+    $order = Order::create(['order_number' => 'ORD-TEST-002', 'currency' => 'MYR']);
+
+    $registration = EventRegistration::create([
+        'event_id' => $event->getKey(),
+        'event_occurrence_id' => $session->getKey(),
+        'registration_type' => 'standard',
+        'source' => 'website',
+        'status' => 'confirmed',
+        'external_order_id' => $order->getKey(),
+        'external_order_type' => Order::class,
+    ]);
+    $registration->participants()->create(['name' => 'Aina Rahman', 'is_primary' => true]);
+
+    $this->get('/confirmation/'.$order->getKey())
+        ->assertForbidden();
+
+    $this->get(URL::temporarySignedRoute(
+        'checkout.confirmation',
+        now()->addMinutes(10),
+        ['order' => (string) Str::uuid()],
+    ))
+        ->assertNotFound();
+
+    $this->get(URL::temporarySignedRoute(
+        'checkout.confirmation',
+        now()->addMinutes(10),
+        ['order' => $order->getKey()],
+    ))
+        ->assertOk()
+        ->assertSee($registration->fresh()->registration_no)
         ->assertSee('AI untuk organisasi')
         ->assertSee('Aina Rahman');
+});
+
+it('requires a matching checkout session for the hosted confirmation callback', function (): void {
+    $event = $this->createCourse();
+    $occurrence = $this->createSession($event);
+    $order = Order::create([
+        'order_number' => 'ORD-TEST-003',
+        'currency' => 'MYR',
+    ]);
+
+    EventRegistration::create([
+        'event_id' => $event->getKey(),
+        'event_occurrence_id' => $occurrence->getKey(),
+        'registration_type' => 'standard',
+        'source' => 'website',
+        'status' => 'confirmed',
+        'external_order_id' => $order->getKey(),
+        'external_order_type' => Order::class,
+    ]);
+
+    $checkoutSession = CheckoutSession::create([
+        'cart_id' => 'cart-test',
+        'order_id' => $order->getKey(),
+    ]);
+
+    $this->get('/confirmation-session/'.$order->getKey())
+        ->assertNotFound();
+
+    $this->withSession(['checkout_confirmation_session_id' => (string) Str::uuid()])
+        ->get('/confirmation-session/'.$order->getKey())
+        ->assertNotFound();
+
+    $this->withSession(['checkout_confirmation_session_id' => $checkoutSession->getKey()])
+        ->get('/confirmation-session/'.$order->getKey())
+        ->assertOk();
+});
+
+it('syncs the public ticket price when an event price changes', function (): void {
+    $event = $this->createCourse();
+    $session = $this->createSession($event);
+    $ticketType = $session->ticketTypes()->firstOrFail();
+
+    $event->update([
+        'metadata' => array_merge($event->metadata, ['price_cents' => 77700]),
+    ]);
+
+    expect($ticketType->fresh()->price)->toBe(77700);
+
+    $event->update([
+        'metadata' => array_diff_key($event->fresh()->metadata, ['price_cents' => true]),
+    ]);
+
+    expect($ticketType->fresh()->status)->toBe('inactive');
 });
 
 it('keeps unpublished past training stories out of the public archive', function (): void {
@@ -211,6 +567,7 @@ it('shows a published past training story with its local media', function (): vo
         'event_period' => 'October 2026',
         'is_published' => true,
         'testimonial_quote' => 'The team left with a clear next step.',
+        'testimonial_consent_at' => now(),
     ]);
 
     $media = TrainingEventMedia::factory()->for($event, 'trainingEvent')->create([
@@ -227,5 +584,60 @@ it('shows a published past training story with its local media', function (): vo
         ->assertSee(route('past-trainings.media', [$event, $media]));
 
     $this->get(route('past-trainings.media', [$event, $media]))
-        ->assertOk();
+        ->assertOk()
+        ->assertHeader('Content-Type', 'image/jpeg')
+        ->assertHeader('X-Content-Type-Options', 'nosniff');
+});
+
+it('scopes published media to its parent training event and safe media types', function (): void {
+    Storage::fake('local');
+    Storage::disk('local')->put('events/allowed.jpg', 'local-image');
+    Storage::disk('local')->put('events/vector.svg', '<svg></svg>');
+
+    $event = TrainingEvent::factory()->create([
+        'is_published' => true,
+    ]);
+    $otherEvent = TrainingEvent::factory()->create([
+        'is_published' => true,
+    ]);
+
+    $media = TrainingEventMedia::factory()->for($event, 'trainingEvent')->create([
+        'storage_path' => 'events/allowed.jpg',
+        'is_published' => true,
+    ]);
+    $svg = TrainingEventMedia::factory()->for($event, 'trainingEvent')->create([
+        'storage_path' => 'events/vector.svg',
+        'mime_type' => 'image/svg+xml',
+        'is_published' => true,
+    ]);
+    $external = TrainingEventMedia::factory()->for($event, 'trainingEvent')->create([
+        'media_type' => 'video',
+        'external_url' => 'https://evil.example/video',
+        'storage_path' => null,
+        'is_published' => true,
+    ]);
+
+    $this->get(route('past-trainings.media', [$otherEvent, $media]))
+        ->assertNotFound();
+
+    $this->get(route('past-trainings.media', [$event, $svg]))
+        ->assertNotFound();
+
+    $this->get(route('past-trainings.media', [$event, $external]))
+        ->assertNotFound();
+});
+
+it('redirects only to an allow-listed external video host', function (): void {
+    $event = TrainingEvent::factory()->create([
+        'is_published' => true,
+    ]);
+    $media = TrainingEventMedia::factory()->for($event, 'trainingEvent')->create([
+        'media_type' => 'video',
+        'external_url' => 'https://www.youtube.com/watch?v=asah',
+        'storage_path' => null,
+        'is_published' => true,
+    ]);
+
+    $this->get(route('past-trainings.media', [$event, $media]))
+        ->assertRedirect('https://www.youtube.com/watch?v=asah');
 });

@@ -2,8 +2,9 @@
 
 namespace Database\Seeders;
 
-use App\Models\GalleryItem;
-use App\Models\TrainingCourse;
+use AIArmada\Events\Actions\EnsureTicketTypeForOccurrenceAction;
+use AIArmada\Events\Models\Event;
+use AIArmada\Events\Models\EventOccurrence;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -24,6 +25,7 @@ class DatabaseSeeder extends Seeder
                 [
                     'name' => 'Asah Admin',
                     'password' => Hash::make($adminPassword),
+                    'is_admin' => true,
                 ],
             );
         }
@@ -110,11 +112,14 @@ class DatabaseSeeder extends Seeder
                     'Understand advanced possibilities without losing practical focus',
                 ],
                 'duration_hours' => 8,
-                'price_per_pax' => null,
+                'price_per_pax' => 997,
                 'hero_image_url' => '/images/site/ai-data-masterclass-cinematic-hero.webp',
                 'is_featured' => true,
                 'is_published' => true,
-                'sessions' => [],
+                'sessions' => [
+                    ['mode' => 'offline', 'starts_at' => now()->addDays(12)->setTime(9, 0), 'ends_at' => now()->addDays(12)->setTime(17, 30), 'location' => 'Menara MATRADE, Kuala Lumpur', 'meeting_url' => null, 'capacity' => 40],
+                    ['mode' => 'online', 'starts_at' => now()->addDays(26)->setTime(9, 0), 'ends_at' => now()->addDays(26)->setTime(17, 30), 'location' => 'Online via Zoom', 'meeting_url' => 'https://zoom.us/j/555666777', 'capacity' => 60],
+                ],
             ],
             [
                 'slug' => 'ai-awakening',
@@ -144,7 +149,10 @@ class DatabaseSeeder extends Seeder
                 'hero_image_url' => '/images/courses/ai-awakening/new-way-to-see.webp',
                 'is_featured' => true,
                 'is_published' => true,
-                'sessions' => [],
+                'sessions' => [
+                    ['mode' => 'online', 'starts_at' => now()->addDays(9)->setTime(9, 0), 'ends_at' => now()->addDays(9)->setTime(13, 0), 'location' => 'Online via Zoom', 'meeting_url' => 'https://zoom.us/j/111222333', 'capacity' => 50],
+                    ['mode' => 'offline', 'starts_at' => now()->addDays(23)->setTime(9, 0), 'ends_at' => now()->addDays(23)->setTime(13, 0), 'location' => 'Bangsar, Kuala Lumpur', 'meeting_url' => null, 'capacity' => 24],
+                ],
             ],
             [
                 'slug' => 'ai-brand-makeover-101',
@@ -176,7 +184,10 @@ class DatabaseSeeder extends Seeder
                 'hero_image_url' => '/images/courses/ai-brand-makeover/1.webp',
                 'is_featured' => true,
                 'is_published' => true,
-                'sessions' => [],
+                'sessions' => [
+                    ['mode' => 'offline', 'starts_at' => now()->addDays(16)->setTime(9, 0), 'ends_at' => now()->addDays(16)->setTime(17, 30), 'location' => 'Damansara Heights, Kuala Lumpur', 'meeting_url' => null, 'capacity' => 20],
+                    ['mode' => 'online', 'starts_at' => now()->addDays(30)->setTime(9, 0), 'ends_at' => now()->addDays(30)->setTime(17, 30), 'location' => 'Online via Zoom', 'meeting_url' => 'https://zoom.us/j/444555666', 'capacity' => 40],
+                ],
             ],
             [
                 'slug' => 'ai-untuk-profesional',
@@ -250,33 +261,75 @@ class DatabaseSeeder extends Seeder
             $sessions = $courseData['sessions'];
             unset($courseData['sessions']);
 
-            $course = TrainingCourse::query()->updateOrCreate(
+            $priceCents = isset($courseData['price_per_pax']) ? (int) round($courseData['price_per_pax'] * 100) : null;
+
+            $event = Event::query()->updateOrCreate(
                 ['slug' => $courseData['slug']],
-                $courseData,
+                [
+                    'title' => $courseData['title'],
+                    'summary' => $courseData['short_description'],
+                    'description' => $courseData['description'],
+                    'type' => 'course',
+                    'status' => ($courseData['is_published'] ?? false) ? 'published' : 'draft',
+                    'visibility' => 'public',
+                    'timezone' => 'Asia/Kuala_Lumpur',
+                    'pricing_mode' => 'paid',
+                    'registration_mode' => 'required',
+                    'metadata' => [
+                        'category' => $courseData['category'] ?? null,
+                        'level' => $courseData['level'] ?? 'beginner',
+                        'duration_hours' => $courseData['duration_hours'] ?? null,
+                        'price_cents' => $priceCents,
+                        'hero_image_url' => $courseData['hero_image_url'] ?? null,
+                        'is_featured' => (bool) ($courseData['is_featured'] ?? false),
+                        'modules' => $courseData['modules'] ?? [],
+                        'outcomes' => $courseData['outcomes'] ?? [],
+                        'gallery' => $courseData['gallery'] ?? [],
+                    ],
+                ],
             );
 
-            foreach ($sessions as $session) {
-                $course->sessions()->updateOrCreate(
-                    ['starts_at' => $session['starts_at']],
-                    $session,
-                );
+            foreach ($sessions as $index => $session) {
+                $seedKey = $courseData['slug'].'-'.$index;
+
+                $attributes = [
+                    'title' => $courseData['title'].' — '.$session['starts_at']->format('d M Y'),
+                    'slug' => $seedKey,
+                    'status' => 'scheduled',
+                    'visibility' => 'public',
+                    'capacity' => $session['capacity'] ?? 20,
+                    'starts_at' => $session['starts_at'],
+                    'ends_at' => $session['ends_at'] ?? null,
+                    'timezone' => 'Asia/Kuala_Lumpur',
+                    'pricing_mode' => 'paid',
+                    'registration_mode' => 'required',
+                    'metadata' => [
+                        'seed_key' => $seedKey,
+                        'mode' => $session['mode'] ?? 'online',
+                        'location' => $session['location'] ?? null,
+                        'meeting_url' => $session['meeting_url'] ?? null,
+                    ],
+                ];
+
+                $existing = EventOccurrence::query()
+                    ->where('event_id', $event->getKey())
+                    ->where('metadata->seed_key', $seedKey)
+                    ->first();
+
+                $occurrence = $existing instanceof EventOccurrence
+                    ? tap($existing)->update($attributes)
+                    : $event->occurrences()->create($attributes);
+
+                if ($priceCents !== null) {
+                    app(EnsureTicketTypeForOccurrenceAction::class)->handle($occurrence, [
+                        'name' => $courseData['title'].' — Standard',
+                        'price' => $priceCents,
+                        'currency' => 'MYR',
+                        'quota' => $session['capacity'] ?? 20,
+                        'max_quantity' => $session['capacity'] ?? 20,
+                    ]);
+                }
             }
-        }
-
-        $gallery = [
-            ['title' => 'AI Sprint for a Marketing Team', 'caption' => 'A marketing team builds a more considered content workflow.', 'image_url' => 'https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=1200&q=85'],
-            ['title' => 'Hands-on Prompt Lab', 'caption' => 'Learning through exercises connected to the work people do every day.', 'image_url' => 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1200&q=85'],
-            ['title' => 'AI for SMEs', 'caption' => 'A focused, generous session full of ideas people can try immediately.', 'image_url' => 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=1200&q=85'],
-            ['title' => 'Team Enablement Day', 'caption' => 'A day to align how a team works with AI.', 'image_url' => 'https://images.unsplash.com/photo-1556761175-4b46a572b786?auto=format&fit=crop&w=1200&q=85'],
-            ['title' => 'Workflow Clinic', 'caption' => 'Taking apart a real workflow and finding room to improve it.', 'image_url' => 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1200&q=85'],
-            ['title' => 'Founder Learning Circle', 'caption' => 'A practical conversation about AI, business and the future of work.', 'image_url' => 'https://images.unsplash.com/photo-1515169067868-5387ec356754?auto=format&fit=crop&w=1200&q=85'],
-        ];
-
-        foreach ($gallery as $index => $item) {
-            GalleryItem::query()->updateOrCreate(
-                ['title' => $item['title']],
-                [...$item, 'event_date' => now()->subDays(($index + 1) * 21)->toDateString(), 'sort_order' => $index + 1],
-            );
         }
 
         $this->call(TrainingEventSeeder::class);

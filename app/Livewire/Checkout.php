@@ -1,20 +1,36 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Livewire;
 
-use App\Contracts\PaymentGateway;
-use App\EnrollmentStatus;
-use App\Models\CourseSession;
-use App\Models\Enrollment;
+use AIArmada\Cart\Contracts\CartManagerInterface;
+use AIArmada\Checkout\Facades\Checkout as CheckoutFacade;
+use AIArmada\Events\Actions\AddEventTicketTypeToCartAction;
+use AIArmada\Events\Exceptions\EventCapacityExceededException;
+use AIArmada\Events\Models\Event;
+use AIArmada\Events\Models\EventOccurrence;
+use AIArmada\Inventory\Exceptions\InsufficientInventoryException;
+use App\Support\EventPresenter;
+use App\Support\OccurrenceBooking;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
+use Throwable;
 
 class Checkout extends Component
 {
-    public CourseSession $session;
+    private const CAPACITY_ERROR = 'This session no longer has enough availability. Please choose a different number of participants.';
+
+    private const PAYMENT_ERROR = 'Payment could not be started. Please try again.';
+
+    private const SUBMISSION_MAX_ATTEMPTS = 10;
+
+    private const SUBMISSION_DECAY_SECONDS = 60;
+
+    public string $occurrenceId = '';
 
     public int $pax = 1;
 
@@ -26,83 +42,201 @@ class Checkout extends Component
 
     public string $company = '';
 
-    public string $paymentMethod = 'fpx';
-
     public string $notes = '';
 
-    public function mount(CourseSession $session): void
+    public function mount(string $occurrence): void
     {
-        $this->session = $session->load('trainingCourse');
+        $this->occurrenceId = $occurrence;
 
-        abort_unless($this->session->trainingCourse?->is_published && $this->session->isAvailable(), 404);
+        $session = $this->session;
+
+        abort_unless($session instanceof EventOccurrence && OccurrenceBooking::isBookable($session), 404);
+    }
+
+    public function getSessionProperty(): ?EventOccurrence
+    {
+        return EventOccurrence::query()->with(['event', 'ticketTypes'])->whereKey($this->occurrenceId)->first();
+    }
+
+    public function getCourseProperty(): ?EventPresenter
+    {
+        $session = $this->session;
+
+        return $session?->event instanceof Event
+            ? new EventPresenter($session->event)
+            : null;
     }
 
     public function getTotalProperty(): float
     {
-        return (float) $this->session->trainingCourse->price_per_pax * $this->pax;
+        $session = $this->session;
+
+        $cents = $session instanceof EventOccurrence ? OccurrenceBooking::priceCents($session) : null;
+
+        return $cents === null ? 0.0 : ($cents / 100) * $this->pax;
+    }
+
+    public function getRemainingSlotsProperty(): int
+    {
+        $session = $this->session;
+
+        return $session instanceof EventOccurrence ? OccurrenceBooking::remainingSlots($session) : 0;
+    }
+
+    public function getCapacityProperty(): int
+    {
+        $session = $this->session;
+
+        return $session instanceof EventOccurrence && is_int($session->capacity) ? $session->capacity : 1;
     }
 
     public function submit(): void
     {
+        $session = $this->session;
+
+        abort_unless($session instanceof EventOccurrence, 404);
+
+        $this->ensureSubmissionRateLimit();
+
         $data = $this->validate([
-            'pax' => ['required', 'integer', 'min:1', 'max:'.$this->session->capacity],
+            'pax' => ['required', 'integer', 'min:1', 'max:'.$this->remainingSlots],
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:120'],
             'phone' => ['required', 'string', 'max:30'],
             'company' => ['nullable', 'string', 'max:120'],
-            'paymentMethod' => ['required', 'in:fpx,card,bank_transfer'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $enrollment = DB::transaction(function () use ($data): Enrollment {
-            $session = CourseSession::query()
-                ->with('trainingCourse')
-                ->lockForUpdate()
-                ->findOrFail($this->session->id);
+        $ticketType = OccurrenceBooking::ticketType($session);
 
-            if (! $session->isAvailable((int) $data['pax'])) {
-                throw ValidationException::withMessages([
-                    'pax' => 'This session no longer has enough availability. Please choose a different number of participants.',
-                ]);
-            }
+        if ($ticketType === null || ! OccurrenceBooking::isBookable($session, (int) $data['pax'])) {
+            throw ValidationException::withMessages([
+                'pax' => self::CAPACITY_ERROR,
+            ]);
+        }
 
-            $unitPrice = (float) $session->trainingCourse->price_per_pax;
-            $enrollment = Enrollment::create([
-                'course_session_id' => $session->id,
-                'reference' => 'ASAH-'.Str::upper(Str::random(8)),
-                'name' => $data['name'],
-                'email' => $data['email'],
-                'phone' => $data['phone'],
-                'company' => $data['company'] ?: null,
-                'pax' => (int) $data['pax'],
-                'unit_price' => $unitPrice,
-                'total_amount' => $unitPrice * (int) $data['pax'],
-                'notes' => $data['notes'] ?: null,
-                'status' => EnrollmentStatus::Pending,
-                'payment_status' => 'pending',
-                'payment_method' => $data['paymentMethod'],
+        $participants = $this->buildParticipants($data, (int) $data['pax']);
+
+        $cart = app(CartManagerInterface::class)->getCurrentCart();
+        $cart->clear();
+
+        try {
+            app(AddEventTicketTypeToCartAction::class)->handle(
+                $cart,
+                $ticketType,
+                (int) $data['pax'],
+                $participants,
+            );
+        } catch (\InvalidArgumentException $e) {
+            throw ValidationException::withMessages(['pax' => $e->getMessage()]);
+        }
+
+        $cartId = $cart->getId();
+
+        if (! is_string($cartId) || $cartId === '') {
+            $this->addError('payment', 'Could not start checkout. Please try again.');
+
+            return;
+        }
+
+        try {
+            [$firstName, $lastName] = $this->splitName($data['name']);
+
+            $checkoutSession = CheckoutFacade::startCheckout($cartId);
+            $checkoutSession->update([
+                'billing_data' => [
+                    'first_name' => $firstName,
+                    'last_name' => $lastName,
+                    'email' => $data['email'],
+                    'phone' => $data['phone'],
+                    'company' => $data['company'] ?? null,
+                ],
             ]);
 
-            $payment = app(PaymentGateway::class)->pay($enrollment);
+            $result = CheckoutFacade::processCheckout($checkoutSession->fresh() ?? $checkoutSession);
+        } catch (InsufficientInventoryException|EventCapacityExceededException $exception) {
+            report($exception);
 
-            if ($payment['status'] === 'paid') {
-                $enrollment->update([
-                    'status' => EnrollmentStatus::Paid,
-                    'payment_status' => 'paid',
-                    'payment_reference' => $payment['reference'],
-                    'paid_at' => now(),
-                ]);
-            }
+            throw ValidationException::withMessages(['pax' => self::CAPACITY_ERROR]);
+        } catch (Throwable $exception) {
+            report($exception);
+            $this->addError('payment', self::PAYMENT_ERROR);
 
-            return $enrollment->fresh('courseSession.trainingCourse');
-        });
+            return;
+        }
 
-        $this->redirect(route('checkout.confirmation', $enrollment), navigate: true);
+        if ($result->success && is_string($result->orderId) && $result->orderId !== '') {
+            $this->redirect(URL::temporarySignedRoute(
+                'checkout.confirmation',
+                now()->addMinutes((int) config('checkout.confirmation_link_ttl', 1440)),
+                ['order' => $result->orderId],
+            ), navigate: true);
+
+            return;
+        }
+
+        if ($result->requiresRedirect() && is_string($result->redirectUrl) && $result->redirectUrl !== '') {
+            session()->put('checkout_confirmation_session_id', $checkoutSession->getKey());
+            $this->redirect($result->redirectUrl, navigate: false);
+
+            return;
+        }
+
+        $this->addError('payment', self::PAYMENT_ERROR);
+    }
+
+    private function ensureSubmissionRateLimit(): void
+    {
+        $key = 'checkout-submit|'.request()->ip();
+
+        if (RateLimiter::tooManyAttempts($key, self::SUBMISSION_MAX_ATTEMPTS)) {
+            throw ValidationException::withMessages([
+                'payment' => 'Too many checkout attempts. Please try again shortly.',
+            ]);
+        }
+
+        RateLimiter::hit($key, self::SUBMISSION_DECAY_SECONDS);
+    }
+
+    /**
+     * @param  array{name: string, email: string, phone: string, company?: ?string}  $data
+     * @return array<int, array{name: string, email: string, phone: string, company: ?string}>
+     */
+    private function buildParticipants(array $data, int $pax): array
+    {
+        $participants = [];
+
+        for ($i = 0; $i < $pax; $i++) {
+            $participants[] = [
+                'name' => $i === 0 ? $data['name'] : 'Attendee '.($i + 1),
+                'email' => $data['email'],
+                'phone' => $data['phone'],
+                'company' => $data['company'] ?? null,
+            ];
+        }
+
+        return $participants;
+    }
+
+    /**
+     * @return array{0: string, 1: string}
+     */
+    private function splitName(string $name): array
+    {
+        $segments = preg_split('/\s+/', trim($name), 2) ?: [];
+
+        return [$segments[0] ?? $name, $segments[1] ?? ''];
     }
 
     public function render(): View
     {
-        return view('livewire.checkout')
-            ->layout('layouts.app', ['title' => 'Register '.$this->session->trainingCourse->title.' | Asah']);
+        $session = $this->session;
+
+        abort_unless($session instanceof EventOccurrence, 404);
+
+        return view('livewire.checkout', [
+            'session' => $session,
+            'course' => $this->course,
+        ])->layout('layouts.app', ['title' => 'Register '.$session->event->title.' | Asah']);
     }
 }

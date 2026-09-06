@@ -1,9 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Resources\TrainingEvents\Schemas;
 
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\Select;
+use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -28,11 +30,6 @@ class TrainingEventForm
                             ->required()
                             ->unique(ignoreRecord: true)
                             ->maxLength(255),
-                        Select::make('training_course_id')
-                            ->label('Related AI course (optional)')
-                            ->relationship('trainingCourse', 'title')
-                            ->searchable()
-                            ->preload(),
                         TextInput::make('organization')
                             ->label('Organization')
                             ->maxLength(255),
@@ -83,6 +80,11 @@ class TrainingEventForm
                         TextInput::make('testimonial_organization')
                             ->label('Organization')
                             ->maxLength(255),
+                        DateTimePicker::make('testimonial_consent_at')
+                            ->label('Permission confirmed at')
+                            ->seconds(false)
+                            ->required(fn ($get): bool => filled($get('testimonial_quote')))
+                            ->helperText('Required before a testimonial is shown publicly.'),
                     ])
                     ->columns(2),
                 Section::make('Publishing')

@@ -522,6 +522,343 @@
     }
 }
 
+@layer base {
+    html { scroll-padding-top: 5.5rem; }
+
+    body.site-body {
+        overflow-x: hidden;
+        text-rendering: optimizeLegibility;
+    }
+
+    h1, h2, h3, h4, .display-title { text-wrap: balance; }
+    p { text-wrap: pretty; }
+
+    img {
+        outline: 1px solid rgba(20, 36, 62, 0.1);
+        outline-offset: -1px;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--asah-lime);
+        outline-offset: 4px;
+    }
+}
+
+@layer components {
+    .site-progress {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 100;
+        height: 3px;
+        pointer-events: none;
+        background: rgba(20, 36, 62, 0.12);
+    }
+
+    .site-progress span {
+        display: block;
+        height: 100%;
+        width: 100%;
+        transform: scaleX(0);
+        transform-origin: left center;
+        background: linear-gradient(90deg, var(--asah-lime), var(--asah-cyan) 55%, var(--asah-rust));
+        transition: transform 120ms linear;
+    }
+
+    .site-header {
+        position: sticky;
+        top: 0;
+        background: rgba(20, 36, 62, 0.94);
+        -webkit-backdrop-filter: blur(16px) saturate(140%);
+        backdrop-filter: blur(16px) saturate(140%);
+        transition-property: background-color, box-shadow, border-color;
+        transition-duration: 240ms;
+        transition-timing-function: ease-out;
+    }
+
+    .site-header.is-scrolled {
+        background: rgba(13, 27, 51, 0.86);
+        border-bottom-color: rgba(215, 242, 71, 0.2);
+        box-shadow: 0 12px 32px rgba(7, 15, 32, 0.18);
+    }
+
+    .site-brand__mark {
+        box-shadow: 0 0 0 0 rgba(215, 242, 71, 0.4);
+        transition-property: transform, box-shadow;
+        transition-duration: 240ms;
+        transition-timing-function: ease-out;
+    }
+
+    .site-brand:hover .site-brand__mark,
+    .site-brand:focus-visible .site-brand__mark {
+        transform: rotate(-7deg);
+        box-shadow: 0 0 0 7px rgba(215, 242, 71, 0.12);
+    }
+
+    .site-nav a {
+        position: relative;
+        padding-block: 0.65rem;
+        transition-property: color;
+        transition-duration: 180ms;
+        transition-timing-function: ease-out;
+    }
+
+    .site-nav a::after {
+        position: absolute;
+        right: 0;
+        bottom: 0.25rem;
+        left: 0;
+        height: 2px;
+        content: '';
+        background: var(--asah-lime);
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 180ms ease-out;
+    }
+
+    .site-nav a:hover::after,
+    .site-nav a:focus-visible::after,
+    .site-nav a.is-active::after { transform: scaleX(1); }
+
+    .site-nav a.is-active { color: var(--asah-lime); }
+
+    .site-menu summary {
+        min-height: 44px;
+        min-width: 44px;
+        transition-property: border-color, color, background-color, transform;
+        transition-duration: 180ms;
+        transition-timing-function: ease-out;
+    }
+
+    .site-menu summary:active { transform: scale(0.96); }
+
+    .site-menu__icon {
+        display: grid;
+        width: 18px;
+        gap: 4px;
+    }
+
+    .site-menu__icon i {
+        display: block;
+        height: 2px;
+        width: 100%;
+        background: currentColor;
+        transform-origin: center;
+        transition: transform 180ms ease-out, opacity 180ms ease-out;
+    }
+
+    .site-menu[open] .site-menu__icon i:first-child { transform: translateY(6px) rotate(45deg); }
+    .site-menu[open] .site-menu__icon i:nth-child(2) { opacity: 0; }
+    .site-menu[open] .site-menu__icon i:last-child { transform: translateY(-6px) rotate(-45deg); }
+
+    .site-menu__panel {
+        border-radius: 1.1rem;
+        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(14px);
+    }
+
+    .site-menu__panel a.is-active { color: var(--asah-lime); }
+    .site-menu__panel a:first-child { border-radius: 0.8rem 0.8rem 0 0; }
+    .site-menu__panel a:last-child { border-radius: 0 0 0.8rem 0.8rem; }
+
+    .button-lime,
+    .button-dark,
+    .site-header__cta {
+        min-height: 44px;
+        transition-property: transform, background-color, color, box-shadow;
+        transition-duration: 180ms;
+        transition-timing-function: ease-out;
+    }
+
+    .button-lime:hover,
+    .button-dark:hover,
+    .site-header__cta:hover { box-shadow: 0 10px 24px rgba(20, 36, 62, 0.15); }
+
+    .button-lime:active,
+    .button-dark:active,
+    .site-header__cta:active { transform: scale(0.97); }
+
+    .hero-art img {
+        transform: translate3d(0, var(--parallax-y, 0px), 0) scale(1.04);
+        transform-origin: center center;
+        will-change: transform;
+    }
+
+    .detail-hero__image img[data-parallax],
+    .past-training-detail-hero__image img[data-parallax],
+    .past-training-home__backdrop img[data-parallax] {
+        transform: translate3d(0, var(--parallax-y, 0px), 0) scale(1.035);
+        transform-origin: center center;
+        will-change: transform;
+    }
+
+    .hero-scroll-cue {
+        position: absolute;
+        bottom: 2rem;
+        left: max(2rem, calc((100vw - 1360px) / 2 + 3rem));
+        z-index: 12;
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        color: rgba(20, 36, 62, 0.58);
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        line-height: 1;
+        text-transform: uppercase;
+    }
+
+    .hero-scroll-cue i {
+        position: relative;
+        display: block;
+        height: 32px;
+        width: 1px;
+        overflow: hidden;
+        background: rgba(20, 36, 62, 0.2);
+    }
+
+    .hero-scroll-cue i::after {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 12px;
+        width: 1px;
+        content: '';
+        background: var(--asah-rust);
+        animation: asah-scroll-cue 1.8s ease-in-out infinite;
+    }
+
+    .hero-session--portal,
+    .home-route-card,
+    .course-card,
+    .catalog-card,
+    .schedule-row,
+    .past-training-home-card,
+    .past-training-card,
+    .detail-hero__image,
+    .past-training-detail-hero__image,
+    .filter-bar,
+    .checkout-card,
+    .confirmation-card {
+        border-radius: 1.35rem;
+    }
+
+    .home-route-card {
+        isolation: isolate;
+    }
+
+    .home-route-card::after {
+        position: absolute;
+        top: -4.5rem;
+        right: -4.5rem;
+        z-index: 0;
+        height: 13rem;
+        width: 13rem;
+        border: 1px solid currentColor;
+        border-radius: 999px;
+        content: '';
+        opacity: 0.1;
+        transform: scale(0.78);
+        transition-property: opacity, transform;
+        transition-duration: 500ms;
+        transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .home-route-card:hover::after {
+        opacity: 0.22;
+        transform: scale(1);
+    }
+
+    .home-route-card__link span,
+    .schedule-arrow {
+        display: inline-block;
+        transition: transform 180ms ease-out;
+    }
+
+    .home-route-card:hover .home-route-card__link span,
+    .schedule-row:hover .schedule-arrow { transform: translateX(4px); }
+
+    .course-card:focus-within,
+    .catalog-card:focus-within,
+    .past-training-card:focus-within,
+    .past-training-home-card:focus-within { box-shadow: 0 0 0 4px rgba(215, 242, 71, 0.5); }
+
+    .filter-bar input,
+    .filter-bar select { border-radius: 0.85rem; padding-inline: 0.9rem; }
+
+    .schedule-row,
+    .home-route-card,
+    .course-card,
+    .catalog-card,
+    .past-training-card,
+    .past-training-home-card,
+    .past-training-video-card,
+    .session-option,
+    .payment-option {
+        transition-property: transform, border-color, box-shadow, background-color;
+        transition-duration: 300ms;
+        transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .schedule-row:active,
+    .home-route-card:active,
+    .course-card:active,
+    .catalog-card:active,
+    .past-training-card:active,
+    .past-training-home-card:active { transform: translateY(1px) scale(0.995); }
+}
+
+@keyframes asah-scroll-cue {
+    0% { transform: translateY(-14px); }
+    45%, 100% { transform: translateY(34px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html.js-ready [data-reveal] {
+        opacity: 0;
+        filter: blur(6px);
+        transform: translate3d(0, 22px, 0);
+        transition-property: opacity, filter, transform;
+        transition-duration: 680ms;
+        transition-delay: var(--reveal-delay, 0ms);
+        transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html.js-ready [data-reveal].is-visible {
+        opacity: 1;
+        filter: none;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+
+    *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.001ms !important;
+    }
+
+    html.js-ready [data-reveal] {
+        opacity: 1 !important;
+        filter: none !important;
+        transform: none !important;
+    }
+
+    .hero-art img {
+        transform: none;
+        will-change: auto;
+    }
+
+    .detail-hero__image img[data-parallax],
+    .past-training-detail-hero__image img[data-parallax],
+    .past-training-home__backdrop img[data-parallax] {
+        transform: none;
+        will-change: auto;
+    }
+}
+
 @media (max-width: 639px) {
     .cinema-hero--portal { min-height: 760px; }
     .cinema-hero--portal .hero-grid { min-height: 670px; padding-top: 4.5rem; padding-bottom: 11rem; align-items: start; }
@@ -529,6 +866,7 @@
     .hero-art::after { background: linear-gradient(180deg, rgba(247, 251, 255, 0.98) 0%, rgba(247, 251, 255, 0.92) 43%, rgba(247, 251, 255, 0.28) 78%, rgba(247, 251, 255, 0.05) 100%); }
     .hero-art__label { right: 1.25rem; bottom: 1.25rem; }
     .hero-session--portal { left: 1.25rem; right: 1.25rem; bottom: 1.25rem; max-width: none; }
+    .hero-scroll-cue { display: none; }
     .course-card__overlay h3 { font-size: 2rem; }
     .schedule-row { padding-left: 1.25rem; padding-right: 1.25rem; }
 }

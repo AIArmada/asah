@@ -4,7 +4,7 @@
     @php($heroMedia = $event->featuredMedia)
 
     <section class="past-training-detail-hero">
-        <div class="container-shell">
+        <div class="container-shell" data-reveal>
             <a href="{{ route('past-trainings.index') }}" class="detail-hero__back">← All past AI trainings</a>
             <div class="past-training-detail-hero__grid">
                 <div>
@@ -23,14 +23,14 @@
             </div>
             @if ($heroMedia?->media_type === 'image')
                 <div class="past-training-detail-hero__image">
-                    <img src="{{ route('past-trainings.media', [$event, $heroMedia]) }}" alt="{{ $heroMedia->alt_text ?: $event->title }}">
+                    <img src="{{ route('past-trainings.media', [$event, $heroMedia]) }}" alt="{{ $heroMedia->alt_text ?: $event->title }}" data-parallax="0.08">
                 </div>
             @endif
         </div>
     </section>
 
     <section class="past-training-story">
-        <div class="container-shell past-training-story__grid">
+        <div class="container-shell past-training-story__grid" data-reveal>
             <div>
                 <p class="eyebrow text-[#d76542]">The AI story</p>
                 <h2 class="section-heading mt-4">A room full of<br><em>possibility.</em></h2>
@@ -57,9 +57,9 @@
         </div>
     </section>
 
-    @if ($event->testimonial_quote)
+    @if ($event->testimonial_quote && $event->testimonial_consent_at)
         <section class="past-training-testimonial">
-            <div class="container-shell">
+            <div class="container-shell" data-reveal>
                 <p class="eyebrow text-[#151714]/55">In their words</p>
                 <blockquote>“{{ $event->testimonial_quote }}”</blockquote>
                 @if ($event->testimonial_name)
@@ -71,7 +71,7 @@
 
     @if ($event->media->isNotEmpty())
         <section class="past-training-media">
-            <div class="container-shell">
+            <div class="container-shell" data-reveal>
                 <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
                     <div><p class="eyebrow text-[#d76542]">Inside the AI room</p><h2 class="section-heading mt-4">The moments<br><em>that stay.</em></h2></div>
                     <p class="section-intro">A visual record of the people, questions and momentum behind this AI training.</p>
@@ -83,8 +83,8 @@
                                 <img src="{{ route('past-trainings.media', [$event, $media]) }}" alt="{{ $media->alt_text ?: $event->title }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}">
                                 @if ($media->caption)<figcaption>{{ $media->caption }}</figcaption>@endif
                             </figure>
-                        @elseif ($media->external_url)
-                            <a href="{{ $media->external_url }}" target="_blank" rel="noreferrer" class="past-training-video-card">
+                        @elseif ($media->safe_external_url)
+                            <a href="{{ $media->safe_external_url }}" target="_blank" rel="noopener noreferrer" class="past-training-video-card">
                                 <span class="past-training-video-card__play">▶</span>
                                 <span><small>Watch the room</small><strong>{{ $media->caption ?: 'Event video' }}</strong></span>
                             </a>
@@ -96,7 +96,7 @@
     @endif
 
     <section class="lime-cta">
-        <div class="container-shell flex flex-col items-start justify-between gap-8 sm:flex-row sm:items-end">
+        <div class="container-shell flex flex-col items-start justify-between gap-8 sm:flex-row sm:items-end" data-reveal>
             <div><p class="eyebrow text-[#d76542]">Make your next move</p><h2 class="mt-4">Bring Asah AI into your workplace.</h2></div>
             <a href="{{ route('home') }}#contact" class="button-dark">For organizations <span aria-hidden="true">↗</span></a>
         </div>

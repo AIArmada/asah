@@ -1,6 +1,6 @@
 <div>
     <section class="page-hero">
-        <div class="container-shell page-hero__grid">
+        <div class="container-shell page-hero__grid" data-reveal>
             <div>
                 <p class="eyebrow text-[#e1f16b]">AI training / 2026</p>
                 <h1 class="mt-4">AI training for <em>real work.</em></h1>
@@ -12,7 +12,7 @@
 
     <section class="catalog-body">
         <div class="container-shell">
-            <div class="filter-bar">
+            <div class="filter-bar" data-reveal>
                 <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass" placeholder="Search AI topics, workflows or skills..." />
                 <select wire:model.live="category" aria-label="Choose a category">
                     <option value="">All AI topics</option>
@@ -29,8 +29,8 @@
 
             <div class="catalog-grid">
                 @forelse ($courses as $course)
-                    <article class="catalog-card">
-                        <a href="{{ route('courses.show', $course) }}" wire:navigate class="block">
+                    <article class="catalog-card" data-reveal data-reveal-delay="{{ $loop->index * 80 }}">
+                        <a href="{{ route('courses.show', $course->slug) }}" wire:navigate class="block">
                             <div class="catalog-card__visual">
                                 <img src="{{ $course->hero_image_url }}" alt="{{ $course->title }}">
                                 <span>{{ $course->category }}</span>

@@ -68,9 +68,9 @@
 
 <div>
     <section class="detail-hero">
-        <div class="container-shell detail-hero__grid">
+        <div class="container-shell detail-hero__grid" data-reveal>
             <div class="detail-hero__image">
-                <img src="{{ $course->hero_image_url }}" alt="{{ $course->title }}">
+                <img src="{{ $course->hero_image_url }}" alt="{{ $course->title }}" data-parallax="0.1">
             </div>
             <div>
                 <a href="{{ route('courses.index') }}" wire:navigate class="detail-hero__back">← All AI training</a>
@@ -83,7 +83,7 @@
                     <span>{{ $course->price_label }}{{ $course->price_per_pax === null ? '' : ' / person' }}</span>
                 </div>
                 <div class="detail-hero__actions">
-                    @if ($course->sessions->isNotEmpty())
+                    @if ($sessions->isNotEmpty())
                         <a href="#sessions" class="button-lime">Choose your session <span aria-hidden="true">↘</span></a>
                     @else
                         <a href="mailto:hello@asah.test?subject={{ rawurlencode($course->title.' interest') }}" class="button-lime">Register your interest <span aria-hidden="true">↗</span></a>
@@ -100,7 +100,7 @@
 
     @if ($isMasterclass)
         <section class="masterclass-approach-section">
-            <div class="container-shell masterclass-approach-grid">
+            <div class="container-shell masterclass-approach-grid" data-reveal>
                 <div>
                     <p class="eyebrow text-[#d76542]">The approach</p>
                     <h2 class="section-heading mt-4">Teach what people can use <em>now.</em></h2>
@@ -126,7 +126,7 @@
         </section>
 
         <section class="masterclass-horizon-section">
-            <div class="container-shell">
+            <div class="container-shell" data-reveal>
                 <div class="masterclass-horizon-intro">
                     <div>
                         <p class="eyebrow text-[#e1f16b]">The intelligence ladder</p>
@@ -164,7 +164,7 @@
 
     @if ($isAwakening)
         <section class="awakening-lens-section">
-            <div class="container-shell awakening-lens-grid">
+            <div class="container-shell awakening-lens-grid" data-reveal>
                 <div>
                     <p class="eyebrow text-[#d76542]">The awakening</p>
                     <h2 class="section-heading mt-4">You do not need more AI tips.<br><em>You need a new way to see.</em></h2>
@@ -185,7 +185,7 @@
 
     @if ($isBrandMakeover)
         <section class="brand-makeover-section">
-            <div class="container-shell brand-makeover-grid">
+            <div class="container-shell brand-makeover-grid" data-reveal>
                 <figure class="brand-makeover-feature">
                     <img src="{{ asset('images/courses/ai-brand-makeover/18.webp') }}" alt="The seven-step AI Brand Makeover journey">
                     <figcaption><span>Inside-out makeover</span><strong>Seven moves.<br>One working brand.</strong></figcaption>
@@ -206,7 +206,7 @@
 
     @if ($course->modules || $course->outcomes)
         <section id="curriculum" class="course-curriculum-section">
-            <div class="container-shell course-curriculum-grid">
+            <div class="container-shell course-curriculum-grid" data-reveal>
                 <div>
                     <p class="eyebrow text-[#d76542]">What you will work through</p>
                     <h2 class="section-heading mt-4">{!! $curriculumHeading !!}</h2>
@@ -226,7 +226,7 @@
             </div>
 
             @if ($course->outcomes)
-                <div class="container-shell course-outcomes">
+                <div class="container-shell course-outcomes" data-reveal>
                     <p class="eyebrow text-[#d76542]">Participants leave able to</p>
                     <ul>
                         @foreach ($course->outcomes as $outcome)
@@ -240,7 +240,7 @@
 
     @if ($course->gallery)
         <section id="visual-playbook" class="course-visuals-section {{ $isBrandMakeover ? 'course-visuals-section--makeover' : '' }}">
-            <div class="container-shell">
+            <div class="container-shell" data-reveal>
                 <div class="course-visuals-intro">
                     <div>
                         <p class="eyebrow {{ $isBrandMakeover ? 'text-[#e1f16b]' : 'text-[#d76542]' }}">{{ $isBrandMakeover ? 'The visual playbook' : 'A picture of the shift' }}</p>
@@ -262,7 +262,7 @@
 
     @if ($isMasterclass || $isAwakening || $isBrandMakeover)
         <section class="masterclass-fit-section">
-            <div class="container-shell masterclass-fit-grid">
+            <div class="container-shell masterclass-fit-grid" data-reveal>
                 <div>
                     <p class="eyebrow text-[#d76542]">Who this is for</p>
                     <h2 class="section-heading mt-4">{!! $audienceTitle !!}</h2>
@@ -274,29 +274,29 @@
                     @endforeach
                 </div>
             </div>
-            <div class="container-shell masterclass-bring"><span>Bring your real questions.</span><strong>Leave with a better next move.</strong><span>That is where the day becomes useful.</span></div>
+            <div class="container-shell masterclass-bring" data-reveal><span>Bring your real questions.</span><strong>Leave with a better next move.</strong><span>That is where the day becomes useful.</span></div>
         </section>
     @endif
 
     <section id="sessions" class="session-section">
-        <div class="container-shell session-grid">
+        <div class="container-shell session-grid" data-reveal>
             <div class="session-copy">
                 <p class="eyebrow text-[#d76542]">Choose your session</p>
                 <h2 class="section-heading mt-4">Choose the time that <em>fits.</em></h2>
                 <p><strong>A course</strong> is the topic. <strong>A session</strong> is the date, time and format you choose for this AI training. All prices are per person.</p>
             </div>
             <div class="session-list">
-                @forelse ($course->sessions as $session)
-                    <button type="button" wire:click="selectSession({{ $session->id }})" class="session-option {{ $selectedSessionId === $session->id ? 'is-selected' : '' }}">
+                @forelse ($sessions as $session)
+                    <button type="button" wire:click="selectSession('{{ $session->getKey() }}')" class="session-option {{ $selectedSessionId === $session->getKey() ? 'is-selected' : '' }}">
                         <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                             <div class="flex items-start gap-4">
                                 <div class="session-option__date">{{ $session->starts_at->format('d') }}<small>{{ $session->starts_at->format('M') }}</small></div>
                                 <div>
-                                    <div class="session-option__title"><h3>{{ $session->starts_at->format('l, d M Y') }}</h3><span>{{ $session->mode->label() }}</span></div>
-                                    <p class="session-option__meta">{{ $session->starts_at->format('g:i A') }} – {{ $session->ends_at->format('g:i A') }} · {{ $session->location }}</p>
+                                    <div class="session-option__title"><h3>{{ $session->starts_at->format('l, d M Y') }}</h3><span>{{ \App\Support\OccurrenceBooking::modeLabel($session) }}</span></div>
+                                    <p class="session-option__meta">{{ $session->starts_at->format('g:i A') }} – {{ $session->ends_at?->format('g:i A') }} · {{ \App\Support\OccurrenceBooking::location($session) }}</p>
                                 </div>
                             </div>
-                            <div class="session-option__action sm:text-right">{{ $selectedSessionId === $session->id ? 'Selected ✓' : 'Choose session →' }}<span class="mt-2 block text-[9px] text-[#777a70]">{{ $session->remaining_slots }} spots left</span></div>
+                            <div class="session-option__action sm:text-right">{{ $selectedSessionId === $session->getKey() ? 'Selected ✓' : 'Choose session →' }}<span class="mt-2 block text-[9px] text-[#777a70]">{{ \App\Support\OccurrenceBooking::remainingSlots($session) }} spots left</span></div>
                         </div>
                     </button>
                 @empty
@@ -306,7 +306,7 @@
                     </div>
                 @endforelse
 
-                @if ($course->sessions->isNotEmpty())
+                @if ($sessions->isNotEmpty())
                     <div class="mt-6 flex flex-col items-start justify-between gap-5 bg-[#151714] p-5 text-white sm:flex-row sm:items-center sm:p-6">
                         <div><p class="font-bold">Ready to begin?</p><p class="mt-1 text-xs text-white/50">Your place is confirmed after checkout.</p></div>
                         <flux:button wire:click="continueToCheckout" variant="primary" icon-trailing="arrow-right" class="bg-[#e1f16b]! text-[#151714]! hover:bg-white!">Confirm your place</flux:button>
@@ -318,7 +318,7 @@
 
     @if ($isMasterclass || $isAwakening || $isBrandMakeover)
         <section class="masterclass-faq-section">
-            <div class="container-shell masterclass-faq-grid">
+            <div class="container-shell masterclass-faq-grid" data-reveal>
                 <div>
                     <p class="eyebrow text-[#d76542]">Before you begin</p>
                     <h2 class="section-heading mt-4">No perfect plan<br><em>required.</em></h2>

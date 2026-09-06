@@ -15,6 +15,8 @@
         @livewireStyles
     </head>
     <body class="site-body min-h-screen antialiased">
+        <div class="site-progress" data-scroll-progress aria-hidden="true"><span></span></div>
+
         @include('partials.site-header')
 
         <main>

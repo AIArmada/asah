@@ -1,10 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Livewire;
 
-use App\Models\TrainingCourse;
+use AIArmada\Events\Models\Event;
+use App\Support\EventPresenter;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -35,32 +39,39 @@ class CourseCatalog extends Component
 
     public function render(): View
     {
-        $courses = TrainingCourse::query()
-            ->published()
-            ->with(['sessions' => fn ($query) => $query
-                ->where('is_active', true)
+        /** @var LengthAwarePaginator<int, Event> $events */
+        $events = EventPresenter::activeQuery()
+            ->with(['occurrences' => fn ($query) => $query
+                ->where('status', 'scheduled')
                 ->where('starts_at', '>', now())
+                ->with('ticketTypes')
                 ->orderBy('starts_at')])
-            ->when($this->search, fn ($query) => $query->where(function ($query): void {
-                $query
-                    ->whereRaw('LOWER(title) LIKE ?', ['%'.Str::lower($this->search).'%'])
-                    ->orWhereRaw('LOWER(short_description) LIKE ?', ['%'.Str::lower($this->search).'%']);
-            }))
-            ->when($this->category, fn ($query) => $query->where('category', $this->category))
-            ->when($this->mode, fn ($query) => $query->whereHas('sessions', fn ($query) => $query
-                ->where('mode', $this->mode)
-                ->where('is_active', true)
-                ->where('starts_at', '>', now())))
-            ->orderByDesc('is_featured')
+            ->when($this->search, function (Builder $query): void {
+                $search = '%'.mb_strtolower($this->search).'%';
+
+                $query->where(function (Builder $query) use ($search): void {
+                    $query
+                        ->whereRaw('LOWER(title) LIKE ?', [$search])
+                        ->orWhereRaw('LOWER(summary) LIKE ?', [$search]);
+                });
+            })
+            ->when($this->category, fn ($query) => $query->where('metadata->category', $this->category))
+            ->when($this->mode, fn ($query) => $query->whereHas('occurrences', fn ($query) => $query
+                ->where('status', 'scheduled')
+                ->where('starts_at', '>', now())
+                ->where('metadata->mode', $this->mode)))
             ->orderBy('title')
             ->paginate(9);
 
-        $categories = TrainingCourse::query()
-            ->published()
-            ->whereNotNull('category')
-            ->distinct()
-            ->orderBy('category')
-            ->pluck('category');
+        $courses = $events->through(fn (Event $event): EventPresenter => new EventPresenter($event));
+
+        $categories = EventPresenter::activeQuery()
+            ->get(['metadata'])
+            ->map(fn (Event $event): mixed => is_array($event->metadata) ? ($event->metadata['category'] ?? null) : null)
+            ->filter(fn (mixed $category): bool => is_string($category) && $category !== '')
+            ->unique()
+            ->sort()
+            ->values();
 
         return view('livewire.course-catalog', compact('courses', 'categories'))
             ->layout('layouts.app', ['title' => 'AI Training | Asah']);

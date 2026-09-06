@@ -10,7 +10,6 @@ return new class extends Migration
     {
         Schema::create('training_events', function (Blueprint $table): void {
             $table->id();
-            $table->foreignId('training_course_id')->nullable()->constrained()->nullOnDelete();
             $table->string('slug')->unique();
             $table->string('title');
             $table->string('organization')->nullable();

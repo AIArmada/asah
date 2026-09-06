@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
 use App\Models\TrainingEvent;
@@ -19,7 +21,7 @@ class TrainingEventController extends Controller
             ->orderByDesc('is_featured')
             ->orderByDesc('event_date')
             ->orderBy('sort_order')
-            ->get();
+            ->paginate(12);
 
         return view('past-trainings.index', compact('events'))
             ->with('title', 'Past AI Trainings | Asah');
@@ -30,7 +32,6 @@ class TrainingEventController extends Controller
         abort_unless($event->is_published, 404);
 
         $event->load([
-            'trainingCourse',
             'media' => fn ($query) => $query->where('is_published', true),
         ]);
 
@@ -40,19 +41,46 @@ class TrainingEventController extends Controller
 
     public function media(TrainingEvent $event, TrainingEventMedia $media): BinaryFileResponse|RedirectResponse
     {
-        abort_unless($event->is_published && $media->is_published && $media->training_event_id === $event->id, 404);
+        abort_unless($event->is_published && $media->is_published && $media->training_event_id === $event->getKey(), 404);
 
-        if ($media->external_url && ! $media->storage_path) {
-            return redirect()->away($media->external_url);
+        if ($media->safe_external_url !== null && ! $media->storage_path) {
+            return redirect()->away($media->safe_external_url);
         }
 
-        abort_unless($media->storage_path, 404);
+        abort_unless(is_string($media->storage_path) && $media->storage_path !== '', 404);
 
-        $disk = Storage::disk($media->storage_disk ?: 'local');
+        $diskName = is_string($media->storage_disk) && $media->storage_disk !== ''
+            ? $media->storage_disk
+            : 'local';
+        $diskConfig = config('filesystems.disks.'.$diskName);
+
+        abort_unless(
+            in_array($diskName, ['local', 'public'], true)
+                && is_array($diskConfig)
+                && ($diskConfig['driver'] ?? null) === 'local',
+            404,
+        );
+
+        $disk = Storage::disk($diskName);
         abort_unless($disk->exists($media->storage_path), 404);
+
+        $detectedMimeType = $disk->mimeType($media->storage_path);
+        $mimeType = is_string($detectedMimeType) && $detectedMimeType !== ''
+            ? $detectedMimeType
+            : $media->mime_type;
+
+        abort_unless(is_string($mimeType) && in_array($mimeType, TrainingEventMedia::ALLOWED_INLINE_MIME_TYPES, true), 404);
+        abort_unless(
+            ($media->media_type === 'image' && str_starts_with($mimeType, 'image/'))
+                || ($media->media_type === 'video' && str_starts_with($mimeType, 'video/')),
+            404,
+        );
 
         return response()->file($disk->path($media->storage_path), [
             'Cache-Control' => 'public, max-age=31536000, immutable',
+            'Content-Security-Policy' => "default-src 'none'; img-src 'self'; media-src 'self';",
+            'Content-Type' => $mimeType,
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 }

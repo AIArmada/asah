@@ -1,7 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Resources\TrainingEvents\RelationManagers;
 
+use App\Support\ExternalVideoUrl;
+use Closure;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteBulkAction;
@@ -20,8 +24,6 @@ use Filament\Tables\Table;
 
 class MediaRelationManager extends RelationManager
 {
-    protected static bool $shouldSkipAuthorization = true;
-
     protected static string $relationship = 'media';
 
     protected static ?string $title = 'AI training photos & videos';
@@ -49,12 +51,27 @@ class MediaRelationManager extends RelationManager
                     ->disk('local')
                     ->directory('events')
                     ->visibility('private')
-                    ->acceptedFileTypes(['image/*', 'video/*'])
+                    ->acceptedFileTypes([
+                        'image/gif',
+                        'image/jpeg',
+                        'image/png',
+                        'image/webp',
+                        'video/mp4',
+                        'video/quicktime',
+                        'video/webm',
+                    ])
                     ->maxSize(102400)
                     ->helperText('Files are stored locally, not as a Drive link.'),
                 TextInput::make('external_url')
                     ->label('Video URL')
                     ->url()
+                    ->rules([
+                        function (string $attribute, mixed $value, Closure $fail): void {
+                            if ($value !== null && $value !== '' && (! is_string($value) || ! ExternalVideoUrl::isAllowed($value))) {
+                                $fail('Use an HTTPS YouTube or Vimeo URL.');
+                            }
+                        },
+                    ])
                     ->visible(fn ($get): bool => $get('media_type') === 'video')
                     ->helperText('For example: YouTube, Vimeo or your preferred video platform.'),
                 TextInput::make('original_name')
