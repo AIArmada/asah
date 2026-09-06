@@ -88,7 +88,7 @@
     .hero-grid { @apply relative grid gap-12 py-16 lg:min-h-[700px] lg:grid-cols-[0.86fr_1.14fr] lg:items-center lg:gap-16 lg:py-20; }
     .hero-kicker { @apply mb-7 flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#66768e]; }
     .hero-kicker strong { @apply text-[#2c5be7]; }
-    .hero-title { @apply display-title max-w-[680px] text-[4.2rem] leading-[0.9] sm:text-[5.7rem] lg:text-[7.8rem]; }
+    .hero-title { @apply display-title max-w-[680px] break-words text-[3.2rem] leading-[0.9] sm:text-[5.7rem] lg:text-[7.8rem]; }
     .hero-title em { color: var(--asah-blue); font-style: italic; }
     .hero-copy { @apply mt-8 max-w-[460px] text-base leading-7 text-[#465b78] sm:text-lg; }
     .hero-actions { @apply mt-9 flex flex-wrap items-center gap-5; }
@@ -102,19 +102,11 @@
     .hero-art::after { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(247, 251, 255, 0.98) 0%, rgba(247, 251, 255, 0.92) 27%, rgba(247, 251, 255, 0.45) 53%, rgba(247, 251, 255, 0.05) 78%, rgba(20, 36, 62, 0.08) 100%), linear-gradient(0deg, rgba(20, 36, 62, 0.18), transparent 42%); content: ''; }
     .hero-art__label { @apply absolute bottom-8 right-8 z-10 text-[10px] font-bold uppercase tracking-[0.18em] text-[#14243e]/60; }
     .cinema-hero--portal .hero-grid { @apply relative z-10 grid min-h-[680px] items-center py-20 lg:min-h-[calc(100svh-76px)] lg:grid-cols-1 lg:py-20; }
-    .hero-content { @apply max-w-[740px]; }
+    .hero-content { @apply min-w-0 max-w-[860px]; }
     .cinema-hero--portal .hero-kicker { @apply mb-8; }
-    .hero-title--portal { @apply max-w-[720px] text-[4.6rem] sm:text-[6.8rem] lg:text-[8.8rem]; }
+    .hero-title--portal { @apply max-w-[840px] text-[3.4rem] sm:text-[6.8rem] lg:text-[7.2rem]; }
     .hero-copy--portal { @apply max-w-[500px] text-base sm:text-lg; }
     .hero-commitment { @apply mt-9 flex flex-wrap gap-x-5 gap-y-2 border-l-2 border-[#f15b43] pl-4 text-[10px] font-bold uppercase tracking-[0.14em] text-[#66768e]; }
-    .hero-signal-wrap { @apply relative z-20; }
-    .hero-session { @apply absolute -bottom-7 -left-4 z-20 max-w-[250px] border border-[#151714] bg-[#e1f16b] p-4 text-[#151714] shadow-xl shadow-black/25 sm:-left-8; }
-    .hero-session--portal { @apply bottom-8 left-auto right-8 max-w-[270px] border-[#14243e]/20 bg-[#d7f247] shadow-[0_18px_40px_rgba(20,36,62,.16)] sm:bottom-10 sm:right-12; }
-    .hero-session__label { @apply text-[9px] font-bold uppercase tracking-[0.2em] opacity-60; }
-    .hero-session__title { @apply mt-2 text-sm font-bold leading-tight; }
-    .hero-session__date { @apply mt-3 text-[10px] font-bold uppercase tracking-[0.12em] opacity-65; }
-    .hero-session--portal .hero-session__label { @apply text-[#14243e]/70; }
-    .hero-session--portal .hero-session__date { @apply text-[#14243e]/75; }
 
     .spark-band { position: relative; overflow: hidden; background-color: #d76542; background-image: linear-gradient(90deg, rgba(215, 101, 66, 0.99) 0%, rgba(215, 101, 66, 0.92) 46%, rgba(215, 101, 66, 0.72) 100%), url('/images/site/asah-possibility-texture-v1.webp'); background-position: center; background-size: cover; color: white; }
     .spark-band::before { position: absolute; inset: 0; background: linear-gradient(180deg, transparent, rgba(20, 36, 62, 0.08)); content: ''; pointer-events: none; }
@@ -221,11 +213,11 @@
     .schedule-row:hover .schedule-title { @apply text-[#2c5be7]; }
     .schedule-arrow { @apply text-2xl text-[#2c5be7]; }
 
-    .lime-cta { @apply bg-[#e1f16b] py-16 sm:py-20; }
-    .lime-cta h2 { @apply display-title max-w-[650px] text-4xl leading-[0.92] sm:text-6xl; }
-    .lime-cta h2 em { color: var(--asah-rust); font-style: italic; }
+    .cta-band { @apply bg-[#151714] py-16 sm:py-20; }
+    .cta-band h2 { @apply display-title max-w-[650px] text-4xl leading-[0.92] text-white sm:text-6xl; }
+    .cta-band h2 em { color: var(--asah-lime); font-style: italic; }
     .home-cta-actions { @apply flex flex-col items-start gap-5 sm:items-end; }
-    .home-cta-link { @apply text-[10px] font-bold uppercase tracking-[0.15em] text-[#151714]/65 transition hover:text-[#d76542]; }
+    .home-cta-link { @apply text-[10px] font-bold uppercase tracking-[0.15em] text-white/55 transition hover:text-[#e1f16b]; }
     .button-dark { @apply inline-flex shrink-0 items-center gap-3 bg-[#151714] px-6 py-4 text-[11px] font-bold uppercase tracking-[0.12em] text-white transition hover:bg-[#d76542]; border-radius: 999px; }
 
     .site-footer { @apply bg-[#151714] text-white; }
@@ -237,10 +229,11 @@
     .site-footer__bottom { @apply border-t border-white/10 py-5 text-[10px] uppercase tracking-[0.12em] text-white/35; }
 
     .page-hero { position: relative; overflow: hidden; background-color: #edf5ff; background-image: linear-gradient(90deg, rgba(237, 245, 255, 0.98) 0%, rgba(247, 251, 255, 0.9) 52%, rgba(229, 248, 245, 0.65) 100%), url('/images/site/asah-possibility-texture-v1.webp'); background-position: center; background-size: cover; color: #14243e; padding-top: 4rem; padding-bottom: 4rem; }
+    .page-hero::before { position: absolute; inset: 0; background: radial-gradient(circle at 10% 18%, rgba(215, 242, 71, 0.18), transparent 26%), radial-gradient(circle at 88% 10%, rgba(25, 183, 197, 0.16), transparent 30%), radial-gradient(circle at 72% 86%, rgba(241, 91, 67, 0.1), transparent 24%); content: ''; pointer-events: none; }
     .page-hero > * { position: relative; z-index: 1; }
     @media (min-width: 640px) { .page-hero { padding-top: 5rem; padding-bottom: 5rem; } }
     .page-hero__grid { @apply grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end; }
-    .page-hero h1 { @apply display-title max-w-[770px] text-5xl leading-[0.9] sm:text-7xl; }
+    .page-hero h1 { @apply display-title max-w-[770px] break-words text-6xl leading-[0.9] sm:text-8xl; }
     .page-hero h1 em { color: var(--asah-blue); font-style: italic; }
     .page-hero p { @apply mt-5 max-w-[500px] text-sm leading-7 text-[#5d6e86]; }
     .page-hero .eyebrow { color: var(--asah-rust) !important; }
@@ -274,7 +267,7 @@
     .detail-hero__image img { @apply h-full w-full object-cover opacity-100 grayscale-[0.05]; filter: brightness(1.1) saturate(1.12); }
     .detail-hero__back { @apply text-[10px] font-bold uppercase tracking-[0.15em] text-[#66768e] transition hover:text-[#2c5be7]; }
     .detail-hero__category { @apply mt-8 inline-flex bg-[#d7f247] px-3 py-2 text-[9px] font-bold uppercase tracking-[0.15em] text-[#14243e]; }
-    .detail-hero h1 { @apply mt-5 display-title max-w-[680px] text-5xl leading-[0.9] sm:text-7xl; }
+    .detail-hero h1 { @apply mt-5 display-title max-w-[680px] break-words text-6xl leading-[0.9] sm:text-8xl; }
     .detail-hero__description { @apply mt-6 max-w-[560px] text-base leading-7 text-[#536780]; }
     .detail-hero__chips { @apply mt-7 flex flex-wrap gap-2; }
     .detail-hero__chips span { @apply border border-[#14243e]/15 bg-white/55 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.1em] text-[#536780]; }
@@ -727,7 +720,6 @@
         animation: asah-scroll-cue 1.8s ease-in-out infinite;
     }
 
-    .hero-session--portal,
     .home-route-card,
     .course-card,
     .catalog-card,
@@ -865,7 +857,6 @@
     .hero-art img { object-position: 64% center; }
     .hero-art::after { background: linear-gradient(180deg, rgba(247, 251, 255, 0.98) 0%, rgba(247, 251, 255, 0.92) 43%, rgba(247, 251, 255, 0.28) 78%, rgba(247, 251, 255, 0.05) 100%); }
     .hero-art__label { right: 1.25rem; bottom: 1.25rem; }
-    .hero-session--portal { left: 1.25rem; right: 1.25rem; bottom: 1.25rem; max-width: none; }
     .hero-scroll-cue { display: none; }
     .course-card__overlay h3 { font-size: 2rem; }
     .schedule-row { padding-left: 1.25rem; padding-right: 1.25rem; }

@@ -108,10 +108,10 @@
         </div>
     </section>
 
-    <section class="lime-cta">
+    <section class="cta-band">
         <div class="container-shell flex flex-col items-start justify-between gap-8 sm:flex-row sm:items-end" data-reveal>
-            <div><p class="eyebrow text-[#d76542]">Ready to move?</p><h2 class="mt-4">Find the AI training that fits.</h2></div>
-            <a href="{{ route('courses.index') }}" wire:navigate class="button-dark">Browse AI training <span aria-hidden="true">↗</span></a>
+            <div><p class="eyebrow text-[#e1f16b]">Ready to move?</p><h2 class="mt-4">Find the AI training that fits.</h2></div>
+            <a href="{{ route('courses.index') }}" wire:navigate class="button-lime">Browse AI training <span aria-hidden="true">↗</span></a>
         </div>
     </section>
 @endsection

@@ -3,7 +3,7 @@
         <div class="checkout-step"><span class="is-active">01 Choose session</span><span class="h-px w-8 bg-black/15"></span><span class="is-active">02 Participant details</span><span class="h-px w-8 bg-black/15"></span><span>03 Done</span></div>
 
         <div class="checkout-grid">
-            <div>
+            <div data-reveal>
                 <p class="eyebrow text-[#d76542]">AI training / Almost there</p>
                 <h1 class="checkout-title mt-4">Turn an idea<br>into <em>action.</em></h1>
                 <p class="checkout-copy">Enter your details to confirm your place in the selected AI session. You will be taken to our secure payment page to complete your registration.</p>
@@ -38,7 +38,7 @@
                 </form>
             </div>
 
-            <aside>
+            <aside data-reveal data-reveal-delay="120">
                 <div class="order-summary">
                     <img src="{{ $course?->heroImageUrl() }}" alt="{{ $course?->title() }}" class="order-summary__image">
                     <div class="order-summary__body">

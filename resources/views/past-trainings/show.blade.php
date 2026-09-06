@@ -95,10 +95,10 @@
         </section>
     @endif
 
-    <section class="lime-cta">
+    <section class="cta-band">
         <div class="container-shell flex flex-col items-start justify-between gap-8 sm:flex-row sm:items-end" data-reveal>
-            <div><p class="eyebrow text-[#d76542]">Make your next move</p><h2 class="mt-4">Bring Asah AI into your workplace.</h2></div>
-            <a href="{{ route('home') }}#contact" class="button-dark">For organizations <span aria-hidden="true">↗</span></a>
+            <div><p class="eyebrow text-[#e1f16b]">Make your next move</p><h2 class="mt-4">Bring Asah AI into your workplace.</h2></div>
+            <a href="{{ route('home') }}#contact" class="button-lime">For organizations <span aria-hidden="true">↗</span></a>
         </div>
     </section>
 @endsection

@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('content')
-    @php($heroSession = $upcomingSessions->first())
     @php($heroEvent = $featuredPastTrainings->first())
     @php($heroMedia = $heroEvent?->featuredMedia)
 
@@ -33,15 +32,6 @@
 
         <div class="hero-scroll-cue" aria-hidden="true"><span>Scroll to explore</span><i></i></div>
 
-        @if ($heroSession)
-            <div class="container-shell hero-signal-wrap">
-                <div class="hero-session hero-session--portal" data-reveal data-reveal-delay="320">
-                    <p class="hero-session__label">Next AI session / {{ \App\Support\OccurrenceBooking::modeLabel($heroSession) }}</p>
-                    <p class="hero-session__title">{{ $heroSession->event->title }}</p>
-                    <p class="hero-session__date">{{ $heroSession->starts_at->format('d M Y') }} · {{ \App\Support\OccurrenceBooking::location($heroSession) }}</p>
-                </div>
-            </div>
-        @endif
     </section>
 
     <section class="spark-band">
@@ -207,11 +197,11 @@
         </section>
     @endif
 
-    <section class="lime-cta">
+    <section class="cta-band">
         <div class="container-shell flex flex-col items-start justify-between gap-8 sm:flex-row sm:items-end" data-reveal>
-            <div><p class="eyebrow text-[#d76542]">Your next move</p><h2 class="mt-4">One question can<br><em>change how you work.</em></h2></div>
+            <div><p class="eyebrow text-[#e1f16b]">Your next move</p><h2 class="mt-4">One question can<br><em>change how you work.</em></h2></div>
             <div class="home-cta-actions">
-                <a href="{{ route('courses.index') }}" wire:navigate class="button-dark">Explore public sessions <span aria-hidden="true">↗</span></a>
+                <a href="{{ route('courses.index') }}" wire:navigate class="button-lime">Explore public sessions <span aria-hidden="true">↗</span></a>
                 <a href="mailto:{{ config('services.asah.contact_email') }}" class="home-cta-link">Bring Asah to your team <span aria-hidden="true">↗</span></a>
             </div>
         </div>
