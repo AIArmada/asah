@@ -7,7 +7,6 @@ use AIArmada\Events\Models\EventRegistration;
 use AIArmada\Orders\Events\OrderPaid;
 use AIArmada\Orders\Models\Order;
 use App\Livewire\Checkout;
-use App\Livewire\CourseCatalog;
 use App\Models\TrainingEvent;
 use App\Models\TrainingEventMedia;
 use App\Models\User;
@@ -50,20 +49,9 @@ it('allows a visitor to browse the course catalog', function (): void {
 
     $this->get('/courses')
         ->assertOk()
-        ->assertSee('AI untuk kerja harian');
-});
-
-it('filters the course catalog without loading every event into PHP', function (): void {
-    $prompting = $this->createCourse(['category' => 'Prompting']);
-    $prompting->update(['title' => 'Prompting for teams']);
-
-    $data = $this->createCourse(['category' => 'AI + Data']);
-    $data->update(['title' => 'AI Data foundations']);
-
-    Livewire::test(CourseCatalog::class)
-        ->set('search', 'Prompting')
-        ->assertSee('Prompting for teams')
-        ->assertDontSee('AI Data foundations');
+        ->assertSee('AI untuk kerja harian')
+        ->assertDontSee('What do you want AI to help you do?')
+        ->assertDontSee('Popular goals:');
 });
 
 it('restricts the admin panel to administrator accounts', function (): void {
@@ -99,12 +87,14 @@ it('renders a course detail page with its upcoming sessions', function (): void 
         'registration_mode' => 'required',
         'metadata' => ['price_cents' => 59000],
     ]);
-    $this->createSession($event);
+    $session = $this->createSession($event);
 
     $this->get('/courses/ai-untuk-team')
         ->assertOk()
         ->assertSee('AI untuk team')
-        ->assertSee('Online');
+        ->assertSee('Online')
+        ->assertSee(route('checkout', $session->getKey()))
+        ->assertDontSee('Confirm Your Place');
 });
 
 it('presents the AI + Data Masterclass curriculum', function (): void {

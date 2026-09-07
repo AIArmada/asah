@@ -34,10 +34,10 @@
             <div class="hero__content" data-reveal>
                 <p class="hero__eyebrow">AI training for real work</p>
                 <h1 class="hero__title">AI training built around<br>the work you actually need <em>to do.</em></h1>
-                <p class="hero__lead">Start with your goal — not a list of tools. Find a practical programme that helps you think clearer, work faster, create better or move your team forward.</p>
+                <p class="hero__lead">Choose a practical programme that helps you think clearer, work faster, create better or move your team forward.</p>
                 <p class="hero__reassurance">Every course is hands-on, human and designed to create a useful next step you can take back to work.</p>
-                <div class="hero__actions"><a href="#courses" class="btn--lime">Find My Training <span aria-hidden="true">↓</span></a><a href="{{ route('home') }}#sessions" class="btn--outline">See Upcoming Sessions <span aria-hidden="true">→</span></a></div>
-                <p class="hero__micro">7 learning routes <span>·</span> Real examples <span>·</span> No coding required</p>
+                <div class="hero__actions"><a href="#courses" class="btn--lime">Explore Programmes <span aria-hidden="true">↓</span></a><a href="{{ route('home') }}#sessions" class="btn--outline">See Upcoming Sessions <span aria-hidden="true">→</span></a></div>
+                <p class="hero__micro">Practical programmes <span>·</span> Real examples <span>·</span> No coding required</p>
             </div>
             <p class="hero__side-note">Skills<br>people<br>progress<br><strong>A brighter tomorrow.</strong></p>
         </div>
@@ -45,23 +45,7 @@
 
     <section id="courses" class="catalog-body reference-light-section">
         <div class="container-shell">
-            <div class="catalog-intro" data-reveal>
-                <div><p class="eyebrow eyebrow--orange">Find your next step</p><h2 class="section-heading mt-4">What do you want AI to help you <em>do?</em></h2></div>
-                <p>Tell us what you want to make better. We will help you find the right place to begin — whether you are learning for yourself or for a whole team.</p>
-            </div>
-
-            <div class="catalog-toolbar" data-reveal>
-                <label class="search-field" aria-label="Search courses">
-                    <span class="search-field__icon" aria-hidden="true">⌕</span>
-                    <input wire:model.live.debounce.300ms="search" type="search" placeholder="Describe what you want to do better…">
-                </label>
-                <label class="catalog-select"><span>Goal</span><select id="course-category" wire:model.live="category"><option value="">All goals</option>@foreach ($categories as $categoryOption)<option value="{{ $categoryOption }}">{{ $categoryOption }}</option>@endforeach</select></label>
-                <label class="catalog-select"><span>Format</span><select id="course-mode" wire:model.live="mode"><option value="">All formats</option><option value="online">Online</option><option value="offline">In person</option></select></label>
-                <button type="button" class="catalog-toolbar__button" wire:click="$set('search', '')">Find My Training <span aria-hidden="true">→</span></button>
-            </div>
-            <div class="catalog-goals" data-reveal><span>Popular goals:</span><button type="button" wire:click="$set('search', 'work faster')">Work faster</button><button type="button" wire:click="$set('search', 'understand AI')">Understand AI</button><button type="button" wire:click="$set('search', 'data')">Work with data</button><button type="button" wire:click="$set('search', 'team')">Lead a team</button><button type="button" wire:click="$set('category', 'Automation')">Automate work</button><button type="button" wire:click="$set('category', 'AI Strategy')">Create & market</button><button type="button" wire:click="$set('search', 'prompt')">Ask AI better</button></div>
-
-            <div class="catalog-grid-intro" data-reveal><div><p class="eyebrow">{{ $courses->total() }} learning routes</p><h2 class="section-heading mt-4">Practical skills.<br><em>Real progress.</em></h2></div><p>Choose the challenge that sounds most like your work right now.<br>Each programme is built to move from insight to action.</p></div>
+            <div class="catalog-grid-intro" data-reveal><div><p class="eyebrow">{{ $courses->count() }} programmes</p><h2 class="section-heading mt-4">Practical skills.<br><em>Real progress.</em></h2></div><p>Choose the programme that fits your next move.<br>Each one is built to move from insight to action.</p></div>
 
             <div class="catalog-grid">
                 @forelse ($courses as $course)
@@ -81,15 +65,12 @@
                         </a>
                     </article>
                 @empty
-                    <div class="empty-state"><strong>No AI training found.</strong><br>Try another goal or search phrase.</div>
+                    <div class="empty-state"><strong>No AI training is available yet.</strong><br>Check back soon for the next programme.</div>
                 @endforelse
 
                 <aside class="recommendation-card" data-reveal data-reveal-delay="120"><p class="eyebrow eyebrow--orange">Not sure where to begin?</p><h2>Find the route that fits you.</h2><p>Tell us your goals and we will recommend the best learning path for your work, your team and your next move.</p><a href="mailto:{{ config('services.asah.contact_email') }}?subject=Course recommendation" class="btn--lime">Get a recommendation <span aria-hidden="true">→</span></a></aside>
             </div>
 
-            @if ($courses->hasPages())
-                <div class="pagination">{{ $courses->links() }}</div>
-            @endif
         </div>
     </section>
 

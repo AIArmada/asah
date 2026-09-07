@@ -15,8 +15,6 @@ class CourseShow extends Component
 {
     public string $slug = '';
 
-    public ?string $selectedSessionId = null;
-
     public function mount(string $slug): void
     {
         $this->slug = $slug;
@@ -25,7 +23,6 @@ class CourseShow extends Component
 
         abort_unless($presenter instanceof EventPresenter, 404);
 
-        $this->selectedSessionId = $this->sessions->first()?->getKey();
     }
 
     public function getCourseProperty(): ?EventPresenter
@@ -56,22 +53,6 @@ class CourseShow extends Component
         return $occurrences
             ->filter(fn (EventOccurrence $occurrence): bool => OccurrenceBooking::priceCents($occurrence) !== null)
             ->values();
-    }
-
-    public function selectSession(string $sessionId): void
-    {
-        if ($this->sessions->contains(fn (EventOccurrence $occurrence): bool => $occurrence->getKey() === $sessionId)) {
-            $this->selectedSessionId = $sessionId;
-        }
-    }
-
-    public function continueToCheckout(): void
-    {
-        $session = $this->sessions->firstWhere(fn (EventOccurrence $occurrence): bool => $occurrence->getKey() === $this->selectedSessionId);
-
-        abort_unless($session instanceof EventOccurrence && OccurrenceBooking::isBookable($session), 404);
-
-        $this->redirect(route('checkout', $session->getKey()), navigate: true);
     }
 
     public function render(): View
