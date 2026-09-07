@@ -20,9 +20,7 @@ final class OccurrenceBookingTest extends TestCase
         $this->assertSame(3, OccurrenceBooking::remainingSlots($occurrence));
         $this->assertTrue(OccurrenceBooking::isBookable($occurrence, 3));
 
-        $occurrence->registrations()->create([
-            'event_id' => $event->getKey(),
-            'registration_type' => 'standard',
+        $this->createRegistration($event, $occurrence, [
             'source' => 'test',
             'status' => 'confirmed',
             'total_participants' => 2,

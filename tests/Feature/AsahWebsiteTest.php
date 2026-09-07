@@ -210,11 +210,7 @@ it('rejects a checkout that exceeds the remaining capacity', function (): void {
     $event = $this->createCourse();
     $session = $this->createSession($event, ['capacity' => 3]);
 
-    $registration = EventRegistration::create([
-        'event_id' => $event->getKey(),
-        'event_occurrence_id' => $session->getKey(),
-        'registration_type' => 'standard',
-        'source' => 'website',
+    $registration = $this->createRegistration($event, $session, [
         'status' => 'confirmed',
         'total_participants' => 2,
     ]);
@@ -485,11 +481,7 @@ it('confirms registrations when a paid order completes', function (): void {
         'grand_total' => 118000,
     ]);
 
-    $registration = EventRegistration::create([
-        'event_id' => $event->getKey(),
-        'event_occurrence_id' => $session->getKey(),
-        'registration_type' => 'standard',
-        'source' => 'website',
+    $registration = $this->createRegistration($event, $session, [
         'status' => 'pending',
         'total_participants' => 2,
         'external_order_id' => $order->getKey(),
@@ -518,11 +510,7 @@ it('renders a confirmation page for a paid order', function (): void {
 
     $order = Order::create(['order_number' => 'ORD-TEST-002', 'currency' => 'MYR']);
 
-    $registration = EventRegistration::create([
-        'event_id' => $event->getKey(),
-        'event_occurrence_id' => $session->getKey(),
-        'registration_type' => 'standard',
-        'source' => 'website',
+    $registration = $this->createRegistration($event, $session, [
         'status' => 'confirmed',
         'external_order_id' => $order->getKey(),
         'external_order_type' => Order::class,
@@ -588,11 +576,7 @@ it('requires a matching checkout session for the hosted confirmation callback', 
         'currency' => 'MYR',
     ]);
 
-    EventRegistration::create([
-        'event_id' => $event->getKey(),
-        'event_occurrence_id' => $occurrence->getKey(),
-        'registration_type' => 'standard',
-        'source' => 'website',
+    $this->createRegistration($event, $occurrence, [
         'status' => 'confirmed',
         'external_order_id' => $order->getKey(),
         'external_order_type' => Order::class,

@@ -186,12 +186,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/AIArmada/commerce-support.git",
-                "reference": "0cbf0996a56d1b01805687682033896884e86407"
+                "reference": "bd1128b2a93a89b62b564f7823883da1f794454a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/AIArmada/commerce-support/zipball/0cbf0996a56d1b01805687682033896884e86407",
-                "reference": "0cbf0996a56d1b01805687682033896884e86407",
+                "url": "https://api.github.com/repos/AIArmada/commerce-support/zipball/bd1128b2a93a89b62b564f7823883da1f794454a",
+                "reference": "bd1128b2a93a89b62b564f7823883da1f794454a",
                 "shasum": ""
             },
             "require": {
@@ -248,7 +248,7 @@
                 "issues": "https://github.com/aiarmada/commerce/issues",
                 "source": "https://github.com/aiarmada/commerce"
             },
-            "time": "2026-09-05T15:51:59+00:00"
+            "time": "2026-09-06T13:37:45+00:00"
         },
         {
             "name": "aiarmada/contacting",
@@ -256,20 +256,20 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/AIArmada/contacting.git",
-                "reference": "db006189fe9b850ed8b1338e399ae0de5466d4ac"
+                "reference": "9a6e5ed0d015d3a93f41854e41b5fb901d83c943"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/AIArmada/contacting/zipball/db006189fe9b850ed8b1338e399ae0de5466d4ac",
-                "reference": "db006189fe9b850ed8b1338e399ae0de5466d4ac",
+                "url": "https://api.github.com/repos/AIArmada/contacting/zipball/9a6e5ed0d015d3a93f41854e41b5fb901d83c943",
+                "reference": "9a6e5ed0d015d3a93f41854e41b5fb901d83c943",
                 "shasum": ""
             },
             "require": {
                 "aiarmada/commerce-support": "self.version",
                 "php": "^8.4",
                 "propaganistas/laravel-phone": "^6.0",
-                "spatie/laravel-data": "^4.23",
-                "spatie/laravel-package-tools": "^1.16"
+                "spatie/laravel-data": "^4.23.0",
+                "spatie/laravel-package-tools": "^1.93.1"
             },
             "suggest": {
                 "aiarmada/filament-contacting": "Filament admin UI for contact methods and social profiles."
@@ -312,7 +312,7 @@
             "support": {
                 "source": "https://github.com/AIArmada/contacting/tree/main"
             },
-            "time": "2026-09-05T15:51:57+00:00"
+            "time": "2026-09-06T10:37:00+00:00"
         },
         {
             "name": "aiarmada/customers",
@@ -428,12 +428,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/AIArmada/events.git",
-                "reference": "4664d04bd6fe5bf5382f27f37962b0b8edb7a1d9"
+                "reference": "0a0461b844fa43a56e4ac03dca9d86952c3c0608"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/AIArmada/events/zipball/4664d04bd6fe5bf5382f27f37962b0b8edb7a1d9",
-                "reference": "4664d04bd6fe5bf5382f27f37962b0b8edb7a1d9",
+                "url": "https://api.github.com/repos/AIArmada/events/zipball/0a0461b844fa43a56e4ac03dca9d86952c3c0608",
+                "reference": "0a0461b844fa43a56e4ac03dca9d86952c3c0608",
                 "shasum": ""
             },
             "require": {
@@ -443,10 +443,10 @@
                 "aiarmada/seating": "self.version",
                 "aiarmada/ticketing": "self.version",
                 "php": "^8.4",
-                "spatie/laravel-data": "^4.23",
-                "spatie/laravel-medialibrary": "^11.0",
-                "spatie/laravel-model-states": "^2.0",
-                "spatie/laravel-package-tools": "^1.16"
+                "spatie/laravel-data": "^4.23.0",
+                "spatie/laravel-medialibrary": "^11.22.1",
+                "spatie/laravel-model-states": "^2.14.1",
+                "spatie/laravel-package-tools": "^1.93.1"
             },
             "suggest": {
                 "aiarmada/addressing": "Optional integration",
@@ -503,7 +503,7 @@
                 "issues": "https://github.com/AIArmada/events/issues",
                 "source": "https://github.com/AIArmada/events/tree/main"
             },
-            "time": "2026-09-05T15:52:35+00:00"
+            "time": "2026-09-06T13:38:05+00:00"
         },
         {
             "name": "aiarmada/filament-events",
@@ -511,19 +511,19 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/AIArmada/filament-events.git",
-                "reference": "932aaf53180c026c311779935ebc30b1c7e8d83b"
+                "reference": "027125231a14bd9c5d245b6d52f725581a19e8c1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/AIArmada/filament-events/zipball/932aaf53180c026c311779935ebc30b1c7e8d83b",
-                "reference": "932aaf53180c026c311779935ebc30b1c7e8d83b",
+                "url": "https://api.github.com/repos/AIArmada/filament-events/zipball/027125231a14bd9c5d245b6d52f725581a19e8c1",
+                "reference": "027125231a14bd9c5d245b6d52f725581a19e8c1",
                 "shasum": ""
             },
             "require": {
                 "aiarmada/commerce-support": "self.version",
                 "aiarmada/events": "self.version",
-                "filament/filament": "^5.6.7",
-                "filament/spatie-laravel-media-library-plugin": "^5.6.7",
+                "filament/filament": "^5.7.0",
+                "filament/spatie-laravel-media-library-plugin": "^5.7.0",
                 "php": "^8.4"
             },
             "suggest": {
@@ -553,7 +553,7 @@
                 "issues": "https://github.com/AIArmada/filament-events/issues",
                 "source": "https://github.com/AIArmada/filament-events/tree/main"
             },
-            "time": "2026-09-05T15:52:33+00:00"
+            "time": "2026-09-06T10:36:35+00:00"
         },
         {
             "name": "aiarmada/inventory",
@@ -804,20 +804,20 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/AIArmada/seating.git",
-                "reference": "548c2ac681f2e94172fb89f3bcc54cbede9c5f1e"
+                "reference": "7b1d47ba975d439a03575116873d54f12db5dfb8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/AIArmada/seating/zipball/548c2ac681f2e94172fb89f3bcc54cbede9c5f1e",
-                "reference": "548c2ac681f2e94172fb89f3bcc54cbede9c5f1e",
+                "url": "https://api.github.com/repos/AIArmada/seating/zipball/7b1d47ba975d439a03575116873d54f12db5dfb8",
+                "reference": "7b1d47ba975d439a03575116873d54f12db5dfb8",
                 "shasum": ""
             },
             "require": {
                 "aiarmada/commerce-support": "self.version",
                 "livewire/livewire": "^4.0",
                 "php": "^8.4",
-                "spatie/laravel-data": "^4.23",
-                "spatie/laravel-package-tools": "^1.16"
+                "spatie/laravel-data": "^4.23.0",
+                "spatie/laravel-package-tools": "^1.93.1"
             },
             "suggest": {
                 "aiarmada/events": "Enables event-scoped seat maps.",
@@ -860,7 +860,7 @@
                 "issues": "https://github.com/AIArmada/seating/issues",
                 "source": "https://github.com/AIArmada/seating/tree/main"
             },
-            "time": "2026-09-05T17:09:26+00:00"
+            "time": "2026-09-06T10:37:32+00:00"
         },
         {
             "name": "aiarmada/shipping",
@@ -920,21 +920,21 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/AIArmada/ticketing.git",
-                "reference": "28161d3266ed7df1ad62edfcc4ef0550ebc73b33"
+                "reference": "ac2948b7b757db4fa7b4f6af00f3011e5ac018a4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/AIArmada/ticketing/zipball/28161d3266ed7df1ad62edfcc4ef0550ebc73b33",
-                "reference": "28161d3266ed7df1ad62edfcc4ef0550ebc73b33",
+                "url": "https://api.github.com/repos/AIArmada/ticketing/zipball/ac2948b7b757db4fa7b4f6af00f3011e5ac018a4",
+                "reference": "ac2948b7b757db4fa7b4f6af00f3011e5ac018a4",
                 "shasum": ""
             },
             "require": {
                 "aiarmada/commerce-support": "self.version",
                 "aiarmada/seating": "self.version",
                 "php": "^8.4",
-                "spatie/laravel-data": "^4.23",
-                "spatie/laravel-model-states": "^2.0",
-                "spatie/laravel-package-tools": "^1.16"
+                "spatie/laravel-data": "^4.23.0",
+                "spatie/laravel-model-states": "^2.14.1",
+                "spatie/laravel-package-tools": "^1.93.1"
             },
             "suggest": {
                 "aiarmada/cart": "Enables adding ticket types to shopping cart.",
@@ -981,7 +981,7 @@
                 "issues": "https://github.com/AIArmada/ticketing/issues",
                 "source": "https://github.com/AIArmada/ticketing/tree/main"
             },
-            "time": "2026-09-05T17:09:30+00:00"
+            "time": "2026-09-06T10:37:15+00:00"
         },
         {
             "name": "akaunting/laravel-money",
@@ -1327,16 +1327,16 @@
         },
         {
             "name": "carbonphp/carbon-doctrine-types",
-            "version": "3.2.0",
+            "version": "3.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/CarbonPHP/carbon-doctrine-types.git",
-                "reference": "18ba5ddfec8976260ead6e866180bd5d2f71aa1d"
+                "reference": "5fa5eacafd9ef47c8c6ab9143fc901ba0194d3dc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/CarbonPHP/carbon-doctrine-types/zipball/18ba5ddfec8976260ead6e866180bd5d2f71aa1d",
-                "reference": "18ba5ddfec8976260ead6e866180bd5d2f71aa1d",
+                "url": "https://api.github.com/repos/CarbonPHP/carbon-doctrine-types/zipball/5fa5eacafd9ef47c8c6ab9143fc901ba0194d3dc",
+                "reference": "5fa5eacafd9ef47c8c6ab9143fc901ba0194d3dc",
                 "shasum": ""
             },
             "require": {
@@ -1351,6 +1351,11 @@
                 "phpunit/phpunit": "^10.3"
             },
             "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "3.x-dev"
+                }
+            },
             "autoload": {
                 "psr-4": {
                     "Carbon\\Doctrine\\": "src/Carbon/Doctrine/"
@@ -1376,7 +1381,7 @@
             ],
             "support": {
                 "issues": "https://github.com/CarbonPHP/carbon-doctrine-types/issues",
-                "source": "https://github.com/CarbonPHP/carbon-doctrine-types/tree/3.2.0"
+                "source": "https://github.com/CarbonPHP/carbon-doctrine-types/tree/3.2.1"
             },
             "funding": [
                 {
@@ -1392,7 +1397,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2024-02-09T16:56:22+00:00"
+            "time": "2026-09-06T14:11:38+00:00"
         },
         {
             "name": "chillerlan/php-qrcode",
@@ -2949,16 +2954,16 @@
         },
         {
             "name": "guzzlehttp/guzzle",
-            "version": "8.1.0",
+            "version": "8.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/guzzle.git",
-                "reference": "2cdae51a4a02c3fe2c38d42e25a7bb952e27b768"
+                "reference": "93939470950a9b11e2e84204166ef5e048c55fe4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/2cdae51a4a02c3fe2c38d42e25a7bb952e27b768",
-                "reference": "2cdae51a4a02c3fe2c38d42e25a7bb952e27b768",
+                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/93939470950a9b11e2e84204166ef5e048c55fe4",
+                "reference": "93939470950a9b11e2e84204166ef5e048c55fe4",
                 "shasum": ""
             },
             "require": {
@@ -2978,7 +2983,7 @@
                 "bamarni/composer-bin-plugin": "^1.8.2",
                 "ext-curl": "*",
                 "guzzle/client-integration-tests": "4.0.1",
-                "guzzlehttp/test-server": "^1.0",
+                "guzzlehttp/test-server": "^1.0.1",
                 "php-http/message-factory": "^1.1",
                 "phpunit/phpunit": "^9.6.34",
                 "psr/log": "^1.1 || ^2.0 || ^3.0"
@@ -3055,7 +3060,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/guzzle/issues",
-                "source": "https://github.com/guzzle/guzzle/tree/8.1.0"
+                "source": "https://github.com/guzzle/guzzle/tree/8.2.0"
             },
             "funding": [
                 {
@@ -3071,7 +3076,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-08-24T11:07:02+00:00"
+            "time": "2026-09-06T13:55:09+00:00"
         },
         {
             "name": "guzzlehttp/promises",
@@ -12357,16 +12362,16 @@
         },
         {
             "name": "laravel/boost",
-            "version": "v2.7.0",
+            "version": "v2.7.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/boost.git",
-                "reference": "b19e98a8637cb69b2aab7b5b6c5fe9e2c79d182f"
+                "reference": "1ffcccb0f5f041c68bebea4d907cc15533d0838f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/boost/zipball/b19e98a8637cb69b2aab7b5b6c5fe9e2c79d182f",
-                "reference": "b19e98a8637cb69b2aab7b5b6c5fe9e2c79d182f",
+                "url": "https://api.github.com/repos/laravel/boost/zipball/1ffcccb0f5f041c68bebea4d907cc15533d0838f",
+                "reference": "1ffcccb0f5f041c68bebea4d907cc15533d0838f",
                 "shasum": ""
             },
             "require": {
@@ -12419,7 +12424,7 @@
                 "issues": "https://github.com/laravel/boost/issues",
                 "source": "https://github.com/laravel/boost"
             },
-            "time": "2026-08-26T21:39:22+00:00"
+            "time": "2026-09-07T04:38:53+00:00"
         },
         {
             "name": "laravel/mcp",

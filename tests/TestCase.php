@@ -3,8 +3,10 @@
 namespace Tests;
 
 use AIArmada\Events\Actions\EnsureTicketTypeForOccurrenceAction;
+use AIArmada\Events\Contracts\RegistrationServiceInterface;
 use AIArmada\Events\Models\Event;
 use AIArmada\Events\Models\EventOccurrence;
+use AIArmada\Events\Models\EventRegistration;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Str;
 
@@ -64,5 +66,19 @@ abstract class TestCase extends BaseTestCase
         ]);
 
         return $occurrence;
+    }
+
+    protected function createRegistration(Event $event, EventOccurrence $occurrence, array $attributes = []): EventRegistration
+    {
+        $status = $attributes['status'] ?? 'pending';
+        unset($attributes['status']);
+
+        return app(RegistrationServiceInterface::class)->register(array_merge([
+            'event_id' => $event->getKey(),
+            'event_occurrence_id' => $occurrence->getKey(),
+            'registration_type' => 'standard',
+            'source' => 'website',
+            'total_participants' => 1,
+        ], $attributes, ['status' => $status]));
     }
 }
