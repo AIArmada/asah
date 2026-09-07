@@ -27,19 +27,19 @@ it('shows the essential AI training journey on the home page', function (): void
     $this->get('/')
         ->assertOk()
         ->assertSee('AI untuk kerja harian')
-        ->assertSee('Upcoming AI sessions')
+        ->assertSee('Work better with AI.')
+        ->assertSee('Upcoming sessions')
         ->assertSee('Why Asah')
-        ->assertSee('What will you')
-        ->assertSee('Three ways forward')
-        ->assertSee('Learn for your own work')
-        ->assertSee('If AI gave you back one hour this week')
+        ->assertSee('Start with where you are.')
+        ->assertSee('Learn for your own work.')
+        ->assertSee('Do not just keep up with AI.')
         ->assertSee(route('courses.show', $event->slug));
 });
 
 it('offers reflective prompts on the Why Asah page', function (): void {
     $this->get('/why-asah')
         ->assertOk()
-        ->assertSee('Start with a question.')
+        ->assertSee('Start with a real question')
         ->assertSee('What keeps repeating?')
         ->assertSee('What would feel lighter?')
         ->assertSee('What are you willing to try?');
@@ -166,10 +166,10 @@ it('presents AI Awakening as a practical seven-key course', function (): void {
     $this->get(route('courses.show', 'ai-awakening'))
         ->assertOk()
         ->assertSee('AI Awakening')
-        ->assertSee('Think clearer, create faster')
+        ->assertSee('Understand AI.')
         ->assertSee('Seven keys to a clearer way forward.')
         ->assertSee('The AI Navigation Map™')
-        ->assertSee('Register your interest');
+        ->assertSee('Register Your Interest');
 });
 
 it('presents AI Brand Makeover 101 with its local visual playbook', function (): void {
@@ -201,8 +201,8 @@ it('presents AI Brand Makeover 101 with its local visual playbook', function ():
         ->assertOk()
         ->assertSee('AI Brand Makeover 101')
         ->assertSee('Make the brand clearer from the inside out.')
-        ->assertSee('The visual playbook')
-        ->assertSee('Bring your brand in.')
+        ->assertSee('The makeover journey')
+        ->assertSee('Scan the brand and see what is missing.')
         ->assertSee('Brand-to-Growth');
 });
 

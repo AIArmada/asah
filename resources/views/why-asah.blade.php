@@ -1,117 +1,153 @@
 @extends('layouts.app')
 
 @section('content')
-    <section class="page-hero">
-        <div class="container-shell max-w-[1200px]" data-reveal>
-            <p class="eyebrow text-[#e1f16b]">Why Asah exists</p>
-            <h1 class="mt-5 max-w-[900px]">Better becomes possible when people keep <em>moving.</em></h1>
-            <p class="max-w-[620px]">Asah creates practical AI learning spaces for people who want to understand more, make better work and turn possibility into progress.</p>
+    @php($whyHero = asset('images/generated/asah-why-hero-v1.webp'))
+
+    <section class="hero hero--page reference-hero reference-hero--why">
+        <div class="hero__art" aria-hidden="true"><img src="{{ $whyHero }}" alt=""></div>
+        <div class="container-shell hero__inner">
+            <div class="hero__content" data-reveal>
+                <p class="hero__eyebrow">Why Asah exists</p>
+                <h1 class="hero__title">Better becomes possible<br>when people keep <em>moving.</em></h1>
+                <p class="hero__lead">AI changes quickly. Your work still has to happen today. ASAH creates practical learning spaces for people who want to understand more, make better work and turn possibility into progress.</p>
+                <p class="hero__reassurance">No hype. No pressure to become someone else. Just the confidence to move forward with the tools, questions and judgement that fit your reality.</p>
+                <div class="hero__actions">
+                    <a href="{{ route('courses.index') }}" wire:navigate class="btn--lime">Find Where to Start <span aria-hidden="true">→</span></a>
+                    <a href="#belief" class="btn--outline">What We Believe <span aria-hidden="true">↓</span></a>
+                </div>
+                <p class="hero__micro">People <span>·</span> Possibility <span>·</span> Progress</p>
+            </div>
+            <p class="hero__side-note">More<br>human<br><strong>possibilities.</strong></p>
         </div>
     </section>
 
-    <section id="why-asah" class="bg-[#dff7f5] py-16 sm:py-24">
-        <div class="container-shell grid gap-7 lg:grid-cols-[0.28fr_0.72fr] lg:gap-12" data-reveal>
-            <p class="eyebrow text-[#d76542]">The belief</p>
+    <section id="belief" class="belief-section reference-light-section">
+        <div class="container-shell belief-layout">
+            <div class="belief-copy" data-reveal>
+                <p class="eyebrow eyebrow--orange">Our belief</p>
+                <h2 class="section-heading mt-4">The advantage is not having access to AI.<br><em>Almost everyone has that.</em></h2>
+                <p class="section-copy mt-6">The advantage is knowing how to use it with enough clarity to make a difference — in a real role, with real constraints, alongside real people.</p>
+                <p class="section-copy mt-4">That is why we start with the human work: the question behind the task, the judgement behind the decision and the confidence to try something new.</p>
+                <p class="belief-signature">Better tools matter.<br><em>Better capability matters more.</em></p>
+            </div>
+
+            <div class="principles" data-reveal data-reveal-delay="90">
+                <article class="principle-card">
+                    <span class="principle-card__icon" aria-hidden="true">⌁</span>
+                    <p class="principle-card__number">01</p>
+                    <h3>Understand enough to make better choices.</h3>
+                    <p>Build the confidence to ask better questions, challenge weak answers and know where AI belongs.</p>
+                </article>
+                <article class="principle-card">
+                    <span class="principle-card__icon" aria-hidden="true">✦</span>
+                    <p class="principle-card__number">02</p>
+                    <h3>Turn knowledge into something useful.</h3>
+                    <p>Practice on the work in front of you, so learning becomes a habit instead of another tab to keep open.</p>
+                </article>
+                <article class="principle-card">
+                    <span class="principle-card__icon" aria-hidden="true">▥</span>
+                    <p class="principle-card__number">03</p>
+                    <h3>Improve work people can actually see and feel.</h3>
+                    <p>Move from curiosity to clearer thinking, stronger outputs, faster workflows and better decisions.</p>
+                </article>
+                <article class="principle-card">
+                    <span class="principle-card__icon" aria-hidden="true">♡</span>
+                    <p class="principle-card__number">04</p>
+                    <h3>Keep moving as the tools change.</h3>
+                    <p>AI will keep changing — and so should your capability, your questions and your sense of what is possible.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="blue-band reference-story-band">
+        <div class="container-shell blue-band__inner" data-reveal>
             <div>
-                <p class="display-title max-w-[960px] text-4xl leading-[0.95] sm:text-6xl">For people who want to make something <em class="text-[#d76542]">bigger</em> than the old way.</p>
-                <p class="mt-7 max-w-[700px] text-sm leading-7 text-[#777a70]">Not because the world needs more output. Because curiosity, hope and courage still matter — especially when we use AI with intention, create outcomes that have not existed before and keep going while the path is still unclear.</p>
-                <div class="mt-10 grid max-w-[760px] grid-cols-2 gap-3 sm:grid-cols-4">
-                    <div class="border-t-2 border-[#d76542] pt-3"><p class="text-sm font-bold">Learn</p><p class="mt-1 text-[10px] uppercase tracking-[0.12em] text-[#777a70]">Stay curious</p></div>
-                    <div class="border-t-2 border-[#d76542] pt-3"><p class="text-sm font-bold">Make</p><p class="mt-1 text-[10px] uppercase tracking-[0.12em] text-[#777a70]">Create boldly</p></div>
-                    <div class="border-t-2 border-[#d76542] pt-3"><p class="text-sm font-bold">Impact</p><p class="mt-1 text-[10px] uppercase tracking-[0.12em] text-[#777a70]">Make it matter</p></div>
-                    <div class="border-t-2 border-[#d76542] pt-3"><p class="text-sm font-bold">Persist</p><p class="mt-1 text-[10px] uppercase tracking-[0.12em] text-[#777a70]">Keep going</p></div>
-                </div>
+                <p class="eyebrow eyebrow--lime">A more human future</p>
+                <h2>The world changes<br>when people <em>do.</em></h2>
+                <p>New tools create new possibilities. But meaningful change happens when people learn, experiment and keep going. We are here for the doors, the curious and the consistent — because a brighter tomorrow is built by people.</p>
+            </div>
+            <div class="blue-band__aside">Curiosity<br>today.<br><strong>A brighter<br>tomorrow.</strong></div>
+        </div>
+    </section>
+
+    <section id="spark" class="reflection-section reference-light-section">
+        <div class="container-shell reflection-layout">
+            <div class="reflection-copy" data-reveal>
+                <p class="eyebrow">Start with a real question</p>
+                <h2 class="section-heading mt-4">What would you like to make <em>better?</em></h2>
+                <p class="section-copy mt-5">Big change often starts with an honest question. Take a moment to notice what keeps showing up in your work — there is no right or wrong answer.</p>
+            </div>
+            <div class="reflection-grid" data-reveal data-reveal-delay="90">
+                <article class="reflection-card"><span class="reflection-card__icon" aria-hidden="true">↻</span><h3>What keeps repeating?</h3><p>What tasks, challenges or frustrations keep showing up in your work?</p></article>
+                <article class="reflection-card"><span class="reflection-card__icon" aria-hidden="true">♡</span><h3>What would feel lighter?</h3><p>If AI could help, what would you love to spend less time on — and more time on?</p></article>
+                <article class="reflection-card"><span class="reflection-card__icon" aria-hidden="true">◈</span><h3>What are you willing to try?</h3><p>What is one small step you could take toward a more capable you?</p></article>
             </div>
         </div>
     </section>
 
-    <section id="spark" class="spark-section">
-        <div class="container-shell spark-layout" data-reveal>
-            <div>
-                <p class="eyebrow text-[#e1f16b]">A small awakening</p>
-                <h2 class="spark-title mt-4">Start with a question.<br><em>Leave with a move.</em></h2>
-                <p class="spark-copy">You do not need a perfect plan before you begin. Use these prompts to notice what matters, then bring one real question into an Asah session.</p>
+    <section id="formats" class="format-section">
+        <div class="container-shell">
+            <div class="section-header" data-reveal>
+                <div>
+                    <p class="eyebrow">Choose your learning format</p>
+                    <h2 class="section-heading mt-4">Same intention. <em>Different ways to learn.</em></h2>
+                </div>
+                <p>Flexible learning experiences designed for real people and real work.<br><a href="#how-it-works" class="arrow-link mt-4">See how it works <span aria-hidden="true">→</span></a></p>
             </div>
 
-            <div class="spark-prompts">
-                <details class="spark-prompt" open>
-                    <summary><span class="spark-prompt__number">01</span><span>What keeps repeating?</span></summary>
-                    <div class="spark-prompt__body">
-                        Notice one task, handover or decision that comes back every week. Ask: <em>“Where are the repeated steps, and what could I simplify first?”</em>
+            <div class="format-grid">
+                <article class="format-card format-card--online" data-reveal>
+                    <img src="{{ asset('images/generated/asah-individual-training-v3.webp') }}" alt="Professional learning AI skills online at a laptop" loading="lazy">
+                    <div class="format-card__overlay"></div>
+                    <div class="format-card__content">
+                        <p class="format-card__eyebrow">Online training</p>
+                        <h3>Learn from<br>your own space.</h3>
+                        <ul><li>Live, expert-led sessions</li><li>Interactive and hands-on</li><li>Small groups, real support</li><li>Practical takeaways you can use</li></ul>
+                        <a href="{{ route('courses.index') }}" wire:navigate class="btn--lime">Explore Online Training <span aria-hidden="true">→</span></a>
                     </div>
-                </details>
-                <details class="spark-prompt">
-                    <summary><span class="spark-prompt__number">02</span><span>What would feel lighter?</span></summary>
-                    <div class="spark-prompt__body">
-                        Imagine the work with 30% less friction — not less care. What would change in the way you prepare, write, research or follow up?
+                </article>
+                <article class="format-card format-card--in-person" data-reveal data-reveal-delay="90">
+                    <img src="{{ asset('images/generated/asah-team-training-v3.webp') }}" alt="Diverse Malaysian team learning together in person" loading="lazy">
+                    <div class="format-card__overlay"></div>
+                    <div class="format-card__content">
+                        <p class="format-card__eyebrow">In-person training</p>
+                        <h3>Learn together<br>in the room.</h3>
+                        <ul><li>Collaborative, high-energy sessions</li><li>Real-world practice</li><li>Learn from peers and experts</li><li>Build your network</li></ul>
+                        <a href="{{ route('home') }}#contact" class="btn--lime">Explore In-Person Training <span aria-hidden="true">→</span></a>
                     </div>
-                </details>
-                <details class="spark-prompt">
-                    <summary><span class="spark-prompt__number">03</span><span>What are you willing to try?</span></summary>
-                    <div class="spark-prompt__body">
-                        Choose one small experiment you can test this week. Progress becomes real when an idea leaves the page and enters the work.
-                    </div>
-                </details>
+                </article>
             </div>
         </div>
     </section>
 
-    <section id="formats" class="bg-[#d76542] py-16 sm:py-20">
-        <div class="container-shell grid gap-8 lg:grid-cols-[0.7fr_1.3fr] lg:items-end lg:gap-16" data-reveal>
-            <div class="text-white">
-                <p class="eyebrow text-[#e1f16b]">Choose your format</p>
-                <h2 class="display-title mt-4 text-5xl leading-[0.92] sm:text-6xl">A space that gets you <em>moving.</em></h2>
-                <p class="mt-5 max-w-[370px] text-sm leading-7 text-white/75">Two ways to experience AI training. One intention: arrive curious, leave with a new possibility.</p>
+    <section id="how-it-works" class="method-section reference-light-section">
+        <div class="container-shell">
+            <div class="section-header" data-reveal>
+                <div>
+                    <p class="eyebrow">The ASAH method</p>
+                    <h2 class="section-heading mt-4">Simple enough to use.<br><em>Strong enough to matter.</em></h2>
+                </div>
+                <p>Learning should move with you — from intention to action, one useful step at a time.</p>
             </div>
-            <div class="grid gap-3 sm:grid-cols-2">
-                <a href="{{ route('courses.index') }}" wire:navigate class="group border border-[#14243e]/10 bg-[#2c5be7] p-6 text-white transition hover:-translate-y-1 hover:bg-[#2450d0]" data-reveal data-reveal-delay="80">
-                    <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#e1f16b]">01 / Online</span>
-                    <h3 class="display-title mt-16 text-4xl leading-none">From your own<br>space.</h3>
-                    <p class="mt-5 text-xs leading-6 text-white/55">Focused, flexible and hands-on through a guided online session.</p>
-                    <span class="mt-8 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#e1f16b]">View online sessions ↗</span>
-                </a>
-                <a href="{{ route('courses.index') }}" wire:navigate class="group border border-[#151714]/15 bg-[#e1f16b] p-6 text-[#151714] transition hover:-translate-y-1 hover:bg-white" data-reveal data-reveal-delay="160">
-                    <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#d76542]">02 / In person</span>
-                    <h3 class="display-title mt-16 text-4xl leading-none">In a room<br>with people.</h3>
-                    <p class="mt-5 text-xs leading-6 text-[#151714]/60">Bring real questions, sit together and build momentum in the same room.</p>
-                    <span class="mt-8 block text-[10px] font-bold uppercase tracking-[0.15em] text-[#d76542]">View in-person sessions ↗</span>
-                </a>
-            </div>
-        </div>
-    </section>
 
-    <section id="how-it-works" class="dark-panel">
-        <div class="container-shell method-grid" data-reveal>
-            <div>
-                <p class="eyebrow text-[#e1f16b]">The method</p>
-                <h2 class="method-title mt-4">From curiosity to <em>change.</em></h2>
-                <p class="method-copy">AI is not a replacement for human intention. It becomes more meaningful when we know what to move, what to test and how to keep learning.</p>
-            </div>
-            <div class="method-list">
-                <div class="method-item">
-                    <div class="method-item__number">01</div>
-                    <div><h3>Start with intention</h3><p>Choose a topic, date and format — online or in person — that gives you room to move.</p></div>
-                </div>
-                <div class="method-item">
-                    <div class="method-item__number">02</div>
-                    <div><h3>Make it matter</h3><p>Bring one idea, question or repetitive task you want to make better and more meaningful.</p></div>
-                </div>
-                <div class="method-item">
-                    <div class="method-item__number">03</div>
-                    <div><h3>Keep going</h3><p>Leave with a framework, prompts and a next step for creating an outcome you can feel.</p></div>
-                </div>
-                <div class="method-item">
-                    <div class="method-item__number">04</div>
-                    <div><h3>Make it real</h3><p>Test one step at work, notice what changes and build momentum from there.</p></div>
-                </div>
+            <div class="method-list" data-reveal data-reveal-delay="90">
+                <article class="method-step"><span class="method-step__icon" aria-hidden="true">◎</span><p class="method-step__number">01</p><h3>Start with intention</h3><p>Get clear on what you want to learn, solve or achieve.</p></article>
+                <article class="method-step"><span class="method-step__icon" aria-hidden="true">✦</span><p class="method-step__number">02</p><h3>Make it matter</h3><p>Learn with real examples, relevant to your work and goals.</p></article>
+                <article class="method-step"><span class="method-step__icon" aria-hidden="true">▥</span><p class="method-step__number">03</p><h3>Keep going</h3><p>Build skills through practice, support and community.</p></article>
+                <article class="method-step"><span class="method-step__icon" aria-hidden="true">↗</span><p class="method-step__number">04</p><h3>Make it real</h3><p>Put your learning into action and create meaningful impact.</p></article>
             </div>
         </div>
     </section>
 
     <section class="cta-band">
-        <div class="container-shell flex flex-col items-start justify-between gap-8 sm:flex-row sm:items-end" data-reveal>
-            <div><p class="eyebrow text-[#e1f16b]">Ready to move?</p><h2 class="mt-4">Find the AI training that fits.</h2></div>
-            <a href="{{ route('courses.index') }}" wire:navigate class="button-lime">Browse AI training <span aria-hidden="true">↗</span></a>
+        <div class="container-shell cta-band__inner" data-reveal>
+            <div>
+                <p class="eyebrow eyebrow--lime">Find your next step</p>
+                <h2 class="cta-band__title">Find the AI training<br>that fits the <em>work in front of you.</em></h2>
+                <p class="cta-band__copy">More skills. A more confident you. A brighter tomorrow.</p>
+            </div>
+            <div class="flex flex-wrap gap-3"><a href="{{ route('courses.index') }}" wire:navigate class="btn--lime">View All Training <span aria-hidden="true">→</span></a><a href="{{ route('home') }}#contact" class="btn--outline">Talk to Our Team <span aria-hidden="true">→</span></a></div>
         </div>
     </section>
 @endsection

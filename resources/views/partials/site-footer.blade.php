@@ -1,25 +1,34 @@
-<footer class="site-footer">
+<footer class="site-footer" id="contact">
     <div class="container-shell site-footer__grid">
-        <div>
-            <div class="mb-5 flex items-center gap-3">
-                <span class="site-brand__mark"><x-asah-mark class="size-6" /></span>
-                <span class="site-brand__name">asah</span>
-            </div>
-            <p class="site-footer__copy">An AI learning space for people who refuse to stop at the old way — and believe the future can be built with intention.</p>
+        <div class="site-footer__brand">
+            <a href="{{ route('home') }}" wire:navigate class="brand-lockup brand-lockup--footer" aria-label="Asah home">
+                <span class="brand-lockup__word">Asah<span class="brand-lockup__dot">.</span></span>
+                <span class="brand-lockup__tagline">People × AI × A brighter tomorrow</span>
+            </a>
+            <p class="site-footer__copy">Practical AI learning for people and organisations who want to make better work possible.</p>
         </div>
         <div>
             <p class="site-footer__label">Explore</p>
             <div class="site-footer__links">
-                <a href="{{ route('courses.index') }}" wire:navigate>AI training</a>
+                <a href="{{ route('courses.index') }}" wire:navigate>AI Training</a>
                 <a href="{{ route('why-asah') }}" wire:navigate>Why Asah</a>
-                <a href="{{ route('past-trainings.index') }}" wire:navigate>Past AI stories</a>
+                <a href="{{ route('past-trainings.index') }}" wire:navigate>Real AI Stories</a>
+                <a href="{{ route('home') }}#contact">For Organizations</a>
             </div>
         </div>
-        <div id="contact">
-            <p class="site-footer__label">For organizations</p>
-            <p class="site-footer__copy">Need a custom AI training experience for your team? Let’s build the right format for your workplace.</p>
-            <a href="mailto:{{ config('services.asah.contact_email') }}" class="mt-4 inline-block text-sm font-bold text-[#e1f16b] hover:text-white">{{ config('services.asah.contact_email') }} ↗</a>
+        <div class="site-footer__contact">
+            <p class="site-footer__label">Stay in touch</p>
+            <p class="site-footer__copy">Get the latest on new sessions, AI tips and stories.</p>
+            <a href="mailto:{{ config('services.asah.contact_email') }}" class="site-footer__email">{{ config('services.asah.contact_email') }} <span aria-hidden="true">→</span></a>
+            <div class="site-footer__socials" aria-label="Social links">
+                <a href="#contact" aria-label="LinkedIn">in</a>
+                <a href="#contact" aria-label="Instagram">ig</a>
+                <a href="#contact" aria-label="YouTube">▶</a>
+            </div>
         </div>
     </div>
-    <div class="container-shell site-footer__bottom">© {{ now()->year }} Asah. Keep making better possible.</div>
+    <div class="container-shell site-footer__bottom">
+        <span>© {{ now()->year }} Asah. All rights reserved.</span>
+        <span>A more human, more possible tomorrow.</span>
+    </div>
 </footer>

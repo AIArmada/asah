@@ -5,11 +5,12 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <title>{{ $title ?? config('app.name', 'Asah') }}</title>
-        <meta name="description" content="Asah is an AI training space for people who want to keep learning, creating and building better outcomes with AI.">
+        <meta name="description" content="Asah helps people and organisations learn what matters, use AI well and make better work possible.">
+        <meta name="theme-color" content="#071a38">
         <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
         @fluxAppearance
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles

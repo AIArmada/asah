@@ -2,334 +2,158 @@
     $isMasterclass = $course->slug === 'ai-data-masterclass';
     $isAwakening = $course->slug === 'ai-awakening';
     $isBrandMakeover = $course->slug === 'ai-brand-makeover-101';
+    $defaultCourseHero = asset('images/generated/asah-catalog-hero-v1.webp');
+    $heroImage = match ($course->slug) {
+        'ai-data-masterclass' => asset('images/generated/asah-ai-data-hero-v3.webp'),
+        'ai-awakening' => asset('images/generated/asah-ai-awakening-hero-v3.webp'),
+        'ai-brand-makeover-101' => asset('images/generated/asah-brand-makeover-hero-v3.webp'),
+        'ai-untuk-profesional' => asset('images/generated/asah-ai-professionals-card-v1.webp'),
+        'ai-untuk-pemimpin-team' => asset('images/generated/asah-team-leaders-card-v1.webp'),
+        'automasi-operasi-dengan-ai' => asset('images/generated/asah-operations-automation-card-v1.webp'),
+        'prompting-yang-menjadi' => asset('images/generated/asah-prompting-that-works-card-v1.webp'),
+        default => $defaultCourseHero,
+    };
+    $heroTitle = $isMasterclass
+        ? ['You already have the data.', 'Learn how to get more out of it.']
+        : ($isAwakening
+            ? ['Understand AI.', 'Use it with intention.']
+            : ($isBrandMakeover
+                ? ['Make your brand clearer.', 'Create with more confidence.']
+                : [$course->title, 'Make the next move.']));
+    $heroLead = $isMasterclass
+        ? 'A hands-on, practical masterclass for people who want to work smarter with data and AI — no coding required. Real tools. Real use cases. Real impact.'
+        : ($isAwakening
+            ? 'A practical foundation for people who want to understand what AI can really do, where it fits into their work and how to start using it confidently.'
+            : ($isBrandMakeover
+                ? 'Use AI to find the sharper idea, stronger story and more coherent brand that has been waiting inside your business.'
+                : $course->short_description));
+    $heroReassurance = $isMasterclass
+        ? 'You do not need to be a data expert. You need a real question, a willingness to explore and a better way to turn information into action.'
+        : 'Practical, guided learning that meets you where you are and gives you something useful to take back to work.';
+    $outcomeCards = [
+        ['icon' => '▥', 'title' => 'Work with data confidently', 'copy' => 'Clean, analyse and visualise data — even if you are not a data expert.'],
+        ['icon' => '✦', 'title' => 'Use AI to find real insights', 'copy' => 'Turn data into meaningful insights with AI tools and prompts.'],
+        ['icon' => '◎', 'title' => 'Make better decisions', 'copy' => 'Use data and AI to solve real business challenges.'],
+        ['icon' => '▤', 'title' => 'Create real outputs', 'copy' => 'Build dashboards, reports, summaries and recommendations you can use.'],
+        ['icon' => '♧', 'title' => 'Drive impact in your organisation', 'copy' => 'Improve processes, save time and create value with what you learn.'],
+    ];
+    $audienceItems = $isMasterclass
+        ? [
+            ['01', 'Managers & team leaders', 'Make better, faster decisions with data.'],
+            ['02', 'Knowledge workers', 'Work smarter and be more productive.'],
+            ['03', 'SMEs & business owners', 'Find new opportunities with data and AI.'],
+            ['04', 'Public-sector teams', 'Improve services and outcomes.'],
+            ['05', 'Operations teams', 'Solve real operational challenges.'],
+            ['06', 'Beginners welcome', 'No coding required. Just curiosity.'],
+        ]
+        : ($isAwakening
+            ? [
+                ['01', 'Working professionals', 'Move from slow, blank-page work to clearer progress.'],
+                ['02', 'Business owners', 'See where AI can help you move sooner.'],
+                ['03', 'Students', 'Build capability that complements your qualification.'],
+                ['04', 'Career restarters', 'Prepare, practise and rebuild momentum.'],
+                ['05', 'Team leads', 'Give people a shared language for using AI.'],
+                ['06', 'Curious beginners', 'Start with a way of thinking, not a pile of tools.'],
+            ]
+            : [
+                ['01', 'Business & product owners', 'Make the value of what you sell easier to see.'],
+                ['02', 'Service & personal experts', 'Turn expertise into a brand people remember.'],
+                ['03', 'Creators & influencers', 'Shape a point of view into a recognisable brand.'],
+                ['04', 'Brand & marketing teams', 'Build a shared system for voice and story.'],
+                ['05', 'Organisations', 'Give every touchpoint a coherent direction.'],
+                ['06', 'New & established brands', 'Find the next improvement without starting over.'],
+            ]);
+    $faqItems = $isMasterclass
+        ? [
+            ['Do I need to know how to code?', 'No. This masterclass is designed for non-technical professionals. We use user-friendly tools and simple language so you can focus on insights and impact.'],
+            ['Is this only about ChatGPT?', 'No. You will learn a transferable way to work with data, choose AI tools, verify outputs and make responsible decisions.'],
+            ['What happens after the masterclass?', 'You leave with a stronger foundation, a completed mini-project and a clearer next step for your work or team.'],
+        ]
+        : ($isAwakening
+            ? [
+                ['Do I need technical or AI experience?', 'No. The session starts from first principles and focuses on judgment, context and practical use.'],
+                ['Is this only about ChatGPT?', 'No. You will learn a transferable way to choose, prompt, verify and use AI responsibly.'],
+                ['What should I bring?', 'Bring one real question, recurring task or decision you want to approach differently.'],
+            ]
+            : [
+                ['Do I need an existing brand?', 'Bring whatever you have: a business, product, service, personal brand or early point of view.'],
+                ['Is this a theory-heavy class?', 'No. Each step is practical and designed to produce a clearer decision, direction or asset.'],
+                ['Will this work for a team?', 'Yes. A shared language is often more valuable than another isolated idea.'],
+            ]);
     $curriculumHeading = $isMasterclass
-        ? 'From data to decisions.'
-        : ($isAwakening ? 'Seven keys to a clearer way forward.' : 'Make the brand clearer from the inside out.');
+        ? 'A practical, hands-on learning journey.'
+        : ($isAwakening ? 'Seven keys to a clearer way forward.' : ($isBrandMakeover ? 'Make the brand clearer from the inside out.' : 'A learning journey built around your work.'));
     $curriculumCopy = $isMasterclass
-        ? 'A practical path from understanding the opportunity to making something useful with it.'
-        : ($isAwakening
-            ? 'A simple map for moving through AI with more clarity, judgment and intent.'
-            : 'A practical makeover journey that turns brand uncertainty into a system you can use.');
-    $audienceTitle = $isMasterclass
-        ? "One foundation.<br><em>Many starting points.</em>"
-        : ($isAwakening ? "One map.<br><em>Many starting points.</em>" : "One brand.<br><em>Many ways to grow.</em>");
-    $audienceCopy = $isMasterclass
-        ? 'You do not need to arrive as a data person. Arrive with a real question, an everyday workflow or a stubborn problem you want to make lighter.'
-        : ($isAwakening
-            ? 'You do not need to arrive as an AI person. Arrive with a real question, a work problem or the feeling that there must be a better way.'
-            : 'You do not need a perfect brand before you begin. Bring the brand, offer or point of view you have now — we will make it clearer together.');
-    $audienceItems = $isAwakening
-        ? [
-            ['01', 'Working professionals', 'Move from slow, blank-page work to clearer, faster progress.'],
-            ['02', 'Business owners', 'See where AI can help you move before competitors do.'],
-            ['03', 'Students', 'Build capability that complements your qualification.'],
-            ['04', 'Life organisers', 'Use AI to learn, plan and make everyday decisions lighter.'],
-            ['05', 'Career restarters', 'Prepare, practise, create and rebuild momentum.'],
-            ['06', 'Curious beginners', 'Start with a way of thinking, not a pile of tools.'],
-        ]
-        : ($isBrandMakeover
-            ? [
-                ['01', 'Business & product owners', 'Make the value of what you sell easier to see and choose.'],
-                ['02', 'Service & personal experts', 'Turn expertise into a brand people can understand and remember.'],
-                ['03', 'Creators & influencers', 'Shape a point of view into a recognisable personal brand.'],
-                ['04', 'Brand & marketing teams', 'Build a shared system for voice, look, story and content.'],
-                ['05', 'Organisations', 'Give every touchpoint a clearer, more coherent direction.'],
-                ['06', 'New & established brands', 'Find the next improvement without starting from zero.'],
-            ]
-            : [
-                ['01', 'Managers & leaders', 'Make decisions with more evidence and less fog.'],
-                ['02', 'Knowledge workers', 'Turn files, reports and recurring work into useful momentum.'],
-                ['03', 'SMEs & entrepreneurs', 'Find value in the data your business already creates.'],
-                ['04', 'Public-sector teams', 'Work with evidence responsibly, clearly and at scale.'],
-                ['05', 'Operations & industry', 'See patterns, bottlenecks, risk and possible next moves.'],
-                ['06', 'AI beginners', 'Build confidence without needing a coding background.'],
-            ]);
-    $faqItems = $isAwakening
-        ? [
-            ['Do I need technical or AI experience?', 'No. The session starts from first principles and focuses on judgment, context and practical use — not technical jargon.'],
-            ['Is this just a prompt-writing class?', 'No. Prompting is one key in a larger map. You will also learn how to choose a model, provide context, structure a process and check the output.'],
-            ['What should I bring?', 'Bring one real question, recurring task or decision you want to approach differently. Sensitive information can be replaced with a safe example.'],
-            ['What will I leave with?', 'A clearer mental model of AI, a practical next move and a way to keep building capability after the session.'],
-        ]
-        : ($isBrandMakeover
-            ? [
-                ['Do I need an existing brand?', 'Bring whatever you have: a business, product, service, personal brand or even an early point of view. The scan starts from reality, not a blank canvas.'],
-                ['Is this a theory-heavy branding class?', 'No. The work is practical and AI-assisted. Each step is designed to produce a clearer decision, direction or asset.'],
-                ['What should I bring?', 'Bring your current brand materials, offer, website or social presence, plus the honest questions you have about what is not working yet.'],
-                ['Will this work for a team?', 'Yes. A shared brand language is often more valuable than another isolated idea. Teams can use the outputs as a common reference for future work.'],
-            ]
-            : [
-                ['Do I need coding or data skills?', 'No. The class is designed for a mixed audience. Where building is involved, the focus is on requirements, logic and verification — not memorising programming syntax.'],
-                ['What should I bring?', 'Bring real questions, everyday business data and the ambition to make something better. Sensitive information can be replaced with a safe sample.'],
-                ['Is this only about ChatGPT?', 'No. The class focuses on transferable ways of thinking with AI and data — from asking better questions to building useful workflows and checking the result.'],
-                ['What can come after this masterclass?', 'Use the foundation to choose a deeper next step: communication, forecasting, dashboards, automation, knowledge systems or governance.'],
-            ]);
+        ? 'Eight focused modules. Real tools. Real outcomes. Walk away knowing how to move from raw information to a useful decision.'
+        : ($isAwakening ? 'A simple map for moving through AI with more clarity, judgment and intent.' : ($isBrandMakeover ? 'A practical makeover journey that turns brand uncertainty into a system you can use.' : 'A guided, practical journey from understanding to action.'));
 @endphp
 
-<div>
-    <section class="detail-hero">
-        <div class="container-shell detail-hero__grid" data-reveal>
-            <div class="detail-hero__image">
-                <img src="{{ $course->hero_image_url }}" alt="{{ $course->title }}" data-parallax="0.1">
-            </div>
-            <div>
-                <a href="{{ route('courses.index') }}" wire:navigate class="detail-hero__back">← All AI training</a>
-                <span class="detail-hero__category">{{ $course->category }}</span>
-                <h1>{{ $course->title }}</h1>
-                <p class="detail-hero__description">{{ $course->short_description }}</p>
-                <div class="detail-hero__chips">
-                    <span>{{ $course->duration_label }}</span>
-                    <span>{{ $course->level === 'beginner' ? 'Beginner friendly' : 'Intermediate' }}</span>
-                    <span>{{ $course->price_label }}{{ $course->price_per_pax === null ? '' : ' / person' }}</span>
-                </div>
+<div class="course-page">
+    <section class="detail-hero detail-hero--immersive">
+        <div class="detail-hero__backdrop" aria-hidden="true"><img src="{{ $heroImage }}" alt=""><span></span></div>
+        <div class="container-shell detail-hero__inner" data-reveal>
+            <a href="{{ route('courses.index') }}" wire:navigate class="detail-hero__back">← All AI training</a>
+            <div class="detail-hero__copy">
+                <p class="eyebrow eyebrow--lime">{{ $isMasterclass ? 'AI + Data Masterclass' : ($course->category ?: 'AI Training') }}</p>
+                <h1>{{ $heroTitle[0] }}<br><em>{{ $heroTitle[1] }}</em></h1>
+                <p class="detail-hero__description">{{ $heroLead }}</p>
+                <p class="detail-hero__reassurance">{{ $heroReassurance }}</p>
                 <div class="detail-hero__actions">
                     @if ($sessions->isNotEmpty())
-                        <a href="#sessions" class="button-lime">Choose your session <span aria-hidden="true">↘</span></a>
+                        <a href="#sessions" class="btn--lime">Choose Your Session <span aria-hidden="true">→</span></a>
                     @else
-                        <a href="mailto:{{ config('services.asah.contact_email') }}?subject={{ rawurlencode($course->title.' interest') }}" class="button-lime">Register your interest <span aria-hidden="true">↗</span></a>
+                        <a href="mailto:{{ config('services.asah.contact_email') }}?subject={{ rawurlencode($course->title.' interest') }}" class="btn--lime">Register Your Interest <span aria-hidden="true">→</span></a>
                     @endif
-                    <a href="#curriculum" class="button-ghost">See the learning journey <span aria-hidden="true">↓</span></a>
+                    <a href="#curriculum" class="btn--outline">Get the learning outline <span aria-hidden="true">↓</span></a>
                 </div>
-                <div class="mt-10 max-w-[580px] border-t border-[#14243e]/15 pt-7">
-                    <p class="eyebrow text-[#2c5be7]">What you will make</p>
-                    <div class="mt-4 whitespace-pre-line text-sm leading-7 text-[#536780]">{{ $course->description }}</div>
-                </div>
+                <div class="detail-hero__features"><span><strong>Hands-on</strong>Practical exercises</span><span><strong>Real-world</strong>From day one</span><span><strong>Certificate</strong>Of completion</span></div>
             </div>
+            <aside class="detail-hero__price-card"><span>From</span><strong>{{ $course->price_label }}</strong><small>per participant</small><div class="detail-hero__price-meta"><span>{{ $course->duration_label ?: 'Practical session' }}</span><span>{{ $course->level === 'beginner' ? 'Beginner friendly' : 'Intermediate' }}</span></div></aside>
         </div>
     </section>
 
     @if ($isMasterclass)
-        <section class="masterclass-approach-section">
-            <div class="container-shell masterclass-approach-grid" data-reveal>
-                <div>
-                    <p class="eyebrow text-[#d76542]">The approach</p>
-                    <h2 class="section-heading mt-4">Teach what people can use <em>now.</em></h2>
-                    <p class="masterclass-approach-copy">Then show how far those foundations can go. This is a practical common language for people who work with information — not a tour of shiny tools.</p>
-                    <p class="masterclass-approach-copy">We start with high-value, widely applicable workflows. Advanced possibilities are included for perspective; specialist depth comes later, when a real use case justifies it.</p>
-                </div>
-
-                <div class="masterclass-capability-list">
-                    <p class="eyebrow text-[#d76542]">Participants become capable of</p>
-                    @foreach ([
-                        'Clean, structure and verify data before trusting AI output.',
-                        'Ask better analytical questions and investigate patterns.',
-                        'Work with spreadsheets, reports, PDFs, reviews and text.',
-                        'Create charts, dashboards, reports and presentations.',
-                        'Use forecasting, scenarios and recommendations responsibly.',
-                        'Build useful data tools with AI-assisted coding capability.',
-                        'Connect recurring work to automation, agents and approvals.',
-                    ] as $capability)
-                        <div class="masterclass-capability"><span>{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span><p>{{ $capability }}</p></div>
-                    @endforeach
-                </div>
+        <section class="detail-outcome-section reference-light-section">
+            <div class="container-shell">
+                <div class="detail-section-heading" data-reveal><div><p class="eyebrow eyebrow--orange">What you’ll be able to do</p><h2 class="section-heading mt-4">From data to <em>real decisions.</em></h2></div><p>Walk away with practical skills you can apply immediately — at work, in your team and in your everyday decisions.</p></div>
+                <div class="detail-outcome-grid" data-reveal data-reveal-delay="80">@foreach ($outcomeCards as $card)<article class="detail-outcome-card"><span class="detail-outcome-card__icon" aria-hidden="true">{{ $card['icon'] }}</span><h3>{{ $card['title'] }}</h3><p>{{ $card['copy'] }}</p></article>@endforeach</div>
             </div>
         </section>
-
-        <section class="masterclass-horizon-section">
-            <div class="container-shell" data-reveal>
-                <div class="masterclass-horizon-intro">
-                    <div>
-                        <p class="eyebrow text-[#e1f16b]">The intelligence ladder</p>
-                        <h2 class="masterclass-horizon-title mt-4">Trust it. Understand it. <em>Make it useful.</em></h2>
-                    </div>
-                    <p>Every module moves one step closer to useful action — while keeping judgment, verification and human responsibility in the room.</p>
-                </div>
-
-                <div class="masterclass-ladder">
-                    @foreach ([
-                        ['Trust', 'Clean · define · verify'],
-                        ['Understand', 'Analyse · discover · predict'],
-                        ['Use', 'Report · present · decide'],
-                        ['Build', 'Tools · dashboards · apps'],
-                        ['Act', 'Connect · automate · govern'],
-                    ] as $step)
-                        <div class="masterclass-ladder__step"><span>{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span><strong>{{ $step[0] }}</strong><small>{{ $step[1] }}</small></div>
-                    @endforeach
-                </div>
-
-                <div class="masterclass-possibilities">
-                    <div>
-                        <p class="eyebrow text-[#e1f16b]">A wider horizon</p>
-                        <h3>See what the foundations can unlock next.</h3>
-                    </div>
-                    <div class="masterclass-possibilities__tags">
-                        @foreach (['Games', 'Advanced simulation', '3D & time-based visualisation', 'Digital twins', 'VR / AR', 'Advanced multimedia', 'Autonomous systems'] as $possibility)
-                            <span>{{ $possibility }}</span>
-                        @endforeach
-                    </div>
-                </div>
-            </div>
-        </section>
+        <section class="detail-statement-band"><div class="detail-statement-band__image" aria-hidden="true"></div><div class="container-shell detail-statement-band__inner" data-reveal><div><p class="eyebrow eyebrow--lime">A more useful relationship with AI</p><h2>Trust it.<br>Understand it.<br><em>Make it useful.</em></h2><p>AI gives you power. Your judgment gives it purpose. Learn to combine both — for bigger impact.</p></div><div class="detail-statement-band__side">REAL DATA.<br>REAL SKILLS.<br>REAL PEOPLE.<br><strong>A BRIGHTER TOMORROW.</strong></div></div></section>
+    @elseif ($isAwakening)
+        <section class="detail-story-section reference-light-section"><div class="container-shell detail-story-grid" data-reveal><div class="detail-story-art"><img src="{{ asset('images/courses/ai-awakening/navigation-map.webp') }}" alt="The AI Navigation Map with seven keys" loading="lazy"></div><div><p class="eyebrow eyebrow--orange">The awakening · The AI Navigation Map™</p><h2 class="section-heading mt-4">You do not need more AI tips.<br><em>You need a new way to see.</em></h2><p class="section-copy mt-5">The first shift is not learning one more tool. It is understanding how to move through the noise: what to ask, what to provide, what to trust and where your own judgment matters most.</p><ul class="detail-bullet-list mt-6"><li>Cut through the noise.</li><li>Think with more clarity.</li><li>Create without starting from zero.</li><li>Build your first leverage move.</li></ul></div></div></section>
+    @elseif ($isBrandMakeover)
+        <section class="detail-story-section detail-story-section--dark"><div class="container-shell detail-story-grid" data-reveal><div class="detail-story-art"><img src="{{ asset('images/courses/ai-brand-makeover/18.webp') }}" alt="The AI Brand Makeover journey" loading="lazy"></div><div><p class="eyebrow eyebrow--lime">The makeover journey</p><h2>Make the brand clearer <em>from the inside out.</em></h2><p>AI is not here to replace the point of view behind your brand. It helps you see the gaps, find the language, test the direction and make the next asset with far less friction.</p><ul class="detail-bullet-list"><li>Scan the brand and see what is missing.</li><li>Clarify value, persona, voice and look.</li><li>Build a practical set of reusable brand assets.</li><li>Connect brand clarity to growth.</li></ul></div></div></section>
     @endif
 
-    @if ($isAwakening)
-        <section class="awakening-lens-section">
-            <div class="container-shell awakening-lens-grid" data-reveal>
-                <div>
-                    <p class="eyebrow text-[#d76542]">The awakening</p>
-                    <h2 class="section-heading mt-4">You do not need more AI tips.<br><em>You need a new way to see.</em></h2>
-                    <p class="awakening-lens-copy">The first shift is not learning one more tool. It is understanding how to move through the noise: what to ask, what to provide, what to trust and where your own judgment matters most.</p>
-                    <div class="awakening-lens-points">
-                        @foreach (['Cut through the noise', 'Think with more clarity', 'Create without starting from zero', 'Build your first leverage move'] as $point)
-                            <div><span>↗</span><strong>{{ $point }}</strong></div>
-                        @endforeach
-                    </div>
-                </div>
-                <figure class="awakening-map-card">
-                    <img src="{{ asset('images/courses/ai-awakening/navigation-map.webp') }}" alt="The AI Navigation Map with seven keys">
-                    <figcaption><span>The AI Navigation Map™</span><strong>Navigate AI with clarity. Decide with confidence.</strong></figcaption>
-                </figure>
+    <section id="curriculum" class="curriculum reference-light-section">
+        <div class="container-shell">
+            <div class="detail-section-heading" data-reveal><div><p class="eyebrow eyebrow--orange">What you’ll learn</p><h2 class="section-heading mt-4">{{ $curriculumHeading }}</h2></div><p>{{ $curriculumCopy }}</p></div>
+            <div class="module-list course-module-grid" data-reveal data-reveal-delay="80">
+                @foreach ($course->modules ?? [] as $module)
+                    <article class="module-card"><span class="module-card__number">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span><span class="module-card__icon" aria-hidden="true">{{ ['▥', '⌕', '▤', '✦', '◎', '♧', '◇', '↗'][$loop->index % 8] }}</span><h3>{{ $module['title'] }}</h3><p>{{ $module['description'] }}</p></article>
+                @endforeach
             </div>
-        </section>
-    @endif
-
-    @if ($isBrandMakeover)
-        <section class="brand-makeover-section">
-            <div class="container-shell brand-makeover-grid" data-reveal>
-                <figure class="brand-makeover-feature">
-                    <img src="{{ asset('images/courses/ai-brand-makeover/18.webp') }}" alt="The seven-step AI Brand Makeover journey">
-                    <figcaption><span>Inside-out makeover</span><strong>Seven moves.<br>One working brand.</strong></figcaption>
-                </figure>
-                <div>
-                    <p class="eyebrow text-[#e1f16b]">The makeover journey</p>
-                    <h2 class="brand-makeover-title mt-4">Make the brand clearer <em>before making more noise.</em></h2>
-                    <p class="brand-makeover-copy">AI is not here to replace the point of view behind your brand. It helps you see the gaps, find the language, test the direction and make the next asset with far less friction.</p>
-                    <div class="brand-makeover-steps">
-                        @foreach (['Scan the brand', 'Clarify the value', 'Shape persona & voice', 'Build look & assets', 'Tell the story', 'Earn trust & feel', 'Connect to growth'] as $step)
-                            <div><span>{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span><strong>{{ $step }}</strong></div>
-                        @endforeach
-                    </div>
-                </div>
-            </div>
-        </section>
-    @endif
-
-    @if ($course->modules || $course->outcomes)
-        <section id="curriculum" class="course-curriculum-section">
-            <div class="container-shell course-curriculum-grid" data-reveal>
-                <div>
-                    <p class="eyebrow text-[#d76542]">What you will work through</p>
-                    <h2 class="section-heading mt-4">{!! $curriculumHeading !!}</h2>
-                    <p class="course-curriculum-copy">{{ $curriculumCopy }}</p>
-                </div>
-                <div class="course-module-list">
-                    @foreach ($course->modules ?? [] as $module)
-                        <article class="course-module">
-                            <span>{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
-                            <div>
-                                <h3>{{ $module['title'] }}</h3>
-                                <p>{{ $module['description'] }}</p>
-                            </div>
-                        </article>
-                    @endforeach
-                </div>
-            </div>
-
             @if ($course->outcomes)
-                <div class="container-shell course-outcomes" data-reveal>
-                    <p class="eyebrow text-[#d76542]">Participants leave able to</p>
-                    <ul>
-                        @foreach ($course->outcomes as $outcome)
-                            <li><span aria-hidden="true">↗</span>{{ is_array($outcome) ? ($outcome['outcome'] ?? '') : $outcome }}</li>
-                        @endforeach
-                    </ul>
-                </div>
+                <div class="outcomes-strip" data-reveal><p class="eyebrow eyebrow--orange">By the end, you can</p><ul>@foreach ($course->outcomes as $outcome)<li><span aria-hidden="true">✓</span>{{ is_array($outcome) ? ($outcome['outcome'] ?? '') : $outcome }}</li>@endforeach</ul></div>
             @endif
-        </section>
-    @endif
-
-    @if ($course->gallery)
-        <section id="visual-playbook" class="course-visuals-section {{ $isBrandMakeover ? 'course-visuals-section--makeover' : '' }}">
-            <div class="container-shell" data-reveal>
-                <div class="course-visuals-intro">
-                    <div>
-                        <p class="eyebrow {{ $isBrandMakeover ? 'text-[#e1f16b]' : 'text-[#d76542]' }}">{{ $isBrandMakeover ? 'The visual playbook' : 'A picture of the shift' }}</p>
-                        <h2 class="section-heading mt-4">{{ $isBrandMakeover ? 'See the makeover take shape.' : 'A clearer map makes the next move easier.' }}</h2>
-                    </div>
-                    <p>{{ $isBrandMakeover ? 'The original visual sequence has been brought into Asah and stored locally, so the course story stays with the experience — not a remote page.' : 'A few of the ideas and images that frame the AI Awakening journey.' }}</p>
-                </div>
-                <div class="course-visuals-grid {{ $isBrandMakeover ? 'course-visuals-grid--dense' : '' }}">
-                    @foreach ($course->gallery as $index => $visual)
-                        <figure class="course-visual-card {{ $isBrandMakeover && in_array($index, [0, 17, 35], true) ? 'course-visual-card--feature' : '' }}">
-                            <img src="{{ asset(ltrim($visual['path'], '/')) }}" alt="{{ $visual['alt'] ?? $course->title }}" loading="{{ $index > 1 ? 'lazy' : 'eager' }}">
-                            <figcaption><span>{{ str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) }}</span><p>{{ $visual['caption'] ?? '' }}</p></figcaption>
-                        </figure>
-                    @endforeach
-                </div>
-            </div>
-        </section>
-    @endif
-
-    @if ($isMasterclass || $isAwakening || $isBrandMakeover)
-        <section class="masterclass-fit-section">
-            <div class="container-shell masterclass-fit-grid" data-reveal>
-                <div>
-                    <p class="eyebrow text-[#d76542]">Who this is for</p>
-                    <h2 class="section-heading mt-4">{!! $audienceTitle !!}</h2>
-                    <p class="masterclass-fit-copy">{{ $audienceCopy }}</p>
-                </div>
-                <div class="masterclass-audience-grid">
-                    @foreach ($audienceItems as $audience)
-                        <article class="masterclass-audience-card"><span>{{ $audience[0] }}</span><h3>{{ $audience[1] }}</h3><p>{{ $audience[2] }}</p></article>
-                    @endforeach
-                </div>
-            </div>
-            <div class="container-shell masterclass-bring" data-reveal><span>Bring your real questions.</span><strong>Leave with a better next move.</strong><span>That is where the day becomes useful.</span></div>
-        </section>
-    @endif
-
-    <section id="sessions" class="session-section">
-        <div class="container-shell session-grid" data-reveal>
-            <div class="session-copy">
-                <p class="eyebrow text-[#d76542]">Choose your session</p>
-                <h2 class="section-heading mt-4">Choose the time that <em>fits.</em></h2>
-                <p><strong>A course</strong> is the topic. <strong>A session</strong> is the date, time and format you choose for this AI training. All prices are per person.</p>
-            </div>
-            <div class="session-list">
-                @forelse ($sessions as $session)
-                    <button type="button" wire:click="selectSession('{{ $session->getKey() }}')" class="session-option {{ $selectedSessionId === $session->getKey() ? 'is-selected' : '' }}">
-                        <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-                            <div class="flex items-start gap-4">
-                                <div class="session-option__date">{{ $session->starts_at->format('d') }}<small>{{ $session->starts_at->format('M') }}</small></div>
-                                <div>
-                                    <div class="session-option__title"><h3>{{ $session->starts_at->format('l, d M Y') }}</h3><span>{{ \App\Support\OccurrenceBooking::modeLabel($session) }}</span></div>
-                                    <p class="session-option__meta">{{ $session->starts_at->format('g:i A') }} – {{ $session->ends_at?->format('g:i A') }} · {{ \App\Support\OccurrenceBooking::location($session) }}</p>
-                                </div>
-                            </div>
-                            <div class="session-option__action sm:text-right">{{ $selectedSessionId === $session->getKey() ? 'Selected ✓' : 'Choose session →' }}<span class="mt-2 block text-[9px] text-[#777a70]">{{ \App\Support\OccurrenceBooking::remainingSlots($session) }} spots left</span></div>
-                        </div>
-                    </button>
-                @empty
-                    <div class="empty-state">
-                        <p class="font-bold text-[#151714]">The next public session is being prepared.</p>
-                        <p class="mt-2">Bring this training to your team now by emailing <a href="mailto:{{ config('services.asah.contact_email') }}" class="font-bold text-[#d76542]">{{ config('services.asah.contact_email') }}</a>.</p>
-                    </div>
-                @endforelse
-
-                @if ($sessions->isNotEmpty())
-                    <div class="mt-6 flex flex-col items-start justify-between gap-5 bg-[#151714] p-5 text-white sm:flex-row sm:items-center sm:p-6">
-                        <div><p class="font-bold">Ready to begin?</p><p class="mt-1 text-xs text-white/50">Your place is confirmed after checkout.</p></div>
-                        <flux:button wire:click="continueToCheckout" variant="primary" icon-trailing="arrow-right" class="bg-[#e1f16b]! text-[#151714]! hover:bg-white!">Confirm your place</flux:button>
-                    </div>
-                @endif
-            </div>
         </div>
     </section>
 
-    @if ($isMasterclass || $isAwakening || $isBrandMakeover)
-        <section class="masterclass-faq-section">
-            <div class="container-shell masterclass-faq-grid" data-reveal>
-                <div>
-                    <p class="eyebrow text-[#d76542]">Before you begin</p>
-                    <h2 class="section-heading mt-4">No perfect plan<br><em>required.</em></h2>
-                    <p class="masterclass-fit-copy">{{ $isBrandMakeover ? 'The point is not to leave with a prettier moodboard. The point is to leave with a clearer brand and a direction you can keep using.' : ($isAwakening ? 'The point is not to leave knowing every tool. The point is to leave with a clearer way to think and one useful move to make next.' : 'The point is not to leave knowing every tool. The point is to leave knowing what is possible, what is useful and what to do next.') }}</p>
-                </div>
-                <div class="masterclass-faq-list">
-                    @foreach ($faqItems as $faq)
-                        <details {{ $loop->first ? 'open' : '' }}><summary>{{ $faq[0] }}</summary><p>{{ $faq[1] }}</p></details>
-                    @endforeach
-                </div>
-            </div>
-        </section>
-    @endif
+    <section class="audience-section">
+        <div class="container-shell" data-reveal>
+            <div class="audience__intro"><div><p class="eyebrow eyebrow--orange">Who this is for</p><h2 class="section-heading mt-4">Different roles.<br><em>A more capable you.</em></h2></div><p>Whether you work with data every day or are just getting started, this training is designed for you.</p></div>
+            <div class="audience-grid course-audience-grid">@foreach ($audienceItems as $audience)<article class="audience-card"><div class="audience-card__visual"><img src="{{ $loop->index % 2 === 0 ? asset('images/generated/asah-individual-training-v3.webp') : asset('images/generated/asah-team-training-v3.webp') }}" alt="" loading="lazy"></div><div class="audience-card__body"><span>{{ $audience[0] }}</span><h3>{{ $audience[1] }}</h3><p>{{ $audience[2] }}</p></div></article>@endforeach</div>
+        </div>
+    </section>
+
+    <section id="sessions" class="session-section reference-light-section">
+        <div class="container-shell session-grid" data-reveal><div class="session-copy"><p class="eyebrow eyebrow--orange">Upcoming sessions</p><h2 class="section-heading mt-4">Choose your session.<br><em>Make it happen.</em></h2><p>Small classes. Big possibilities. All prices are per person, with space for practical questions and hands-on work.</p></div><div class="session-list">@forelse ($sessions as $session)<button type="button" wire:click="selectSession('{{ $session->getKey() }}')" class="session-option {{ $selectedSessionId === $session->getKey() ? 'is-selected' : '' }}"><div class="session-option__date"><strong>{{ $session->starts_at->format('d') }}</strong><small>{{ $session->starts_at->format('M Y') }}</small></div><div class="session-option__main"><h3>{{ $session->starts_at->format('l, d M Y') }}</h3><p>{{ \App\Support\OccurrenceBooking::modeLabel($session) }} · {{ \App\Support\OccurrenceBooking::location($session) }}</p></div><div class="session-option__price"><strong>{{ $course->price_label }}</strong><span>{{ \App\Support\OccurrenceBooking::remainingSlots($session) }} spots left</span></div><span class="session-option__action">{{ $selectedSessionId === $session->getKey() ? 'Selected ✓' : 'Register →' }}</span></button>@empty<div class="empty-state"><strong>The next public session is being prepared.</strong><br>Bring this training to your team now by emailing <a href="mailto:{{ config('services.asah.contact_email') }}" class="arrow-link">{{ config('services.asah.contact_email') }}</a>.</div>@endforelse @if ($sessions->isNotEmpty())<div class="session-confirm"><div><strong>Ready to begin?</strong><p>Your place is confirmed after checkout.</p></div><button type="button" wire:click="continueToCheckout" class="btn--lime">Confirm Your Place <span aria-hidden="true">→</span></button></div>@endif</div></div>
+    </section>
+
+    <section class="faq-section">
+        <div class="container-shell faq-grid" data-reveal><div class="faq-grid__copy"><p class="eyebrow eyebrow--orange">Frequently asked questions</p><h2 class="section-heading mt-4">Got questions?<br><em>We’ve got you.</em></h2><p>Still have questions? <a href="mailto:{{ config('services.asah.contact_email') }}" class="arrow-link">Contact our team →</a></p></div><div class="faq-list">@foreach ($faqItems as $faq)<details {{ $loop->first ? 'open' : '' }}><summary>{{ $faq[0] }}</summary><p>{{ $faq[1] }}</p></details>@endforeach</div></div>
+    </section>
+
+    <section class="cta-band"><div class="container-shell cta-band__inner" data-reveal><div><p class="eyebrow eyebrow--lime">A brighter tomorrow starts here</p><h2 class="cta-band__title">A brighter you.<br><em>A brighter tomorrow.</em></h2><p class="cta-band__copy">Turn your curiosity into capability — and your learning into real impact.</p></div><div class="flex flex-wrap gap-3">@if ($sessions->isNotEmpty())<a href="#sessions" class="btn--lime">Choose Your Session <span aria-hidden="true">→</span></a>@else<a href="mailto:{{ config('services.asah.contact_email') }}" class="btn--lime">Talk to Our Team <span aria-hidden="true">→</span></a>@endif<a href="{{ route('courses.index') }}" wire:navigate class="btn--outline">Explore All Training <span aria-hidden="true">→</span></a></div></div></section>
 </div>

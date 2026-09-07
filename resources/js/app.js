@@ -7,45 +7,18 @@ const updateScrollState = () => {
     const scrollProgress = scrollableHeight > 0 ? window.scrollY / scrollableHeight : 0;
 
     progress?.style.setProperty('transform', `scaleX(${Math.min(scrollProgress, 1)})`);
-    header?.classList.toggle('is-scrolled', window.scrollY > 18);
-
-    if (reducedMotionQuery.matches) {
-        return;
-    }
-
-    document.querySelectorAll('[data-parallax]').forEach((element) => {
-        const rect = element.getBoundingClientRect();
-        const strength = Number(element.dataset.parallax) || 0.12;
-        const viewportProgress = (window.innerHeight - rect.top) / (window.innerHeight + rect.height);
-        const offset = (viewportProgress - 0.5) * strength * 120;
-
-        element.style.setProperty('--parallax-y', `${offset.toFixed(2)}px`);
-    });
-};
-
-const scheduleScrollStateUpdate = () => {
-    if (window.asahScrollFrame) {
-        return;
-    }
-
-    window.asahScrollFrame = window.requestAnimationFrame(() => {
-        window.asahScrollFrame = null;
-        updateScrollState();
-    });
+    header?.classList.toggle('is-scrolled', window.scrollY > 12);
 };
 
 const initialiseReveal = () => {
     const revealElements = document.querySelectorAll('[data-reveal]');
 
     revealElements.forEach((element) => {
-        const delay = Number(element.dataset.revealDelay) || 0;
-
-        element.style.setProperty('--reveal-delay', `${delay}ms`);
+        element.style.setProperty('--reveal-delay', `${Number(element.dataset.revealDelay) || 0}ms`);
     });
 
     if (reducedMotionQuery.matches || !('IntersectionObserver' in window)) {
         revealElements.forEach((element) => element.classList.add('is-visible'));
-
         return;
     }
 
@@ -58,47 +31,37 @@ const initialiseReveal = () => {
             entry.target.classList.add('is-visible');
             currentObserver.unobserve(entry.target);
         });
-    }, {
-        rootMargin: '0px 0px -10% 0px',
-        threshold: 0.08,
-    });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
 
-    revealElements.forEach((element) => {
-        if (!element.classList.contains('is-visible')) {
-            observer.observe(element);
-        }
-    });
+    revealElements.forEach((element) => observer.observe(element));
 };
 
-const initialiseMenu = () => {
-    const menu = document.querySelector('.site-menu');
-    const summary = menu?.querySelector('summary');
+const initialiseMenus = () => {
+    document.querySelectorAll('.site-menu').forEach((menu) => {
+        const summary = menu.querySelector('summary');
 
-    if (!menu || !summary || menu.dataset.menuReady) {
-        return;
-    }
+        if (!summary || menu.dataset.ready) {
+            return;
+        }
 
-    const updateMenuLabel = () => {
-        summary.setAttribute('aria-label', menu.open ? 'Close menu' : 'Open menu');
-    };
-
-    menu.dataset.menuReady = 'true';
-    menu.addEventListener('toggle', updateMenuLabel);
-    updateMenuLabel();
+        const updateLabel = () => summary.setAttribute('aria-label', menu.open ? 'Close menu' : 'Open menu');
+        menu.dataset.ready = 'true';
+        menu.addEventListener('toggle', updateLabel);
+        updateLabel();
+    });
 };
 
 const initialiseSiteExperience = () => {
     document.documentElement.classList.add('js-ready');
-    initialiseMenu();
+    initialiseMenus();
     initialiseReveal();
     updateScrollState();
 };
 
 if (!window.asahExperienceInitialised) {
     window.asahExperienceInitialised = true;
-    window.addEventListener('scroll', scheduleScrollStateUpdate, { passive: true });
-    window.addEventListener('resize', scheduleScrollStateUpdate, { passive: true });
-    reducedMotionQuery.addEventListener?.('change', scheduleScrollStateUpdate);
+    window.addEventListener('scroll', updateScrollState, { passive: true });
+    window.addEventListener('resize', updateScrollState);
 }
 
 document.addEventListener('DOMContentLoaded', initialiseSiteExperience);
