@@ -45,7 +45,9 @@ final readonly class EventPresenter
 
     public function title(): string
     {
-        return $this->event->title;
+        return $this->slug() === 'ai-data-masterclass'
+            ? 'Data to Decisions with AI'
+            : $this->event->title;
     }
 
     public function slug(): string

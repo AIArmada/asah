@@ -97,9 +97,9 @@ it('renders a course detail page with its upcoming sessions', function (): void 
         ->assertDontSee('Confirm Your Place');
 });
 
-it('presents the AI + Data Masterclass curriculum', function (): void {
+it('presents the Data to Decisions with AI curriculum', function (): void {
     $event = Event::factory()->create([
-        'title' => 'AI + Data Masterclass',
+        'title' => 'Data to Decisions with AI',
         'slug' => 'ai-data-masterclass',
         'summary' => 'Masterclass.',
         'description' => 'Desc.',
@@ -122,11 +122,11 @@ it('presents the AI + Data Masterclass curriculum', function (): void {
 
     $this->get(route('courses.show', 'ai-data-masterclass'))
         ->assertOk()
-        ->assertSee('AI + Data Masterclass')
+        ->assertSee('Data to Decisions with AI')
         ->assertSee('1 day')
         ->assertSee('RM 997')
         ->assertSee('Building Trusted, AI-Ready Data')
-        ->assertSee('Move from messy data to evidence and decisions');
+        ->assertSee('Identify opportunities, problems and priorities in the information you already have');
 });
 
 it('presents AI Awakening as a practical seven-key course', function (): void {

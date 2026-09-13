@@ -88,10 +88,10 @@ class DatabaseSeeder extends Seeder
         $courses = [
             [
                 'slug' => 'ai-data-masterclass',
-                'title' => 'AI + Data Masterclass',
+                'title' => 'Data to Decisions with AI',
                 'category' => 'AI + Data',
                 'level' => 'beginner',
-                'short_description' => 'Move from raw data to insight, decisions and useful outcomes with AI.',
+                'short_description' => 'Use AI and existing data to find opportunities, solve problems and make better business decisions.',
                 'description' => "From Raw Data to Insight, Decisions & Useful Outcomes.\n\nA flagship, one-day foundation for people who want to understand how AI can help them trust, explore, communicate and act on data — without losing human judgment.\n\nNo coding prerequisite. Bring real questions, everyday business data and the ambition to make something better.",
                 'modules' => [
                     ['title' => 'Understanding AI + Data Opportunities', 'description' => 'What counts as data, what AI can do, the intelligence ladder and a high-level view of how data can become many kinds of useful outcomes.'],
@@ -104,10 +104,10 @@ class DatabaseSeeder extends Seeder
                     ['title' => 'Connect, Automate, Verify & Act', 'description' => 'APIs, MCP/connectors, recurring workflows, agents, approvals, verification, accountable action and advanced possibilities.'],
                 ],
                 'outcomes' => [
-                    'Work confidently with common business data using AI',
-                    'Move from messy data to evidence and decisions',
-                    'Create useful reports, dashboards and simple tools',
-                    'Understand advanced possibilities without losing practical focus',
+                    'Identify opportunities, problems and priorities in existing business information',
+                    'Use evidence to support better decisions across growth, cost, customers and operations',
+                    'Turn AI-assisted analysis into practical next actions with human judgment',
+                    'Apply the workflow repeatedly across reports, spreadsheets, documents and operational data',
                 ],
                 'duration_hours' => 8,
                 'price_per_pax' => 997,

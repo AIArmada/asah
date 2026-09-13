@@ -88,13 +88,16 @@
         : ($isAwakening ? 'A simple map for moving through AI with more clarity, judgment and intent.' : ($isBrandMakeover ? 'A practical makeover journey that turns brand uncertainty into a system you can use.' : 'A guided, practical journey from understanding to action.'));
 @endphp
 
+@if ($isMasterclass)
+    @include('livewire.course-show-masterclass', ['course' => $course, 'sessions' => $sessions])
+@else
 <div class="course-page">
     <section class="detail-hero detail-hero--immersive">
         <div class="detail-hero__backdrop" aria-hidden="true"><img src="{{ $heroImage }}" alt=""><span></span></div>
         <div class="container-shell detail-hero__inner" data-reveal>
             <a href="{{ route('courses.index') }}" wire:navigate class="detail-hero__back">← All AI training</a>
             <div class="detail-hero__copy">
-                <p class="eyebrow eyebrow--lime">{{ $isMasterclass ? 'AI + Data Masterclass' : ($course->category ?: 'AI Training') }}</p>
+                <p class="eyebrow eyebrow--lime">{{ $course->category ?: 'AI Training' }}</p>
                 <h1>{{ $heroTitle[0] }}<br><em>{{ $heroTitle[1] }}</em></h1>
                 <p class="detail-hero__description">{{ $heroLead }}</p>
                 <p class="detail-hero__reassurance">{{ $heroReassurance }}</p>
@@ -106,7 +109,7 @@
                     @endif
                     <a href="#curriculum" class="btn--outline">Get the learning outline <span aria-hidden="true">↓</span></a>
                 </div>
-                <div class="detail-hero__features"><span><strong>Hands-on</strong>Practical exercises</span><span><strong>Real-world</strong>From day one</span><span><strong>Certificate</strong>Of completion</span></div>
+                <div class="detail-hero__features"><span><strong>Hands-on</strong>Practical exercises</span><span><strong>Real-world</strong>From day one</span><span><strong>{{ $course->duration_label ?: 'Practical' }}</strong>Focused learning</span></div>
             </div>
             <aside class="detail-hero__price-card"><span>From</span><strong>{{ $course->price_label }}</strong><small>per participant</small><div class="detail-hero__price-meta"><span>{{ $course->duration_label ?: 'Practical session' }}</span><span>{{ $course->level === 'beginner' ? 'Beginner friendly' : 'Intermediate' }}</span></div></aside>
         </div>
@@ -157,3 +160,4 @@
 
     <section class="cta-band"><div class="container-shell cta-band__inner" data-reveal><div><p class="eyebrow eyebrow--lime">A brighter tomorrow starts here</p><h2 class="cta-band__title">A brighter you.<br><em>A brighter tomorrow.</em></h2><p class="cta-band__copy">Turn your curiosity into capability — and your learning into real impact.</p></div><div class="flex flex-wrap gap-3">@if ($sessions->isNotEmpty())<a href="#sessions" class="btn--lime">Choose Your Session <span aria-hidden="true">→</span></a>@else<a href="mailto:{{ config('services.asah.contact_email') }}" class="btn--lime">Talk to Our Team <span aria-hidden="true">→</span></a>@endif<a href="{{ route('courses.index') }}" wire:navigate class="btn--outline">Explore All Training <span aria-hidden="true">→</span></a></div></div></section>
 </div>
+@endif

@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <title>{{ $title ?? config('app.name', 'Asah') }}</title>
-        <meta name="description" content="Asah helps people and organisations learn what matters, use AI well and make better work possible.">
+        <meta name="description" content="{{ $metaDescription ?? 'Asah helps people and organisations learn what matters, use AI well and make better work possible.' }}">
         <meta name="theme-color" content="#071a38">
         <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
         <link rel="preconnect" href="https://fonts.googleapis.com">

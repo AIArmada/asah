@@ -265,12 +265,18 @@ class Checkout extends Component
     public function render(): View
     {
         $session = $this->session;
+        $course = $this->course;
 
         abort_unless($session instanceof EventOccurrence, 404);
 
+        $courseTitle = $course instanceof EventPresenter ? $course->title() : $session->event->title;
+
         return view('livewire.checkout', [
             'session' => $session,
-            'course' => $this->course,
-        ])->layout('layouts.app', ['title' => 'Register '.$session->event->title.' | Asah']);
+            'course' => $course,
+        ])->layout('layouts.app', [
+            'title' => 'Register '.$courseTitle.' | Asah',
+            'metaDescription' => 'Complete your registration for '.$courseTitle.' with Asah.',
+        ]);
     }
 }

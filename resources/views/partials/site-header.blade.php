@@ -1,4 +1,5 @@
 <header class="site-header" data-site-header>
+    @php($isMasterclassPage = request()->routeIs('courses.show') && request()->route('slug') === 'ai-data-masterclass')
     <div class="container-shell site-header__inner">
         <a href="{{ route('home') }}" wire:navigate class="brand-lockup" aria-label="Asah home">
             <span class="brand-lockup__word">Asah<span class="brand-lockup__dot">.</span></span>
@@ -13,7 +14,7 @@
         </nav>
 
         <div class="site-header__actions">
-            <a href="{{ route('courses.index') }}" wire:navigate class="site-header__cta">View All Sessions <span aria-hidden="true">→</span></a>
+            <a href="{{ $isMasterclassPage ? '#sessions' : route('courses.index') }}" @if (! $isMasterclassPage) wire:navigate @endif class="site-header__cta">{{ $isMasterclassPage ? 'Choose Your Session' : 'View All Sessions' }} <span aria-hidden="true">→</span></a>
             <details class="site-menu">
                 <summary class="focus-ring" aria-label="Open menu">
                     <span class="site-menu__icon" aria-hidden="true"><i></i><i></i><i></i></span>

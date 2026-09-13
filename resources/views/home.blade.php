@@ -140,9 +140,10 @@
             </div>
             <div class="home-session-list" data-reveal data-reveal-delay="80">
                 @forelse ($upcomingSessions as $session)
+                    @php($sessionCourse = new \App\Support\EventPresenter($session->event))
                     <a href="{{ route('courses.show', $session->event->slug) }}" wire:navigate class="home-session-row">
                         <div class="home-session-date"><strong>{{ $session->starts_at->format('d') }}</strong><span>{{ $session->starts_at->format('M Y') }}</span></div>
-                        <div class="home-session-main"><h3>{{ $session->event->title }}</h3><p>{{ \App\Support\OccurrenceBooking::modeLabel($session) }} · {{ \App\Support\OccurrenceBooking::location($session) }}</p></div>
+                        <div class="home-session-main"><h3>{{ $sessionCourse->title() }}</h3><p>{{ \App\Support\OccurrenceBooking::modeLabel($session) }} · {{ \App\Support\OccurrenceBooking::location($session) }}</p></div>
                         <div class="home-session-price"><strong>RM {{ number_format((\App\Support\OccurrenceBooking::priceCents($session) ?? 0) / 100, 0) }}</strong><span>{{ \App\Support\OccurrenceBooking::remainingSlots($session) }} spots</span></div>
                         <span class="home-session-action">Reserve <span aria-hidden="true">→</span></span>
                     </a>
