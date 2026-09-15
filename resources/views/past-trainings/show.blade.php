@@ -4,16 +4,12 @@
     @php($heroMedia = $event->featuredMedia)
     @php($outcomes = is_array($event->outcomes) ? $event->outcomes : [])
     @php($storyBackdrop = match (true) {
-        $event->organization === 'MATRADE' => asset('images/generated/asah-matrade-hero-v1.webp'),
-        $event->slug === 'ai-awakening' => asset('images/generated/asah-ai-awakening-hero-v3.webp'),
-        $event->slug === 'ai-brand-makeover-101' => asset('images/generated/asah-brand-makeover-hero-v3.webp'),
-        default => asset('images/generated/asah-live-session-v3.webp'),
+        $event->organization === 'MATRADE' => asset('images/generated/asah-matrade-hero-v2.webp'),
+        $event->slug === 'ai-awakening' => asset('images/generated/asah-ai-awakening-hero-v4.webp'),
+        $event->slug === 'ai-brand-makeover-101' => asset('images/generated/asah-brand-makeover-hero-v4.webp'),
+        default => asset('images/generated/asah-live-session-v4.webp'),
     })
-    @php($fallbackHero = match ($event->slug) {
-        'ai-awakening' => asset('images/generated/asah-ai-awakening-hero-v3.webp'),
-        'ai-brand-makeover-101' => asset('images/generated/asah-brand-makeover-hero-v3.webp'),
-        default => asset('images/generated/asah-live-session-v3.webp'),
-    })
+    @php($fallbackHero = asset('images/generated/asah-story-fallback-v1.webp'))
     @php($storyTitle = $event->organization === 'MATRADE' ? ['From understanding AI to seeing', 'where it fits in the work.'] : ['From real questions to', 'a more possible next move.'])
 
     <section class="story-detail-hero story-detail-hero--immersive">

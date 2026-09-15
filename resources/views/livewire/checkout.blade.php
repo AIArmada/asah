@@ -1,13 +1,13 @@
 <div class="checkout-page">
     @php($courseImage = match ($course?->slug()) {
-        'ai-data-masterclass' => asset('images/generated/asah-ai-data-hero-v3.webp'),
-        'ai-awakening' => asset('images/generated/asah-ai-awakening-hero-v3.webp'),
-        'ai-brand-makeover-101' => asset('images/generated/asah-brand-makeover-hero-v3.webp'),
-        'ai-untuk-profesional' => asset('images/generated/asah-ai-professionals-card-v1.webp'),
-        'ai-untuk-pemimpin-team' => asset('images/generated/asah-team-leaders-card-v1.webp'),
+        'ai-data-masterclass' => asset('images/generated/asah-ai-data-hero-v4.webp'),
+        'ai-awakening' => asset('images/generated/asah-ai-awakening-hero-v4.webp'),
+        'ai-brand-makeover-101' => asset('images/generated/asah-brand-makeover-hero-v4.webp'),
+        'ai-untuk-profesional' => asset('images/generated/asah-ai-professionals-card-v2.webp'),
+        'ai-untuk-pemimpin-team' => asset('images/generated/asah-team-leaders-card-v2.webp'),
         'automasi-operasi-dengan-ai' => asset('images/generated/asah-operations-automation-card-v1.webp'),
-        'prompting-yang-menjadi' => asset('images/generated/asah-prompting-that-works-card-v1.webp'),
-        default => asset('images/generated/asah-home-hero-v4.webp'),
+        'prompting-yang-menjadi' => asset('images/generated/asah-prompting-that-works-card-v2.webp'),
+        default => asset('images/generated/asah-home-hero-v5.webp'),
     })
     <section class="container-shell">
         <div class="checkout-steps"><span class="is-active">01 Choose session</span><span>→</span><span class="is-active">02 Participant details</span><span>→</span><span>03 Done</span></div>

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    @php($storiesHero = asset('images/generated/asah-stories-hero-v1.webp'))
+    @php($storiesHero = asset('images/generated/asah-stories-hero-v2.webp'))
     @php($eventItems = collect($events->items()))
     @php($consentedQuotes = $eventItems->filter(fn ($event): bool => filled($event->testimonial_quote) && filled($event->testimonial_consent_at))->values())
 
@@ -28,9 +28,9 @@
                 @forelse ($eventItems->take(3) as $event)
                     @php($eventMedia = $event->featuredMedia)
                     @php($eventFallbackImage = match ($event->slug) {
-                        'ai-awakening' => asset('images/generated/asah-ai-awakening-hero-v3.webp'),
-                        'ai-brand-makeover-101' => asset('images/generated/asah-brand-makeover-hero-v3.webp'),
-                        default => asset('images/generated/asah-live-session-v3.webp'),
+                        'ai-awakening' => asset('images/generated/asah-ai-awakening-hero-v4.webp'),
+                        'ai-brand-makeover-101' => asset('images/generated/asah-brand-makeover-hero-v4.webp'),
+                        default => asset('images/generated/asah-live-session-v4.webp'),
                     })
                     <a href="{{ route('past-trainings.show', $event) }}" class="story-feature-card" data-reveal data-reveal-delay="{{ $loop->index * 70 }}">
                         <div class="story-feature-card__visual">
@@ -47,9 +47,9 @@
             @if ($eventItems->count() > 3)
                 <div class="story-editorial-heading" data-reveal><div><p class="eyebrow">More stories, more possibilities</p><h2 class="section-heading mt-4">A growing movement<br><em>across industries.</em></h2></div><p>From public sector to private organisations, these are more teams who chose to move forward with AI.</p></div>
                 <div class="story-editorial-grid">@foreach ($eventItems->skip(3) as $event)@php($eventFallbackImage = match ($event->slug) {
-                    'ai-awakening' => asset('images/generated/asah-ai-awakening-hero-v3.webp'),
-                    'ai-brand-makeover-101' => asset('images/generated/asah-brand-makeover-hero-v3.webp'),
-                    default => asset('images/generated/asah-live-session-v3.webp'),
+                    'ai-awakening' => asset('images/generated/asah-ai-awakening-hero-v4.webp'),
+                    'ai-brand-makeover-101' => asset('images/generated/asah-brand-makeover-hero-v4.webp'),
+                    default => asset('images/generated/asah-live-session-v4.webp'),
                 })<a href="{{ route('past-trainings.show', $event) }}" class="story-editorial-card" data-reveal data-reveal-delay="{{ $loop->index * 60 }}"><div class="story-editorial-card__visual">@if ($event->featuredMedia?->media_type === 'image')<img src="{{ route('past-trainings.media', [$event, $event->featuredMedia]) }}" alt="{{ $event->featuredMedia->alt_text ?: $event->title }}" loading="lazy">@else<img src="{{ $eventFallbackImage }}" alt="{{ $event->title }}" loading="lazy">@endif</div><div class="story-editorial-card__body"><p class="eyebrow">{{ $event->organization ?: 'Asah' }}</p><h3>{{ $event->title }}</h3><div class="story-editorial-card__meta"><span>{{ $event->date_label }}</span><span>{{ $event->format ?: 'Training' }}</span></div><span class="story-feature-card__link">Read the story <span aria-hidden="true">→</span></span></div></a>@endforeach</div>
             @endif
 

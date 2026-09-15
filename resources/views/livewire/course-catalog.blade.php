@@ -1,13 +1,13 @@
 <div>
-    @php($catalogHero = asset('images/generated/asah-catalog-hero-v1.webp'))
+    @php($catalogHero = asset('images/generated/asah-catalog-hero-v2.webp'))
     @php($generatedCourseImages = [
-        'ai-data-masterclass' => asset('images/generated/asah-ai-data-hero-v3.webp'),
-        'ai-awakening' => asset('images/generated/asah-ai-awakening-hero-v3.webp'),
-        'ai-brand-makeover-101' => asset('images/generated/asah-brand-makeover-hero-v3.webp'),
-        'ai-untuk-profesional' => asset('images/generated/asah-ai-professionals-card-v1.webp'),
-        'ai-untuk-pemimpin-team' => asset('images/generated/asah-team-leaders-card-v1.webp'),
+        'ai-data-masterclass' => asset('images/generated/asah-ai-data-hero-v4.webp'),
+        'ai-awakening' => asset('images/generated/asah-ai-awakening-hero-v4.webp'),
+        'ai-brand-makeover-101' => asset('images/generated/asah-brand-makeover-hero-v4.webp'),
+        'ai-untuk-profesional' => asset('images/generated/asah-ai-professionals-card-v2.webp'),
+        'ai-untuk-pemimpin-team' => asset('images/generated/asah-team-leaders-card-v2.webp'),
         'automasi-operasi-dengan-ai' => asset('images/generated/asah-operations-automation-card-v1.webp'),
-        'prompting-yang-menjadi' => asset('images/generated/asah-prompting-that-works-card-v1.webp'),
+        'prompting-yang-menjadi' => asset('images/generated/asah-prompting-that-works-card-v2.webp'),
     ])
     @php($courseHooks = [
         'ai-data-masterclass' => 'Turn raw data into better decisions.',
@@ -49,7 +49,7 @@
 
             <div class="catalog-grid">
                 @forelse ($courses as $course)
-                    @php($courseImage = $generatedCourseImages[$course->slug] ?? asset('images/generated/asah-individual-training-v3.webp'))
+                    @php($courseImage = $generatedCourseImages[$course->slug] ?? asset('images/generated/asah-individual-training-v4.webp'))
                     @php($courseHook = $courseHooks[$course->slug] ?? $course->title)
                     @php($courseDescription = $courseDescriptions[$course->slug] ?? $course->short_description)
                     <article class="catalog-card" data-reveal data-reveal-delay="{{ $loop->index * 45 }}">

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    @php($whyHero = asset('images/generated/asah-why-hero-v1.webp'))
+    @php($whyHero = asset('images/generated/asah-why-hero-v2.webp'))
 
     <section class="hero hero--page reference-hero reference-hero--why">
         <div class="hero__art" aria-hidden="true"><img src="{{ $whyHero }}" alt=""></div>
@@ -98,7 +98,7 @@
 
             <div class="format-grid">
                 <article class="format-card format-card--online" data-reveal>
-                    <img src="{{ asset('images/generated/asah-individual-training-v3.webp') }}" alt="Professional learning AI skills online at a laptop" loading="lazy">
+                    <img src="{{ asset('images/generated/asah-why-online-v1.webp') }}" alt="Professional learning AI skills online at a laptop" loading="lazy">
                     <div class="format-card__overlay"></div>
                     <div class="format-card__content">
                         <p class="format-card__eyebrow">Online training</p>
@@ -108,7 +108,7 @@
                     </div>
                 </article>
                 <article class="format-card format-card--in-person" data-reveal data-reveal-delay="90">
-                    <img src="{{ asset('images/generated/asah-team-training-v3.webp') }}" alt="Diverse Malaysian team learning together in person" loading="lazy">
+                    <img src="{{ asset('images/generated/asah-why-inperson-v1.webp') }}" alt="Diverse Malaysian team learning together in person" loading="lazy">
                     <div class="format-card__overlay"></div>
                     <div class="format-card__content">
                         <p class="format-card__eyebrow">In-person training</p>

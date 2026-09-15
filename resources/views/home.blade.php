@@ -3,11 +3,11 @@
 @section('content')
     @php($heroEvent = $featuredPastTrainings->first())
     @php($heroMedia = $heroEvent?->featuredMedia)
-    @php($homeHero = asset('images/generated/asah-home-hero-v4.webp'))
+    @php($homeHero = asset('images/generated/asah-home-hero-v5.webp'))
     @php($courseImages = [
-        'ai-data-masterclass' => asset('images/generated/asah-ai-data-hero-v3.webp'),
-        'ai-awakening' => asset('images/generated/asah-ai-awakening-hero-v3.webp'),
-        'ai-brand-makeover-101' => asset('images/generated/asah-brand-makeover-hero-v3.webp'),
+        'ai-data-masterclass' => asset('images/generated/asah-ai-data-hero-v4.webp'),
+        'ai-awakening' => asset('images/generated/asah-ai-awakening-hero-v4.webp'),
+        'ai-brand-makeover-101' => asset('images/generated/asah-brand-makeover-hero-v4.webp'),
     ])
     @php($courseCopy = [
         'ai-data-masterclass' => [
@@ -58,7 +58,7 @@
             @php($storyUrl = $heroEvent ? route('past-trainings.show', $heroEvent) : route('past-trainings.index'))
             <div class="home-route-grid">
                 <a href="{{ route('courses.index') }}" wire:navigate class="home-route-card" data-reveal data-reveal-delay="0">
-                    <div class="home-route-card__image"><img src="{{ asset('images/generated/asah-individual-training-v3.webp') }}" alt="Malaysian professional building AI skills at a laptop" loading="lazy"></div>
+                    <div class="home-route-card__image"><img src="{{ asset('images/generated/asah-individual-training-v4.webp') }}" alt="Malaysian professional building AI skills at a laptop" loading="lazy"></div>
                     <div class="home-route-card__body">
                         <div class="home-route-card__top"><span>01</span><span>For individuals</span></div>
                         <h3>Learn for your own work.</h3>
@@ -68,7 +68,7 @@
                     </div>
                 </a>
                 <a href="{{ route('home') }}#contact" class="home-route-card" data-reveal data-reveal-delay="70">
-                    <div class="home-route-card__image"><img src="{{ asset('images/generated/asah-team-training-v3.webp') }}" alt="Malaysian professional team collaborating around a table" loading="lazy"></div>
+                    <div class="home-route-card__image"><img src="{{ asset('images/generated/asah-team-training-v4.webp') }}" alt="Malaysian professional team collaborating around a table" loading="lazy"></div>
                     <div class="home-route-card__body">
                         <div class="home-route-card__top"><span>02</span><span>For organisations</span></div>
                         <h3>Move a team forward.</h3>
@@ -78,7 +78,7 @@
                     </div>
                 </a>
                 <a href="{{ $storyUrl }}" wire:navigate class="home-route-card" data-reveal data-reveal-delay="140">
-                    <div class="home-route-card__image"><img src="{{ asset('images/generated/asah-live-session-v3.webp') }}" alt="Professionals learning together in a live AI session" loading="lazy"></div>
+                    <div class="home-route-card__image"><img src="{{ asset('images/generated/asah-live-session-v4.webp') }}" alt="Professionals learning together in a live AI session" loading="lazy"></div>
                     <div class="home-route-card__body">
                         <div class="home-route-card__top"><span>03</span><span>Real AI stories</span></div>
                         <h3>See AI in the room.</h3>
@@ -105,7 +105,7 @@
                 @forelse ($featuredCourses as $course)
                     @php($nextSession = $course->sessions->first())
                     @php($copy = $courseCopy[$course->slug] ?? ['hook' => $course->short_description, 'description' => $course->short_description, 'cta' => 'Explore the programme'])
-                    @php($courseImage = $courseImages[$course->slug] ?? asset('images/generated/asah-catalog-hero-v1.webp'))
+                    @php($courseImage = $courseImages[$course->slug] ?? asset('images/generated/asah-catalog-hero-v2.webp'))
                     <article class="home-feature-card" data-reveal data-reveal-delay="{{ $loop->index * 70 }}">
                         <a href="{{ route('courses.show', $course->slug) }}" wire:navigate>
                             <div class="home-feature-card__image">
@@ -161,7 +161,7 @@
                     @if ($heroMedia?->media_type === 'image')
                         <img src="{{ route('past-trainings.media', [$heroEvent, $heroMedia]) }}" alt="{{ $heroMedia->alt_text ?: $heroEvent->title }}" loading="lazy">
                     @else
-                        <img src="{{ asset('images/generated/asah-matrade-hero-v1.webp') }}" alt="Malaysian professionals learning together in a MATRADE AI training session" loading="lazy">
+                        <img src="{{ asset('images/generated/asah-matrade-hero-v2.webp') }}" alt="Malaysian professionals learning together in a MATRADE AI training session" loading="lazy">
                     @endif
                     <span class="home-proof-media__stamp">AI in<br>real work</span>
                 </div>

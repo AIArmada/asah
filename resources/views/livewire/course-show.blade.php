@@ -2,15 +2,15 @@
     $isMasterclass = $course->slug === 'ai-data-masterclass';
     $isAwakening = $course->slug === 'ai-awakening';
     $isBrandMakeover = $course->slug === 'ai-brand-makeover-101';
-    $defaultCourseHero = asset('images/generated/asah-catalog-hero-v1.webp');
+    $defaultCourseHero = asset('images/generated/asah-catalog-hero-v2.webp');
     $heroImage = match ($course->slug) {
-        'ai-data-masterclass' => asset('images/generated/asah-ai-data-hero-v3.webp'),
-        'ai-awakening' => asset('images/generated/asah-ai-awakening-hero-v3.webp'),
-        'ai-brand-makeover-101' => asset('images/generated/asah-brand-makeover-hero-v3.webp'),
-        'ai-untuk-profesional' => asset('images/generated/asah-ai-professionals-card-v1.webp'),
-        'ai-untuk-pemimpin-team' => asset('images/generated/asah-team-leaders-card-v1.webp'),
+        'ai-data-masterclass' => asset('images/generated/asah-ai-data-hero-v4.webp'),
+        'ai-awakening' => asset('images/generated/asah-ai-awakening-hero-v4.webp'),
+        'ai-brand-makeover-101' => asset('images/generated/asah-brand-makeover-hero-v4.webp'),
+        'ai-untuk-profesional' => asset('images/generated/asah-ai-professionals-card-v2.webp'),
+        'ai-untuk-pemimpin-team' => asset('images/generated/asah-team-leaders-card-v2.webp'),
         'automasi-operasi-dengan-ai' => asset('images/generated/asah-operations-automation-card-v1.webp'),
-        'prompting-yang-menjadi' => asset('images/generated/asah-prompting-that-works-card-v1.webp'),
+        'prompting-yang-menjadi' => asset('images/generated/asah-prompting-that-works-card-v2.webp'),
         default => $defaultCourseHero,
     };
     $heroTitle = $isMasterclass
@@ -146,7 +146,7 @@
     <section class="audience-section">
         <div class="container-shell" data-reveal>
             <div class="audience__intro"><div><p class="eyebrow eyebrow--orange">Who this is for</p><h2 class="section-heading mt-4">Different roles.<br><em>A more capable you.</em></h2></div><p>Whether you work with data every day or are just getting started, this training is designed for you.</p></div>
-            <div class="audience-grid course-audience-grid">@foreach ($audienceItems as $audience)<article class="audience-card"><div class="audience-card__visual"><img src="{{ $loop->index % 2 === 0 ? asset('images/generated/asah-individual-training-v3.webp') : asset('images/generated/asah-team-training-v3.webp') }}" alt="" loading="lazy"></div><div class="audience-card__body"><span>{{ $audience[0] }}</span><h3>{{ $audience[1] }}</h3><p>{{ $audience[2] }}</p></div></article>@endforeach</div>
+            <div class="audience-grid course-audience-grid">@foreach ($audienceItems as $audience)<article class="audience-card"><div class="audience-card__visual"><img src="{{ asset(sprintf('images/generated/asah-audience-%02d-v1.webp', ($loop->index % 6) + 1)) }}" alt="" loading="lazy"></div><div class="audience-card__body"><span>{{ $audience[0] }}</span><h3>{{ $audience[1] }}</h3><p>{{ $audience[2] }}</p></div></article>@endforeach</div>
         </div>
     </section>
 
