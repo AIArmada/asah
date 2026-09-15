@@ -129,6 +129,52 @@ it('presents the Data to Decisions with AI curriculum', function (): void {
         ->assertSee('Identify opportunities, problems and priorities in the information you already have');
 });
 
+it('presents the masterclass letter as a single-column sales page', function (): void {
+    $event = Event::factory()->create([
+        'title' => 'Data to Decisions with AI',
+        'slug' => 'ai-data-masterclass',
+        'summary' => 'Masterclass.',
+        'description' => 'Desc.',
+        'type' => 'course',
+        'status' => 'published',
+        'visibility' => 'public',
+        'pricing_mode' => 'paid',
+        'registration_mode' => 'required',
+        'metadata' => [
+            'duration_hours' => 8,
+            'price_cents' => 99700,
+            'modules' => [
+                ['title' => 'Building Trusted, AI-Ready Data', 'description' => 'Clean and verify data.'],
+            ],
+            'outcomes' => ['Move from messy data to evidence and decisions'],
+        ],
+    ]);
+    $this->createSession($event);
+
+    $this->get(route('courses.letter', 'ai-data-masterclass'))
+        ->assertOk()
+        ->assertSee('You already have the data')
+        ->assertSee('Dear professional')
+        ->assertSee('Does this sound familiar?')
+        ->assertSee('Building Trusted, AI-Ready Data')
+        ->assertSee('RM 997')
+        ->assertSee('Register for This Session');
+});
+
+it('only serves the letter page for the data masterclass', function (): void {
+    Event::factory()->create([
+        'title' => 'AI Awakening',
+        'slug' => 'ai-awakening',
+        'type' => 'course',
+        'status' => 'published',
+        'visibility' => 'public',
+        'pricing_mode' => 'paid',
+        'registration_mode' => 'required',
+    ]);
+
+    $this->get(route('courses.letter', 'ai-awakening'))->assertNotFound();
+});
+
 it('presents AI Awakening as a practical seven-key course', function (): void {
     Event::factory()->create([
         'title' => 'AI Awakening',

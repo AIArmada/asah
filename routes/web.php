@@ -12,6 +12,7 @@ Route::get('/', [TrainingController::class, 'home'])->name('home');
 Route::view('/why-asah', 'why-asah', ['title' => 'Why Asah | AI Training | Asah'])->name('why-asah');
 Route::get('/courses', CourseCatalog::class)->name('courses.index');
 Route::get('/courses/{slug}', CourseShow::class)->name('courses.show');
+Route::get('/courses/{slug}/letter', CourseShow::class)->name('courses.letter');
 Route::get('/checkout/{occurrence}', Checkout::class)
     ->middleware('throttle:checkout')
     ->name('checkout');
