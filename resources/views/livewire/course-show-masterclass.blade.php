@@ -107,7 +107,38 @@
         ['What happens after the masterclass?', 'You should leave with a repeatable way to approach AI-assisted data work, so you can keep applying the framework to reports, spreadsheets, documents and decisions.'],
         ['Can organisations register a team?', 'Yes. For multiple participants or an in-house version of the programme, contact us to discuss team training arrangements.'],
     ];
+    $structuredData = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Course',
+        'name' => $course->title,
+        'description' => $course->short_description,
+        'url' => route('courses.show', $course->slug),
+        'image' => $heroImage,
+        'provider' => [
+            '@type' => 'Organization',
+            'name' => 'Asah',
+            'url' => route('home'),
+        ],
+        'hasCourseInstance' => $sessions->map(fn ($session): array => [
+            '@type' => 'CourseInstance',
+            'courseMode' => \App\Support\OccurrenceBooking::mode($session) === 'offline' ? 'Onsite' : 'Online',
+            'startDate' => $session->starts_at?->toIso8601String(),
+            'endDate' => $session->ends_at?->toIso8601String(),
+            'location' => \App\Support\OccurrenceBooking::location($session) ?? 'Online',
+        ])->values()->all(),
+        'offers' => $sessions->map(fn ($session): array => [
+            '@type' => 'Offer',
+            'price' => number_format(\App\Support\OccurrenceBooking::priceCents($session) / 100, 2, '.', ''),
+            'priceCurrency' => 'MYR',
+            'availability' => \App\Support\OccurrenceBooking::remainingSlots($session) > 0
+                ? 'https://schema.org/InStock'
+                : 'https://schema.org/SoldOut',
+            'url' => route('checkout', $session->getKey()),
+        ])->values()->all(),
+    ];
 @endphp
+
+<script type="application/ld+json">{!! json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 
 <div class="course-sales-page">
     <header id="top" class="detail-hero--immersive">
@@ -386,8 +417,16 @@
                     <div class="sales-session-list">
                         @forelse ($sessions as $session)
                             @php($remainingPlaces = \App\Support\OccurrenceBooking::remainingSlots($session))
-                            <article class="sales-session-card">
-                                <div class="sales-session-card__label"><span>Session {{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span><strong>{{ \App\Support\OccurrenceBooking::modeLabel($session) }}</strong></div>
+                            <article class="sales-session-card {{ $loop->first ? 'sales-session-card--next' : '' }}">
+                                <div class="sales-session-card__label">
+                                    <span>Session {{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                                    <span class="sales-session-card__label-meta">
+                                        @if ($loop->first && $remainingPlaces > 0)
+                                            <span class="sales-session-card__badge">Next available</span>
+                                        @endif
+                                        <strong>{{ \App\Support\OccurrenceBooking::modeLabel($session) }}</strong>
+                                    </span>
+                                </div>
                                     <div class="sales-session-card__date">
                                         <div class="sales-session-card__calendar"><strong>{{ $session->starts_at->format('d') }}</strong><span>{{ $session->starts_at->format('M') }}</span></div>
                                         <div><h3>{{ $session->starts_at->format('l, d M Y') }}</h3><p>{{ \App\Support\OccurrenceBooking::location($session) }}</p><p class="sales-session-card__time">{{ $session->starts_at->format('g:i A') }}@if ($session->ends_at) – {{ $session->ends_at->format('g:i A') }}@endif · {{ $session->timezone === 'Asia/Kuala_Lumpur' ? 'Kuala Lumpur time' : ($session->timezone ?: 'Local time') }}</p></div>
