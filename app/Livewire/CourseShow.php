@@ -19,10 +19,7 @@ class CourseShow extends Component
     {
         $this->slug = $slug;
 
-        $presenter = $this->course;
-
-        abort_unless($presenter instanceof EventPresenter, 404);
-
+        abort_unless($this->course instanceof EventPresenter, 404);
     }
 
     public function getCourseProperty(): ?EventPresenter

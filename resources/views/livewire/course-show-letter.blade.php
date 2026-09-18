@@ -113,7 +113,7 @@
         <div class="letter-v2-container letter-v2-hero__inner" data-reveal>
             <div class="letter-v2-hero__copy">
                 <p class="letter-v2-eyebrow letter-v2-eyebrow--cyan">Practical AI workshop for real businesses</p>
-                <h1>You already have<br>the data.<br><em>Now let AI show you<br>what it means — and<br>what to do next.</em></h1>
+                <h1>You already have the data. <em>Now let AI show you what it means — and what to do next.</em></h1>
                 <p class="letter-v2-hero__lede">A practical, hands-on workshop for business owners, managers and teams. Use your own data to find problems earlier, spot opportunities, make better decisions and save time — no coding needed.</p>
                 <div class="letter-v2-hero__actions">
                     <a href="#sessions" class="letter-v2-btn letter-v2-btn--lime">Save My Seat <span aria-hidden="true">→</span></a>
@@ -144,9 +144,9 @@
             <header class="letter-v2-section-heading letter-v2-challenge__heading" data-reveal>
                 <div>
                     <p class="letter-v2-eyebrow">The challenge</p>
-                    <h2>You have plenty of data.<br>But what do you actually do with it?</h2>
+                    <h2>You have plenty of data. But what do you actually do with it?</h2>
                 </div>
-                <p>Most businesses collect valuable data, but it often sits unused.<br>You’re not alone — these are common challenges:</p>
+                <p>Most businesses collect valuable data, but it often sits unused. You’re not alone — these are common challenges:</p>
             </header>
             <div class="letter-v2-challenge__cards" data-reveal>
                 @foreach ($challengeItems as $item)
@@ -165,7 +165,7 @@
         <div class="letter-v2-container letter-v2-approach__inner">
             <div class="letter-v2-approach__copy" data-reveal>
                 <p class="letter-v2-eyebrow letter-v2-eyebrow--cyan">A better way</p>
-                <h2>Answer real business<br><em>questions with your own data.</em></h2>
+                <h2>Answer real business <em>questions with your own data.</em></h2>
                 <p>Learn a simple, practical way to go from data to decisions — using AI. No technical background required.</p>
                 <a href="#framework" class="letter-v2-btn letter-v2-btn--lime">See How It Works <span aria-hidden="true">→</span></a>
             </div>
@@ -188,7 +188,7 @@
             <header class="letter-v2-section-heading letter-v2-framework__heading" data-reveal>
                 <div>
                     <p class="letter-v2-eyebrow">A simple, hands-on approach</p>
-                    <h2>Five steps. Real skills.<br>Real results.</h2>
+                    <h2>Five steps. Real skills. Real results.</h2>
                 </div>
                 <p>We keep it practical and focused, so you can start using AI with your data right away.</p>
             </header>
@@ -271,7 +271,7 @@
     <section class="letter-v2-section letter-v2-perspectives" id="testimonials">
         <div class="letter-v2-container">
             <header class="letter-v2-perspectives__heading" data-reveal>
-                    <p class="letter-v2-eyebrow">What people say</p>
+                <p class="letter-v2-eyebrow">What people say</p>
                 <h2>Real businesses. Real results.</h2>
             </header>
             <div class="letter-v2-perspectives__grid" data-reveal>
@@ -324,7 +324,7 @@
     <section class="letter-v2-section letter-v2-faq" id="faq">
         <div class="letter-v2-container letter-v2-faq__inner">
             <div class="letter-v2-faq__intro" data-reveal>
-                <p class="letter-v2-eyebrow">Frequently asked your business</p>
+                <p class="letter-v2-eyebrow">Frequently asked questions</p>
                 <h2>Good questions. Clear answers.</h2>
                 <p>Still have questions?<br>Get in touch — we’re happy to help.</p>
                 <a href="mailto:{{ $contactEmail }}" class="letter-v2-btn letter-v2-btn--outline">Contact us <span aria-hidden="true">→</span></a>
@@ -344,7 +344,7 @@
         <div class="letter-v2-final__visual" aria-hidden="true"><img src="{{ $destinationImage }}" alt="" loading="lazy" data-parallax="0.04"><span></span></div>
         <div class="letter-v2-container letter-v2-final__inner" data-reveal>
             <p class="letter-v2-eyebrow letter-v2-eyebrow--cyan">Your next chapter</p>
-            <h2>Your data already has the answers.<br><em>Let’s find them together.</em></h2>
+            <h2>Your data already has the answers. <em>Let’s find them together.</em></h2>
             <a href="#sessions" class="letter-v2-btn letter-v2-btn--lime">Save My Seat <span aria-hidden="true">→</span></a>
             <span class="letter-v2-handnote letter-v2-handnote--final" aria-hidden="true">A brighter<br>business starts here. <i>↗</i></span>
         </div>
