@@ -29,7 +29,7 @@ final class EventObserver
 
         foreach ($occurrences as $occurrence) {
             if ($newPriceCents === null) {
-                $occurrence->ticketTypes()->update(['status' => 'inactive']);
+                $occurrence->ticketTypes()->update(['status' => 'cancelled']);
 
                 continue;
             }

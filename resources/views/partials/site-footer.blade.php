@@ -3,17 +3,30 @@
         <div class="site-footer__brand">
             <a href="{{ route('home') }}" wire:navigate class="brand-lockup brand-lockup--footer" aria-label="Asah home">
                 <span class="brand-lockup__word">Asah<span class="brand-lockup__dot">.</span></span>
-                <span class="brand-lockup__tagline">People × AI × A brighter tomorrow</span>
+                <span class="brand-lockup__tagline">
+                    @if (request()->routeIs('courses.letter') && request()->route('slug') === 'ai-data-masterclass')
+                        Turning Data into<br>A Brighter Tomorrow
+                    @else
+                        People × AI × A brighter tomorrow
+                    @endif
+                </span>
             </a>
             <p class="site-footer__copy">Practical AI learning for people and organisations who want to make better work possible.</p>
         </div>
         <div>
             <p class="site-footer__label">Explore</p>
             <div class="site-footer__links">
-                <a href="{{ route('courses.index') }}" wire:navigate>AI Training</a>
-                <a href="{{ route('why-asah') }}" wire:navigate>Why Asah</a>
-                <a href="{{ route('past-trainings.index') }}" wire:navigate>Real AI Stories</a>
-                <a href="{{ route('home') }}#contact">For Organizations</a>
+                @if (request()->routeIs('courses.letter') && request()->route('slug') === 'ai-data-masterclass')
+                    <a href="{{ route('home') }}" wire:navigate>Home</a>
+                    <a href="#sessions">Workshop</a>
+                    <a href="#faq">FAQs</a>
+                    <a href="#contact">Contact</a>
+                @else
+                    <a href="{{ route('courses.index') }}" wire:navigate>AI Training</a>
+                    <a href="{{ route('why-asah') }}" wire:navigate>Why Asah</a>
+                    <a href="{{ route('past-trainings.index') }}" wire:navigate>Real AI Stories</a>
+                    <a href="{{ route('home') }}#contact">For Organizations</a>
+                @endif
             </div>
         </div>
         <div class="site-footer__contact">

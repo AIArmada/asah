@@ -230,6 +230,12 @@ return [
 
     /* Lifecycle configuration */
     'lifecycle' => [
+        'event' => [
+            'registration_blocked_statuses' => ['cancelled', 'completed', 'archived', 'expired', 'voided'],
+        ],
+        'session' => [
+            'registration_accepting_statuses' => ['scheduled', 'published', 'live'],
+        ],
         'occurrence' => [
             'registration_accepting_statuses' => ['scheduled', 'published', 'live'],
             'check_in_accepting_statuses' => ['scheduled', 'published', 'live'],
@@ -273,7 +279,6 @@ return [
 
     'change_notices' => [
         'audience_resolver' => null,
-        'notification_dispatcher' => null,
     ],
 
     /* Integrations */
@@ -286,7 +291,6 @@ return [
         'inventory_location_model' => class_exists(InventoryLocation::class) ? InventoryLocation::class : null,
         'checkout_intent_resolver' => null,
         'order_item_fulfillment_resolver' => null,
-        'addressing_enabled' => (bool) env('EVENTS_ADDRESSING_ENABLED', false),
     ],
 
     /* Notifications */

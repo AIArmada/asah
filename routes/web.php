@@ -15,6 +15,7 @@ Route::get('/courses/{slug}', CourseShow::class)->name('courses.show');
 Route::get('/courses/{slug}/letter', CourseShow::class)->name('courses.letter');
 Route::get('/checkout/{occurrence}', Checkout::class)
     ->middleware('throttle:checkout')
+    ->whereUuid('occurrence')
     ->name('checkout');
 Route::get('/confirmation/{order}', [CheckoutController::class, 'confirmation'])
     ->middleware(['signed', 'throttle:confirmation'])

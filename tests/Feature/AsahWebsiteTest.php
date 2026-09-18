@@ -153,12 +153,12 @@ it('presents the masterclass letter as a single-column sales page', function ():
 
     $this->get(route('courses.letter', 'ai-data-masterclass'))
         ->assertOk()
-        ->assertSee('You already have the data')
-        ->assertSee('Dear professional')
-        ->assertSee('Does this sound familiar?')
-        ->assertSee('Building Trusted, AI-Ready Data')
+        ->assertSee('You already have')
+        ->assertSee('You have plenty of data.')
+        ->assertSee('Eight practical modules. One powerful day.')
+        ->assertSee('Good questions.')
         ->assertSee('RM 997')
-        ->assertSee('Register for This Session');
+        ->assertSee('Save My Seat');
 });
 
 it('only serves the letter page for the data masterclass', function (): void {
@@ -427,6 +427,7 @@ it('fulfills a hosted checkout once when CHIP sends a paid webhook', function ()
     $checkoutSessionId = session('checkout_confirmation_session_id');
     $payload = WebhookFactory::make()
         ->paid()
+        ->amount(59000)
         ->with([
             'id' => $purchaseId,
             'reference' => $checkoutSessionId,
@@ -620,8 +621,8 @@ it('requires a matching checkout session for the hosted confirmation callback', 
 
     $checkoutSession = CheckoutSession::create([
         'cart_id' => 'cart-test',
-        'order_id' => $order->getKey(),
     ]);
+    $checkoutSession->persistState(['order_id' => $order->getKey()]);
 
     $this->get('/confirmation-session/'.$order->getKey())
         ->assertNotFound();
@@ -650,7 +651,7 @@ it('syncs the public ticket price when an event price changes', function (): voi
         'metadata' => array_diff_key($event->fresh()->metadata, ['price_cents' => true]),
     ]);
 
-    expect($ticketType->fresh()->status)->toBe('inactive');
+    expect($ticketType->fresh()->status)->toBe('cancelled');
 });
 
 it('keeps unpublished past training stories out of the public archive', function (): void {

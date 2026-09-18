@@ -1,5 +1,20 @@
 const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+const updateParallaxState = () => {
+    if (reducedMotionQuery.matches) {
+        return;
+    }
+
+    document.querySelectorAll('[data-parallax]').forEach((element) => {
+        const rect = element.getBoundingClientRect();
+        const speed = Number(element.dataset.parallax) || 0.06;
+        const distanceFromCenter = window.innerHeight / 2 - (rect.top + rect.height / 2);
+        const offset = Math.max(-28, Math.min(28, distanceFromCenter * speed));
+
+        element.style.setProperty('--parallax-y', `${offset}px`);
+    });
+};
+
 const updateScrollState = () => {
     const progress = document.querySelector('[data-scroll-progress] span');
     const header = document.querySelector('[data-site-header]');
@@ -8,6 +23,7 @@ const updateScrollState = () => {
 
     progress?.style.setProperty('transform', `scaleX(${Math.min(scrollProgress, 1)})`);
     header?.classList.toggle('is-scrolled', window.scrollY > 12);
+    updateParallaxState();
 };
 
 const initialiseReveal = () => {

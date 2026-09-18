@@ -82,29 +82,7 @@ return [
         'include_global' => env('CHIP_OWNER_INCLUDE_GLOBAL', false),
         'auto_assign_on_create' => env('CHIP_OWNER_AUTO_ASSIGN', true),
         'webhook_brand_id_map' => [],
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
-    | Integrations
-    |--------------------------------------------------------------------------
-    */
-    'integrations' => [
-        'customer_bridge' => [
-            'checkout_session_model' => 'AIArmada\\Checkout\\Models\\CheckoutSession',
-            'customer_model' => 'AIArmada\\Customers\\Models\\Customer',
-            'customer_morph_alias' => 'Customer',
-        ],
-
-        // Docs package integration (auto-generate invoices/credit notes)
-        'docs' => [
-            'enabled' => env('CHIP_DOCS_INTEGRATION_ENABLED', false),
-            'auto_generate_invoice' => env('CHIP_DOCS_AUTO_INVOICE', false),
-            'auto_generate_credit_note' => env('CHIP_DOCS_AUTO_CREDIT_NOTE', false),
-            'paid_doc_type' => env('CHIP_DOCS_PAID_TYPE', 'invoice'),
-            'refund_doc_type' => env('CHIP_DOCS_REFUND_TYPE', 'credit_note'),
-            'generate_pdf' => env('CHIP_DOCS_GENERATE_PDF', false),
-        ],
+        'send_webhook_owner' => [],
     ],
 
     /*
@@ -133,7 +111,7 @@ return [
     'webhooks' => [
         'enabled' => env('CHIP_WEBHOOKS_ENABLED', true),
         'route' => env('CHIP_WEBHOOK_ROUTE', '/chip/webhooks'),
-        'middleware' => ['api'],
+        'middleware' => ['api', 'throttle:120,1'],
         'verify_signature' => env('CHIP_WEBHOOK_VERIFY_SIGNATURE', true),
         'log_payloads' => env('CHIP_WEBHOOK_LOG_PAYLOADS', false),
         'store_webhooks' => env('CHIP_WEBHOOK_STORE', true),
@@ -161,6 +139,7 @@ return [
         'ttl' => [
             'public_key' => env('CHIP_CACHE_PUBLIC_KEY_TTL', 86400),
             'payment_methods' => env('CHIP_CACHE_PAYMENT_METHODS_TTL', 3600),
+            'purchase_idempotency' => 86400,
         ],
     ],
 
