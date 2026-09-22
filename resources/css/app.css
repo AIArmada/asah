@@ -200,6 +200,8 @@
 }
 
 .course-letter--reference-v2 .letter-v2-hero__visual {
+    inset: 0 0 0 auto;
+    width: 72%;
     overflow: hidden;
     background: var(--v2-navy);
 }
@@ -208,13 +210,13 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 68% center;
-    transform: translate3d(0, var(--parallax-y, 0), 0) scale(1.08);
+    object-position: 8% center;
+    transform: translate3d(0, var(--parallax-y, 0), 0) scale(1.06);
 }
 
 .course-letter--reference-v2 .letter-v2-hero__wash {
     background:
-        linear-gradient(90deg, var(--v2-navy) 2%, rgba(3, 26, 59, 0.94) 30%, rgba(3, 26, 59, 0.44) 58%, rgba(3, 26, 59, 0.2) 100%),
+        linear-gradient(90deg, var(--v2-navy) 0%, var(--v2-navy) 30%, rgba(3, 26, 59, 0.9) 44%, rgba(3, 26, 59, 0.46) 64%, rgba(3, 26, 59, 0.18) 100%),
         linear-gradient(180deg, rgba(3, 26, 59, 0.5), rgba(3, 26, 59, 0.12) 38%, rgba(3, 26, 59, 0.55) 100%);
 }
 
@@ -227,10 +229,10 @@
 .course-letter--reference-v2 .letter-v2-hero__words {
     position: absolute;
     z-index: 3;
-    top: 56px;
-    right: 48px;
+    top: 34px;
+    right: 44px;
     color: rgba(255, 255, 255, 0.22);
-    font-size: 40px;
+    font-size: 32px;
     font-weight: 800;
     letter-spacing: -0.04em;
     line-height: 1.04;
@@ -315,8 +317,8 @@
 }
 
 .course-letter--reference-v2 .letter-v2-hero__insight {
-    top: 84px;
-    left: 54%;
+    top: 104px;
+    left: 50%;
     width: 252px;
     padding: 20px 20px 16px;
 }
@@ -375,9 +377,9 @@
 }
 
 .course-letter--reference-v2 .letter-v2-hero__stats {
-    top: 340px;
-    left: 52.5%;
-    width: 324px;
+    top: 344px;
+    left: 48%;
+    width: 300px;
     padding: 16px 22px;
 }
 
@@ -409,9 +411,9 @@
 }
 
 .course-letter--reference-v2 .letter-v2-hero__note {
-    top: 188px;
-    right: 42px;
-    width: 224px;
+    right: 36px;
+    bottom: 84px;
+    width: 210px;
     padding: 18px 22px;
     color: rgba(255, 255, 255, 0.72);
     font-family: 'Bradley Hand', 'Comic Sans MS', cursive;
@@ -1328,6 +1330,16 @@
 
     .course-letter--reference-v2 .letter-v2-hero__copy {
         max-width: 100%;
+    }
+
+    .course-letter--reference-v2 .letter-v2-hero__visual {
+        inset: 0;
+        width: 100%;
+    }
+
+    .course-letter--reference-v2 .letter-v2-hero__visual img {
+        object-position: 68% center;
+        transform: translate3d(0, var(--parallax-y, 0), 0) scale(1.08);
     }
 
     .course-letter--reference-v2 .letter-v2-hero__words,
