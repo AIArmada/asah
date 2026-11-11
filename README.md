@@ -2,6 +2,10 @@
 
 Website katalog dan pendaftaran training AI untuk sesi online atau bersemuka.
 
+## Design system
+
+The canonical brand, interface and interaction specification is [**design.md**](design.md) (v2.0, 12 November 2026). It includes the six-colour **Precision × Play** identity, all four Play Lab games, the ASAH Effect, the exact Laravel file map and release QA requirements. Supporting implementation notes: [Play Lab](docs/play-lab.md) and [Precision × Play](docs/precision-play.md).
+
 ## Stack
 
 - Laravel 13
