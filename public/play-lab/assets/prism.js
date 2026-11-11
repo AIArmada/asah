@@ -2,7 +2,7 @@ import {fitCanvas,clamp,poly} from './puzzle-math.js';
 const game=ASAH.game('prism'),canvas=document.getElementById('stage'),toast=document.getElementById('hintText');
 const levels=[
  {name:'First Light',start:[0,6],end:[7,1],nodes:[[2,6,'/'],[2,3,'/'],[5,3,'/'],[5,1,'/']],extra:[],flips:[0,1,3]},
- {name:'The Detour',start:[0,1],end:[7,0],nodes:[[3,1,'\\'],[3,5,'\\'],[6,5,'/'],[6,2,'\\'],[1,2,'\\'],[1,0,'/']],extra:[[5,0,'\\']],flips:[0,2,3,5]},
+ {name:'The Detour',start:[0,1],end:[7,0],nodes:[[3,1,'\\'],[3,5,'\\'],[6,5,'/'],[6,2,'\\'],[1,2,'\\'],[1,0,'/']],extra:[[5,6,'\\']],flips:[0,2,3,5]},
  {name:'Double Back',start:[0,7],end:[7,1],nodes:[[1,7,'/'],[1,4,'/'],[4,4,'\\'],[4,6,'/'],[2,6,'\\'],[2,1,'/']],extra:[[6,6,'\\'],[7,4,'/']],flips:[0,1,2,4,5]},
  {name:'Sixth Sense',start:[0,4],end:[7,5],nodes:[[2,4,'\\'],[2,7,'/'],[0,7,'\\'],[0,1,'/'],[5,1,'\\'],[5,5,'\\']],extra:[[3,2,'/'],[6,6,'\\'],[1,3,'/']],flips:[0,1,2,3,4,5]},
 ];
