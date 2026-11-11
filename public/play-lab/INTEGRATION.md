@@ -14,3 +14,6 @@ This chapter follows the approved `design.md`: navy foundations, six purposeful 
 5. Run `php artisan route:list`, `npm run build`, `php artisan test` and Playwright on desktop/mobile in CI before release.
 6. The six colours are an independent ASAH design metaphor; no Rubik's trademark affiliation.
 7. Copy stays playful and experiential: none of these puzzles are advertised as intelligence tests or AI proficiency assessments.
+
+## Automated regression checks
+The existing `AsahWebsiteTest.php` now verifies the approved vector lockup, shared game styles/scripts, site links and consistent footer in every puzzle document. Game engines should be tested in a browser separately; the GitHub commit status did not expose an automated CI run at integration time.

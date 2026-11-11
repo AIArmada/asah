@@ -14,4 +14,5 @@ document.querySelectorAll('[data-lab-suggested]').forEach(a=>{a.href='/play-lab/
 };
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',launch,{once:true});else launch();
 window.addEventListener('pageshow',launch);
+document.addEventListener('livewire:navigated',launch);
 })();

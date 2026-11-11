@@ -73,6 +73,17 @@ it('provides four playable ASAH puzzles while retaining the previous challenge U
         expect(is_file(public_path('play-lab/assets/'.$asset)))->toBeTrue();
     }
 
+    foreach (['index.html', 'cube/index.html', 'prism/index.html', 'shadow/index.html', 'fold/index.html'] as $page) {
+        $markup = file_get_contents(public_path('play-lab/'.$page));
+
+        expect($markup)
+            ->toContain('/images/brand/asah-logo-reverse.svg')
+            ->toContain('assets/brand.css')
+            ->toContain('assets/integration.js')
+            ->toContain('/courses')
+            ->toContain('lab-foot');
+    }
+
     $this->get('/')
         ->assertOk()
         ->assertSee('Some skills are better')
