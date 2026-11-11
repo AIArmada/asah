@@ -37,14 +37,15 @@ function mountHero(root) {
 
     const image = hero.querySelector('.as-hero__photo--brand-art img');
     const edge = hero.querySelector('.as-hero__motion-glint');
+    const compact = window.matchMedia('(max-width: 720px)').matches;
 
     if (image) {
         gsap.fromTo(image,
-            { scale: 1.065, xPercent: 1.7 },
+            { scale: compact ? 1.014 : 1.065, xPercent: compact ? 0 : 1.7 },
             {
                 scale: 1,
                 xPercent: 0,
-                duration: 1.5,
+                duration: compact ? 0.56 : 1.5,
                 ease: 'power3.out',
                 clearProps: 'transform',
                 scrollTrigger: { trigger: hero, start: 'top 90%', once: true },
@@ -52,7 +53,8 @@ function mountHero(root) {
         );
     }
 
-    if (edge) {
+    // Mobile puts the image near the top of the page: skip the long light sweep.
+    if (edge && !compact) {
         gsap.fromTo(edge,
             { xPercent: -125, autoAlpha: 0 },
             {

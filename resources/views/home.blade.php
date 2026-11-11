@@ -14,34 +14,43 @@
         $roomImage = $roomMedia
             ? route('past-trainings.media', [$featuredStory, $roomMedia])
             : ($featuredStoryImage ?: asset('images/generated/asah-live-session-v4.webp'));
-        $workshopImage = asset('images/generated/asah-hero-workshop-v6.webp');
     @endphp
 
     <section class="as-hero" aria-labelledby="home-title">
-        <div class="as-container as-hero__inner">
-            <div class="as-hero__copy" data-reveal>
-                <p class="as-eyebrow">Practical AI training for real work</p>
-                <h1 id="home-title">Work better with AI.<span class="as-hero__subline">Sharpen what you can do.</span></h1>
-                <p class="as-lead as-hero__lead">AI changes the way we work. But knowing which tool to open is only the beginning. ASAH helps people build the judgement, confidence and practical skills to use AI on the work in front of them, through guided practice, useful examples and room to ask real questions.</p>
-                <div class="as-hero__actions">
-                    <a href="{{ route('courses.index') }}" wire:navigate class="as-btn as-btn--primary as-btn--lg">Explore AI training <x-ui.icon name="arrow-right" :size="16" /></a>
-                    <a href="{{ route('for-teams') }}" wire:navigate class="as-btn as-btn--secondary as-btn--lg">Bring ASAH to my team</a>
+        <div class="as-container as-hero__inner as-hero__inner--adaptive">
+            <div class="as-hero__copy">
+                <div class="as-hero__heading" data-reveal>
+                    <p class="as-eyebrow">Practical AI training for real work</p>
+                    <h1 id="home-title">Work better with AI.<span class="as-hero__subline">Sharpen what you can do.</span></h1>
                 </div>
-                <p class="as-hero__micro">Real work. <span>·</span> Practical skills. <span>·</span> Human judgement.</p>
-                @if ($featuredStory)
-                    <a href="{{ route('past-trainings.show', $featuredStory) }}" wire:navigate class="as-hero__proof">
-                        <x-ui.icon name="shield-check" :size="17" />
-                        <span>Delivered in person for {{ $featuredStory->organization ?: 'a real team' }}</span>
-                        <x-ui.icon name="arrow-up-right" :size="14" />
-                    </a>
-                @endif
+
+                <div class="as-hero__support" data-reveal>
+                    <p class="as-lead as-hero__lead as-hero__lead--desktop">AI changes the way we work. But knowing which tool to open is only the beginning. ASAH helps people build the judgement, confidence and practical skills to use AI on the work in front of them, through guided practice, useful examples and room to ask real questions.</p>
+                    <p class="as-lead as-hero__lead as-hero__lead--mobile">Practical AI training that helps you think clearly, work confidently and get more done.</p>
+
+                    <div class="as-hero__actions">
+                        <a href="{{ route('courses.index') }}" wire:navigate class="as-btn as-btn--primary as-btn--lg">Explore AI training <x-ui.icon name="arrow-right" :size="16" /></a>
+                        <a href="{{ route('for-teams') }}" wire:navigate class="as-btn as-btn--secondary as-btn--lg">Bring ASAH to my team</a>
+                    </div>
+                    <p class="as-hero__micro">Real work. <span>·</span> Practical skills. <span>·</span> Human judgement.</p>
+                    @if ($featuredStory)
+                        <a href="{{ route('past-trainings.show', $featuredStory) }}" wire:navigate class="as-hero__proof">
+                            <x-ui.icon name="shield-check" :size="17" />
+                            <span>Delivered in person for {{ $featuredStory->organization ?: 'a real team' }}</span>
+                            <x-ui.icon name="arrow-up-right" :size="14" />
+                        </a>
+                    @endif
+                </div>
             </div>
 
             <div class="as-hero__art as-hero__art--illustrated as-hero__art--focused" data-reveal data-reveal-delay="80" data-asah-tilt data-asah-motion="hero">
                 <figure class="as-hero__photo as-hero__photo--brand-art">
-                    <img src="{{ asset('images/visuals/hero-precision.webp') }}"
-                         alt="A precise six-colour faceted sculpture shaped like the letter A, intersected by a fine golden beam"
-                         width="1440" height="810" fetchpriority="high" decoding="async">
+                    <picture>
+                        <source media="(max-width: 720px)" srcset="{{ asset('images/visuals/hero-mobile.webp') }}" type="image/webp">
+                        <img src="{{ asset('images/visuals/hero-precision.webp') }}"
+                             alt="A sculptural letter A made from six coloured facets, crossed by a precise golden light"
+                             width="1440" height="810" fetchpriority="high" decoding="async">
+                    </picture>
                     <span class="as-hero__motion-glint" aria-hidden="true"></span>
                 </figure>
             </div>

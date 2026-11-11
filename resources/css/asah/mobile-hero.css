@@ -1,0 +1,167 @@
+/* ASAH: intentionally composed mobile-first homepage hero.
+   Desktop remains the original two-column design; only small screens reorder
+   heading → portrait artwork → short benefit copy → actions. */
+.as-hero__lead--mobile { display: none; }
+
+.as-hero__photo--brand-art picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+@media (max-width: 720px) {
+    .as-hero {
+        padding-block: 22px clamp(46px, 10vw, 68px);
+        background: linear-gradient(180deg, #fff 0%, #f8faff 75%, #f3f7fd 100%);
+    }
+
+    .as-hero__inner.as-hero__inner--adaptive {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+    }
+
+    /* The copy wrapper stays semantic on desktop. display:contents allows
+       mobile visual order without duplicating headings, buttons or links. */
+    .as-hero__inner--adaptive .as-hero__copy { display: contents; }
+
+    .as-hero__heading {
+        order: 1;
+        min-width: 0;
+    }
+
+    .as-hero__heading .as-eyebrow {
+        margin-bottom: 11px;
+        font-size: clamp(9px, 2.45vw, 11px);
+        letter-spacing: .12em;
+    }
+
+    .as-hero__copy h1 {
+        max-width: 14ch;
+        font-size: clamp(35px, 9.4vw, 57px);
+        line-height: .99;
+        letter-spacing: -.06em;
+    }
+
+    .as-hero__subline {
+        display: block;
+        max-width: 19ch;
+        margin-top: 8px;
+        font-size: .59em;
+        line-height: 1.08;
+        letter-spacing: -.035em;
+    }
+
+    .as-hero__subline::after {
+        width: 95px;
+        height: 3px;
+        margin-top: 13px;
+    }
+
+    /* Art appears at the top of the experience, not after a wall of copy.
+       70vw preserves the full A silhouette while making the first fold compact. */
+    .as-hero__art.as-hero__art--focused {
+        order: 2;
+        flex: 0 0 auto;
+        width: 100%;
+        max-width: none;
+        height: clamp(224px, 70vw, 330px);
+        min-height: 0;
+        margin: 12px 0 14px;
+        transform: none !important;
+        perspective: none;
+    }
+
+    .as-hero__art--focused::before { display: none; }
+
+    .as-hero__art--focused .as-hero__photo--brand-art,
+    .as-hero__art--illustrated.as-hero__art--focused .as-hero__photo--brand-art {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        border: 0;
+        clip-path: polygon(0 0, 100% 0, 100% 93%, 95% 100%, 0 100%);
+        background: #f0f2fc;
+        box-shadow: 0 8px 28px rgb(11 29 69 / 7%);
+    }
+
+    .as-hero__art--focused .as-hero__photo--brand-art img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center center;
+        transform: none;
+    }
+
+    .as-hero__art--focused .as-hero__photo--brand-art::after,
+    .as-hero__art--focused .as-hero__motion-glint {
+        display: none;
+    }
+
+    .as-hero__support {
+        order: 3;
+        min-width: 0;
+    }
+
+    .as-hero__support .as-hero__lead--desktop { display: none; }
+    .as-hero__support .as-hero__lead--mobile {
+        display: block;
+        max-width: 45ch;
+        margin-top: 0;
+        color: var(--as-text-muted);
+        font-size: clamp(14px, 3.55vw, 16px);
+        line-height: 1.55;
+    }
+
+    .as-hero__actions {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        margin-top: 16px;
+    }
+
+    .as-hero__actions .as-btn {
+        justify-content: center;
+        min-height: 48px;
+        width: 100%;
+    }
+
+    .as-hero__actions .as-btn--secondary {
+        min-height: 44px;
+        font-size: .87rem;
+    }
+
+    .as-hero__micro {
+        gap: 4px 9px;
+        margin-top: 17px;
+        font-size: .67rem;
+        letter-spacing: .035em;
+    }
+
+    .as-hero__proof {
+        margin-top: 16px;
+    }
+}
+
+@media (max-width: 359px) {
+    .as-hero__copy h1 { font-size: 34px; }
+    .as-hero__art.as-hero__art--focused {
+        height: 224px;
+        margin-top: 10px;
+        margin-bottom: 12px;
+    }
+    .as-hero__micro { font-size: .61rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .as-hero__art--focused .as-hero__photo--brand-art img,
+    .as-hero__art.as-hero__art--focused {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+    }
+}
