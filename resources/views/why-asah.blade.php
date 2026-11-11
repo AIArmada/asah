@@ -28,7 +28,7 @@
 
     <section class="as-section" aria-labelledby="name-title">
         <div class="as-container as-name-section">
-            <div class="as-name-section__mark" data-reveal>
+            <div class="as-name-section__mark" data-reveal data-asah-tilt>
                 <x-brand.logo variant="mark" alt="The ASAH mark: a faceted A built from six colours with a diagonal sharpening slash" />
             </div>
             <div data-reveal data-reveal-delay="70">

@@ -37,7 +37,7 @@
                 @endif
             </div>
 
-            <div class="as-hero__art" data-reveal data-reveal-delay="80">
+            <div class="as-hero__art" data-reveal data-reveal-delay="80" data-asah-tilt>
                 <span class="as-hero__slash" aria-hidden="true"></span>
                 <figure class="as-hero__photo">
                     <img src="{{ $workshopImage }}" alt="Illustrative photograph of participants working with a facilitator during a practical AI training session" fetchpriority="high">
@@ -105,6 +105,8 @@
             </div>
         </div>
     </section>
+
+    @include('partials.facet-field')
 
     <section class="as-section" aria-labelledby="outcomes-title">
         <div class="as-container">

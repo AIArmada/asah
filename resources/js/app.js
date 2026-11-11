@@ -1,3 +1,5 @@
+import './asah-kinetic.js';
+
 const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 const initialiseReveal = () => {

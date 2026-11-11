@@ -41,6 +41,26 @@ it('shows the essential AI training journey on the home page', function (): void
         ->assertSee(route('courses.show', $event->slug));
 });
 
+it('uses the six-colour kinetic ASAH identity without replacing its substantive content', function (): void {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('THE ASAH EFFECT')
+        ->assertSee('data-asah-forge')
+        ->assertSee('Bring it together')
+        ->assertSee('Shuffle the pieces')
+        ->assertSee('data-asah-tilt')
+        ->assertSee(route('play-lab'));
+
+    $this->get(route('play-lab'))
+        ->assertOk()
+        ->assertSee('data-asah-tilt');
+
+    $this->get(route('why-asah'))
+        ->assertOk()
+        ->assertSee('Asah means to sharpen.')
+        ->assertSee('data-asah-tilt');
+});
+
 it('offers reflective prompts on the Why Asah page', function (): void {
     $this->get('/why-asah')
         ->assertOk()
