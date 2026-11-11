@@ -1,40 +1,37 @@
-<header class="site-header" data-site-header>
-    @php($isMasterclassPage = request()->routeIs('courses.show') && request()->route('slug') === 'ai-data-masterclass')
-    @php($isLetterPage = request()->routeIs('courses.letter') && request()->route('slug') === 'ai-data-masterclass')
-    <div class="container-shell site-header__inner">
-        <a href="{{ route('home') }}" wire:navigate class="brand-lockup" aria-label="Asah home">
-            <span class="brand-lockup__word">Asah<span class="brand-lockup__dot">.</span></span>
-            <span class="brand-lockup__tagline">People × AI × A brighter tomorrow</span>
+<header class="as-header" data-site-header>
+    <div class="as-container as-header__inner">
+        <a href="{{ route('home') }}" wire:navigate class="as-header__brand" aria-label="Asah home">
+            <x-brand.logo variant="horizontal" />
         </a>
 
-        <nav class="site-nav" aria-label="Main navigation">
-            @if ($isLetterPage)
-                <a href="{{ route('home') }}">Home</a>
-                <a href="#sessions">Workshop</a>
-                <a href="#agenda">What You’ll Learn</a>
-                <a href="#testimonials">Reviews</a>
-                <a href="#faq">FAQs</a>
-            @else
-                <a href="{{ route('courses.index') }}" wire:navigate class="{{ request()->routeIs('courses.*') ? 'is-active' : '' }}" @if (request()->routeIs('courses.*')) aria-current="page" @endif>AI Training</a>
-                <a href="{{ route('why-asah') }}" wire:navigate class="{{ request()->routeIs('why-asah') ? 'is-active' : '' }}" @if (request()->routeIs('why-asah')) aria-current="page" @endif>Why Asah</a>
-                <a href="{{ route('past-trainings.index') }}" wire:navigate class="{{ request()->routeIs('past-trainings.*') ? 'is-active' : '' }}" @if (request()->routeIs('past-trainings.*')) aria-current="page" @endif>Real AI Stories</a>
-                <a href="{{ route('home') }}#contact">For Organizations</a>
-            @endif
+        <nav class="as-nav" aria-label="Main navigation">
+            <a href="{{ route('courses.index') }}" wire:navigate class="as-nav__link {{ request()->routeIs('courses.*') ? 'is-active' : '' }}" @if (request()->routeIs('courses.*')) aria-current="page" @endif>AI Training</a>
+            <a href="{{ route('for-teams') }}" wire:navigate class="as-nav__link {{ request()->routeIs('for-teams') ? 'is-active' : '' }}" @if (request()->routeIs('for-teams')) aria-current="page" @endif>For Teams</a>
+            <a href="{{ route('why-asah') }}" wire:navigate class="as-nav__link {{ request()->routeIs('why-asah') ? 'is-active' : '' }}" @if (request()->routeIs('why-asah')) aria-current="page" @endif>Why ASAH</a>
+            <a href="{{ route('past-trainings.index') }}" wire:navigate class="as-nav__link {{ request()->routeIs('past-trainings.*') ? 'is-active' : '' }}" @if (request()->routeIs('past-trainings.*')) aria-current="page" @endif>Real AI Stories</a>
         </nav>
 
-        <div class="site-header__actions">
-            <a href="{{ $isLetterPage || $isMasterclassPage ? '#sessions' : route('courses.index') }}" @if (! $isLetterPage && ! $isMasterclassPage) wire:navigate @endif class="site-header__cta">{{ $isLetterPage ? 'Save My Seat' : ($isMasterclassPage ? 'Choose Your Session' : 'View All Sessions') }} <span aria-hidden="true">→</span></a>
-            <details class="site-menu">
-                <summary class="focus-ring" aria-label="Open menu">
-                    <span class="site-menu__icon" aria-hidden="true"><i></i><i></i><i></i></span>
-                </summary>
-                <div class="site-menu__panel">
-                    <a href="{{ route('courses.index') }}" wire:navigate>AI Training</a>
-                    <a href="{{ route('why-asah') }}" wire:navigate>Why Asah</a>
-                    <a href="{{ route('past-trainings.index') }}" wire:navigate>Real AI Stories</a>
-                    <a href="{{ route('home') }}#contact">For Organizations</a>
-                </div>
-            </details>
+        <div class="as-header__actions">
+            <a href="{{ route('courses.index') }}" wire:navigate class="as-btn as-btn--primary as-btn--sm">Find my training</a>
+
+            <button type="button" class="as-menu-btn" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>
+                <span class="as-menu-btn__bars" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="sr-only">Open menu</span>
+            </button>
         </div>
     </div>
 </header>
+
+<div class="as-drawer" id="site-menu" hidden data-menu-panel>
+    <nav class="as-drawer__nav" aria-label="Mobile navigation">
+        <a href="{{ route('courses.index') }}" wire:navigate class="as-drawer__link {{ request()->routeIs('courses.*') ? 'is-active' : '' }}" data-menu-link>AI Training <x-ui.icon name="arrow-right" :size="16" /></a>
+        <a href="{{ route('for-teams') }}" wire:navigate class="as-drawer__link {{ request()->routeIs('for-teams') ? 'is-active' : '' }}" data-menu-link>For Teams <x-ui.icon name="arrow-right" :size="16" /></a>
+        <a href="{{ route('why-asah') }}" wire:navigate class="as-drawer__link {{ request()->routeIs('why-asah') ? 'is-active' : '' }}" data-menu-link>Why ASAH <x-ui.icon name="arrow-right" :size="16" /></a>
+        <a href="{{ route('past-trainings.index') }}" wire:navigate class="as-drawer__link {{ request()->routeIs('past-trainings.*') ? 'is-active' : '' }}" data-menu-link>Real AI Stories <x-ui.icon name="arrow-right" :size="16" /></a>
+    </nav>
+
+    <div class="as-drawer__actions">
+        <a href="{{ route('courses.index') }}" wire:navigate class="as-btn as-btn--primary as-btn--block" data-menu-link>Find my training <x-ui.icon name="arrow-right" :size="16" /></a>
+        <a href="mailto:{{ config('services.asah.contact_email') }}" class="as-btn as-btn--secondary as-btn--block">Ask a question</a>
+    </div>
+</div>

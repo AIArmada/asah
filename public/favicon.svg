@@ -1,7 +1,84 @@
-<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect width="64" height="64" rx="18" fill="#151714"/>
-    <path d="M10 39C13 23 27 12 42 13C49 13 55 16 59 20" stroke="#E1F16B" stroke-width="7" stroke-linecap="round"/>
-    <path d="M10 46C22 52 37 49 48 41C55 36 59 29 60 22" stroke="#E1F16B" stroke-width="7" stroke-linecap="round"/>
-    <circle cx="43" cy="14" r="5" fill="#D76542"/>
-    <path d="M27 37C27 32 31 28 36 28C41 28 45 32 45 37" stroke="#151714" stroke-width="5" stroke-linecap="round"/>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="140 5 990 990" width="990" height="990" role="img" aria-labelledby="title description">
+  <title id="title">ASAH — six-facet sharpened A logo</title>
+  <desc id="description">A sharp geometric A in the six classic Rubik's Cube colours, crossed by a brilliant diagonal slash, with the lowercase asah wordmark.</desc>
+  <defs>
+    <linearGradient id="yellowTop" x1=".17" y1=".12" x2=".90" y2=".90"><stop stop-color="#FFD500"/><stop offset=".55" stop-color="#FFF629"/><stop offset="1" stop-color="#FFAD00"/></linearGradient>
+    <linearGradient id="yellowLight" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#FFFDB5"/><stop offset=".3" stop-color="#FFF726"/><stop offset="1" stop-color="#FFB000"/></linearGradient>
+    <linearGradient id="orangeUpper" x1=".10" y1="0" x2=".85" y2="1"><stop stop-color="#FF5800"/><stop offset=".58" stop-color="#FF8600"/><stop offset="1" stop-color="#FFBC08"/></linearGradient>
+    <linearGradient id="orangeLower" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFAD00"/><stop offset=".50" stop-color="#FF6D00"/><stop offset="1" stop-color="#CF2700"/></linearGradient>
+    <linearGradient id="redMain" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#FF2A49"/><stop offset=".49" stop-color="#FF001F"/><stop offset="1" stop-color="#A90000"/></linearGradient>
+    <linearGradient id="redEdge" x1="0" y1="0" x2="1" y2=".85"><stop stop-color="#FF0030"/><stop offset=".7" stop-color="#C90011"/><stop offset="1" stop-color="#90070B"/></linearGradient>
+    <linearGradient id="redFacet" x1=".1" y1="0" x2=".75" y2="1"><stop stop-color="#FF465D"/><stop offset=".51" stop-color="#F00020"/><stop offset="1" stop-color="#B00012"/></linearGradient>
+    <linearGradient id="blueSky" x1="0" y1=".1" x2="1" y2="1"><stop stop-color="#004BC3"/><stop offset=".45" stop-color="#0071F1"/><stop offset=".9" stop-color="#30CCFF"/><stop offset="1" stop-color="#00A8F9"/></linearGradient>
+    <linearGradient id="blueCore" x1="0" y1="0" x2=".95" y2="1"><stop stop-color="#003BA7"/><stop offset=".50" stop-color="#0058CD"/><stop offset="1" stop-color="#00194C"/></linearGradient>
+    <linearGradient id="blueShadow" x1="0" y1="0" x2=".65" y2="1"><stop stop-color="#001643"/><stop offset=".52" stop-color="#00328C"/><stop offset="1" stop-color="#0069DF"/></linearGradient>
+    <linearGradient id="blueFoot" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#00164E"/><stop offset=".35" stop-color="#0045BA"/><stop offset=".75" stop-color="#0089FF"/><stop offset="1" stop-color="#00358D"/></linearGradient>
+    <linearGradient id="greenMain" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#004B18"/><stop offset=".25" stop-color="#00892C"/><stop offset=".60" stop-color="#14E800"/><stop offset="1" stop-color="#007E19"/></linearGradient>
+    <linearGradient id="greenFacet" x1="0" y1=".3" x2=".9" y2="1"><stop stop-color="#00AD1B"/><stop offset=".49" stop-color="#6CFB00"/><stop offset="1" stop-color="#009B48"/></linearGradient>
+    <linearGradient id="greenShade" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="#006014"/><stop offset=".60" stop-color="#00B119"/><stop offset="1" stop-color="#004F16"/></linearGradient>
+    <linearGradient id="whiteFacet" x1="0" y1="0" x2=".65" y2="1"><stop stop-color="#FFFFFF"/><stop offset=".38" stop-color="#FFFFFF"/><stop offset=".82" stop-color="#D8DDEB"/><stop offset="1" stop-color="#BFCBE1"/></linearGradient>
+    <linearGradient id="slash" gradientUnits="userSpaceOnUse" x1="181" y1="791" x2="1049" y2="411"><stop offset="0" stop-color="#E9ECF4"/><stop offset=".19" stop-color="#FFFFFF"/><stop offset=".44" stop-color="#EDEEF6"/><stop offset=".63" stop-color="#FFF7C9"/><stop offset=".78" stop-color="#FFCD26"/><stop offset=".91" stop-color="#FFD000"/><stop offset="1" stop-color="#FF8D00"/></linearGradient>
+    <linearGradient id="slashHighlight" gradientUnits="userSpaceOnUse" x1="390" y1="742" x2="1052" y2="403"><stop offset="0" stop-color="#F7FFFF" stop-opacity="0"/><stop offset=".42" stop-color="#FFF" stop-opacity=".80"/><stop offset=".66" stop-color="#FFFFFF"/><stop offset=".82" stop-color="#FFE750"/><stop offset="1" stop-color="#FF9B00"/></linearGradient>
+    <linearGradient id="navyText" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#02173D"/><stop offset="1" stop-color="#061F52"/></linearGradient>
+    <radialGradient id="shineBurst" cx=".5" cy=".5" r=".5"><stop stop-color="#FFFFFF" stop-opacity=".99"/><stop offset=".12" stop-color="#FFFBE2" stop-opacity=".91"/><stop offset=".40" stop-color="#FFE463" stop-opacity=".53"/><stop offset="1" stop-color="#FFA000" stop-opacity="0"/></radialGradient>
+    <filter id="shineBlur" x="-90%" y="-150%" width="280%" height="400%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="15"/></filter>
+    <filter id="sparkBlur" x="-100%" y="-100%" width="300%" height="300%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="6"/></filter>
+    <mask id="aCutouts" maskUnits="userSpaceOnUse" x="100" y="130" width="1100" height="760">
+      <rect x="100" y="130" width="1100" height="760" fill="white"/>
+      <path d="M615 413 L693 566 L486 635 Z" fill="black"/>
+      <path d="M602 824 L721 691 L791 822 Z" fill="black"/>
+    </mask>
+  </defs>
+  <g id="symbol" aria-label="Faceted six-colour A with sharpening light">
+   <g id="a-facets" mask="url(#aCutouts)">
+    <!-- First leg: the warm progression (yellow, orange, red) -->
+    <path id="orange-spine" d="M181 823 542 182 478 393 349 516 321 687Z" fill="url(#orangeUpper)"/>
+    <path id="orange-edge" d="M542 182 478 393 349 516Z" fill="url(#orangeUpper)"/>
+    <path id="upper-yellow" d="M542 182 735 182 570 309Z" fill="url(#yellowTop)"/>
+    <path id="yellow-left" d="M542 182 570 309 478 393Z" fill="url(#yellowLight)"/>
+    <path id="yellow-center" d="M478 393 570 309 616 413Z" fill="url(#yellowTop)"/>
+    <path id="yellow-right" d="M570 309 735 182 616 413Z" fill="url(#yellowLight)"/>
+    <path id="orange-mid" d="M349 516 478 393 616 413 485 635Z" fill="url(#orangeLower)"/>
+    <path id="red-back" d="M181 823 349 516 616 413 485 635 321 687Z" fill="url(#redEdge)"/>
+    <path id="red-upper" d="M349 516 616 413 485 635 323 686Z" fill="url(#redMain)"/>
+    <path id="red-crystal" d="M349 516 485 635 323 686Z" fill="url(#redFacet)"/>
+    <path id="red-point" d="M181 823 349 516 323 686Z" fill="url(#redMain)"/>
+
+    <!-- Second leg: the cool progression (blue, green) -->
+    <path id="blue-top-structure" d="M735 182 901 480 737 566 615 413Z" fill="url(#blueCore)"/>
+    <path id="blue-outer" d="M735 182 901 480 835 422 662 383Z" fill="url(#blueSky)"/>
+    <path id="blue-upper-facet" d="M735 182 835 423 662 383Z" fill="url(#blueSky)"/>
+    <path id="blue-cyan-face" d="M662 383 835 423 902 480Z" fill="url(#blueSky)"/>
+    <path id="blue-inner-shadow" d="M615 413 662 383 737 566Z" fill="url(#blueShadow)"/>
+    <path id="blue-inner-face" d="M662 383 902 480 737 566Z" fill="url(#blueCore)"/>
+    <path id="green-mass" d="M902 480 1077 820 790 820 721 691 637 650 737 566Z" fill="url(#greenMain)"/>
+    <path id="green-dark-outer" d="M901 480 1077 820 980 770Z" fill="url(#greenShade)"/>
+    <path id="green-brilliant" d="M902 504 980 770 637 650Z" fill="url(#greenFacet)"/>
+    <path id="green-lower" d="M637 650 980 770 790 820 721 691Z" fill="url(#greenShade)"/>
+    <path id="green-side" d="M980 770 1077 820 790 820Z" fill="url(#greenMain)"/>
+
+    <!-- White is the sixth Rubik hue; visually quiet but important -->
+    <path id="white-lower-facet" d="M181 823 321 687 485 635 637 650 305 791Z" fill="url(#whiteFacet)"/>
+    <path id="white-pearl" d="M322 687 484 635 637 650 305 791Z" fill="url(#whiteFacet)"/>
+    <path id="silver-edge" d="M181 823 322 687 305 791Z" fill="#EDF0F6"/>
+
+    <!-- Blue lower structural ribbon; open notch forms the leg of A -->
+    <path id="blue-crossbar" d="M181 823 637 650 721 691 602 823Z" fill="url(#blueFoot)"/>
+    <path id="blue-crossbar-shine" d="M181 823 516 753 721 691 637 650Z" fill="url(#blueSky)"/>
+    <path id="blue-crossbar-shadow" d="M181 823 516 753 602 823Z" fill="url(#blueShadow)"/>
+    <path id="blue-crossbar-tip" d="M516 753 721 691 602 823Z" fill="url(#blueCore)"/>
+    <path d="M181 823 519 751 721 691" fill="none" stroke="#A4EAFF" stroke-width="1.7" opacity=".67"/>
+   </g>
+
+   <!-- The single deliberate diagonal cut is the defining sharpening motif -->
+   <g id="light-slash">
+    <path id="light-glow" d="M183 822 C405 725 635 629 890 492 L1085 398 905 521 C690 628 426 734 183 822Z" fill="#FFBE22" opacity=".40" filter="url(#shineBlur)"/>
+    <path id="sharp-cut" d="M181 823 321 687 901 480 1085 398 905 516Z" fill="url(#slash)"/>
+    <path id="razor-edge" d="M330 687 C540 618 730 548 902 480 L1085 398 C960 471 826 531 647 609" fill="none" stroke="url(#slashHighlight)" stroke-width="3.3" opacity=".92"/>
+    <ellipse cx="797" cy="558" rx="96" ry="66" fill="url(#shineBurst)" opacity=".63" transform="rotate(-22 797 558)"/>
+    <path d="M751 574 L842 535" stroke="#FFF5B7" stroke-width="12" opacity=".55" filter="url(#sparkBlur)"/>
+    <path d="M773 562 L823 544" stroke="#FFF" stroke-width="3" opacity=".75"/>
+   </g>
+  </g>
 </svg>

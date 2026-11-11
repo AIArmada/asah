@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire;
 
+use AIArmada\Events\Models\Event;
 use AIArmada\Events\Models\EventOccurrence;
 use App\Support\EventPresenter;
 use App\Support\OccurrenceBooking;
@@ -52,29 +53,50 @@ class CourseShow extends Component
             ->values();
     }
 
+    /**
+     * @return Collection<int, EventPresenter>
+     */
+    public function getRelatedProperty(): Collection
+    {
+        $course = $this->course;
+
+        if (! $course instanceof EventPresenter) {
+            return collect();
+        }
+
+        return EventPresenter::activeQuery()
+            ->whereKeyNot($course->event->getKey())
+            ->with(['occurrences' => fn ($query) => $query
+                ->where('status', 'scheduled')
+                ->where('starts_at', '>', now())
+                ->with('ticketTypes')
+                ->orderBy('starts_at')])
+            ->orderBy('title')
+            ->take(3)
+            ->get()
+            ->map(fn (Event $event): EventPresenter => new EventPresenter($event));
+    }
+
     public function render(): View
     {
         $course = $this->course;
 
         abort_unless($course instanceof EventPresenter, 404);
 
-        $isMasterclass = $course->slug() === 'ai-data-masterclass';
         $isLetter = request()->routeIs('courses.letter');
 
-        abort_if($isLetter && ! $isMasterclass, 404);
+        abort_if($isLetter && $course->slug() !== 'ai-data-masterclass', 404);
 
         return view($isLetter ? 'livewire.course-show-letter' : 'livewire.course-show', [
             'course' => $course,
             'sessions' => $this->sessions,
+            'related' => $this->related,
         ])->layout('layouts.app', [
             'title' => $isLetter
                 ? 'Data to Decisions with AI | The Letter | Asah'
-                : ($isMasterclass
-                    ? 'Data to Decisions with AI | Practical AI & Data Masterclass | Asah'
-                    : $course->title().' | AI Training | Asah'),
-            'metaDescription' => $isMasterclass
-                ? 'Learn how to use AI to analyse everyday data, uncover insights, compare options and make better decisions. A practical, hands-on masterclass for modern professionals.'
-                : 'Asah practical AI training for real work, real questions and useful next steps.',
+                : $course->title().' | AI Training | Asah',
+            'metaDescription' => $course->shortDescription()
+                ?: 'Practical AI training from Asah for real work, real questions and useful next steps.',
         ]);
     }
 }

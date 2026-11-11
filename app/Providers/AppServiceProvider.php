@@ -40,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('checkout', fn (Request $request): Limit => Limit::perMinute(10)->by($request->ip()));
         RateLimiter::for('confirmation', fn (Request $request): Limit => Limit::perMinute(30)->by($request->ip()));
         RateLimiter::for('media', fn (Request $request): Limit => Limit::perMinute(120)->by($request->ip()));
+        RateLimiter::for('team-enquiry', fn (Request $request): Limit => Limit::perMinutes(10, 5)->by($request->ip()));
 
         Event::observe(EventObserver::class);
         EventOccurrence::observe(OccurrenceObserver::class);

@@ -1,54 +1,108 @@
-<div class="checkout-page">
-    @php($courseImage = match ($course?->slug()) {
-        'ai-data-masterclass' => asset('images/generated/asah-ai-data-hero-v4.webp'),
-        'ai-awakening' => asset('images/generated/asah-ai-awakening-hero-v4.webp'),
-        'ai-brand-makeover-101' => asset('images/generated/asah-brand-makeover-hero-v4.webp'),
-        'ai-untuk-profesional' => asset('images/generated/asah-ai-professionals-card-v2.webp'),
-        'ai-untuk-pemimpin-team' => asset('images/generated/asah-team-leaders-card-v2.webp'),
-        'automasi-operasi-dengan-ai' => asset('images/generated/asah-operations-automation-card-v1.webp'),
-        'prompting-yang-menjadi' => asset('images/generated/asah-prompting-that-works-card-v2.webp'),
-        default => asset('images/generated/asah-home-hero-v5.webp'),
-    })
-    <section class="container-shell">
-        <div class="checkout-steps"><span class="is-active">01 Choose session</span><span>→</span><span class="is-active">02 Participant details</span><span>→</span><span>03 Done</span></div>
-        <div class="checkout-grid">
-            <div class="checkout-main" data-reveal>
-                <p class="eyebrow eyebrow--orange">AI training / Almost there</p>
-                <h1>Turn an idea<br>into <em>action.</em></h1>
-                <p class="checkout-main__copy">Enter your details to confirm your place in the selected AI session. You will be taken to our secure payment page to complete your registration.</p>
+<div class="as-checkout">
+    <div class="as-container">
+        <div class="as-checkout__steps" aria-label="Registration steps">
+            <span class="is-active">01 Choose session</span>
+            <x-ui.icon name="arrow-right" :size="16" />
+            <span class="is-active">02 Participant details</span>
+            <x-ui.icon name="arrow-right" :size="16" />
+            <span>03 Done</span>
+        </div>
 
-                <form id="checkout-form" wire:submit="submit">
-                    <div class="checkout-panel">
+        @php($courseImage = $course?->imageUrl())
+
+        <div class="as-checkout__grid">
+            <div data-reveal>
+                <p class="as-eyebrow">AI training / Almost there</p>
+                <h1>Turn an idea into action.</h1>
+                <p class="as-lead as-mt-4">Enter your details to confirm your place in the selected session. You will be taken to our secure payment page to complete your registration.</p>
+
+                <form id="checkout-form" wire:submit="submit" class="as-form as-mt-7">
+                    <div class="as-team-form-panel">
                         <h2>Participant details</h2>
-                        <p class="checkout-panel__sub">Who will be attending this AI training?</p>
-                        <div class="checkout-fields">
-                            <flux:input wire:model="name" label="Full name" placeholder="e.g. Aina Rahman" />
-                            <flux:input wire:model="email" type="email" label="Email" placeholder="name@company.com" />
-                            <flux:input wire:model="phone" type="tel" label="Phone number" placeholder="+60 12 345 6789" />
-                            <flux:input wire:model="company" label="Organization (optional)" placeholder="Company or team name" />
-                            <div><flux:input wire:model="pax" type="number" min="1" max="{{ $this->remainingSlots }}" label="Number of participants" /><p class="mt-2 text-xs text-slate-600">{{ $this->remainingSlots }} spots still available</p></div>
+                        <p class="as-prose as-mt-2" style="font-size: 0.92rem;">Who will be attending this AI training?</p>
+
+                        <div class="as-form__grid as-mt-5">
+                            <div class="as-field">
+                                <label for="checkout-name" class="as-label">Full name <span class="as-required" aria-hidden="true">*</span></label>
+                                <input id="checkout-name" type="text" class="as-input @error('name') is-invalid @enderror" wire:model="name" autocomplete="name" placeholder="e.g. Aina Rahman" @error('name') aria-describedby="checkout-name-error" aria-invalid="true" @enderror>
+                                @error('name')<span class="as-error" id="checkout-name-error">{{ $message }}</span>@enderror
+                            </div>
+
+                            <div class="as-field">
+                                <label for="checkout-email" class="as-label">Email <span class="as-required" aria-hidden="true">*</span></label>
+                                <input id="checkout-email" type="email" class="as-input @error('email') is-invalid @enderror" wire:model="email" autocomplete="email" placeholder="name@company.com" @error('email') aria-describedby="checkout-email-error" aria-invalid="true" @enderror>
+                                @error('email')<span class="as-error" id="checkout-email-error">{{ $message }}</span>@enderror
+                            </div>
+
+                            <div class="as-field">
+                                <label for="checkout-phone" class="as-label">Phone number <span class="as-required" aria-hidden="true">*</span></label>
+                                <input id="checkout-phone" type="tel" class="as-input @error('phone') is-invalid @enderror" wire:model="phone" autocomplete="tel" placeholder="+60 12 345 6789" @error('phone') aria-describedby="checkout-phone-error" aria-invalid="true" @enderror>
+                                @error('phone')<span class="as-error" id="checkout-phone-error">{{ $message }}</span>@enderror
+                            </div>
+
+                            <div class="as-field">
+                                <label for="checkout-company" class="as-label">Organisation <span class="as-help">(optional)</span></label>
+                                <input id="checkout-company" type="text" class="as-input @error('company') is-invalid @enderror" wire:model="company" autocomplete="organization" placeholder="Company or team name" @error('company') aria-describedby="checkout-company-error" aria-invalid="true" @enderror>
+                                @error('company')<span class="as-error" id="checkout-company-error">{{ $message }}</span>@enderror
+                            </div>
+
+                            <div class="as-field">
+                                <label for="checkout-pax" class="as-label">Number of participants</label>
+                                <input id="checkout-pax" type="number" min="1" max="{{ $this->remainingSlots }}" class="as-input @error('pax') is-invalid @enderror" wire:model="pax" @error('pax') aria-describedby="checkout-pax-error" aria-invalid="true" @enderror>
+                                <span class="as-help">{{ $this->remainingSlots }} places still available.</span>
+                                @error('pax')<span class="as-error" id="checkout-pax-error">{{ $message }}</span>@enderror
+                            </div>
+
+                            <div class="as-field as-field--full">
+                                <label for="checkout-notes" class="as-label">Additional notes <span class="as-help">(optional)</span></label>
+                                <textarea id="checkout-notes" class="as-textarea @error('notes') is-invalid @enderror" wire:model="notes" rows="4" placeholder="Any accessibility needs or questions for the facilitator?" @error('notes') aria-describedby="checkout-notes-error" aria-invalid="true" @enderror></textarea>
+                                @error('notes')<span class="as-error" id="checkout-notes-error">{{ $message }}</span>@enderror
+                            </div>
                         </div>
                     </div>
-                    <div class="checkout-panel"><flux:textarea wire:model="notes" label="Additional notes (optional)" placeholder="Any accessibility needs or questions for the facilitator?" rows="4" /></div>
-                    @error('payment')<p role="alert" class="mt-4 text-sm font-bold text-red-600">{{ $message }}</p>@enderror
-                    <div class="mt-5 lg:hidden"><button type="submit" wire:loading.attr="disabled" wire:target="submit" class="btn--dark w-full disabled:opacity-50">Pay & confirm your place <span aria-hidden="true">→</span></button></div>
+
+                    @error('payment')
+                        <p role="alert" class="as-form__error-summary">{{ $message }}</p>
+                    @enderror
+
+                    <div>
+                        <button type="submit" wire:loading.attr="disabled" wire:target="submit" class="as-btn as-btn--primary as-btn--lg as-btn--block">
+                            <span wire:loading.remove wire:target="submit">Pay and confirm your place</span>
+                            <span wire:loading wire:target="submit">Starting secure payment…</span>
+                            <x-ui.icon name="arrow-right" :size="16" />
+                        </button>
+                    </div>
                 </form>
             </div>
 
-            <aside data-reveal data-reveal-delay="100">
-                <div class="checkout-summary">
-                    <img src="{{ $courseImage }}" alt="{{ $course?->title() }}" class="checkout-summary__image">
-                    <div class="checkout-summary__body">
-                        <p class="checkout-summary__label">Registration summary</p>
+            <aside data-reveal data-reveal-delay="80">
+                <div class="as-summary">
+                    @if ($courseImage)
+                        <img src="{{ $courseImage }}" alt="" class="as-summary__image">
+                    @endif
+                    <div class="as-summary__body">
+                        <p class="as-summary__label">Registration summary</p>
                         <h2>{{ $course?->title() }}</h2>
-                        <div class="checkout-summary__rows"><div><span>Date</span><strong>{{ $session->starts_at->format('d M Y') }}</strong></div><div><span>Time</span><strong>{{ $session->starts_at->format('g:i A') }} – {{ $session->ends_at?->format('g:i A') }}</strong></div><div><span>Format</span><strong>{{ \App\Support\OccurrenceBooking::modeLabel($session) }}</strong></div><div><span>Location</span><strong class="text-right">{{ \App\Support\OccurrenceBooking::location($session) }}</strong></div></div>
-                        <div class="checkout-summary__total"><span>RM {{ number_format((\App\Support\OccurrenceBooking::priceCents($session) ?? 0) / 100, 2) }} × {{ $pax }} {{ $pax === 1 ? 'participant' : 'participants' }}</span><strong>RM {{ number_format($this->total, 2) }}</strong></div>
-                        <button type="submit" form="checkout-form" wire:loading.attr="disabled" wire:target="submit" class="btn--lime mt-7 hidden w-full disabled:opacity-50 lg:inline-flex">Pay & confirm your place <span aria-hidden="true">→</span></button>
-                        <p class="mt-5 text-center text-xs leading-5 text-white/60">Secure payment via CHIP (FPX / card). By continuing, you agree to Asah’s AI training registration terms.</p>
+                        <div class="as-summary__rows">
+                            <div><span><x-ui.icon name="calendar" :size="14" /> Date</span><strong>{{ $session->starts_at->format('d M Y') }}</strong></div>
+                            <div><span><x-ui.icon name="clock" :size="14" /> Time</span><strong>{{ $session->starts_at->format('g:i A') }} – {{ $session->ends_at?->format('g:i A') }}</strong></div>
+                            <div><span><x-ui.icon name="monitor" :size="14" /> Format</span><strong>{{ \App\Support\OccurrenceBooking::modeLabel($session) }}</strong></div>
+                            <div><span><x-ui.icon name="map-pin" :size="14" /> Location</span><strong>{{ \App\Support\OccurrenceBooking::location($session) }}</strong></div>
+                        </div>
+                        <div class="as-summary__total">
+                            <span>RM {{ number_format((\App\Support\OccurrenceBooking::priceCents($session) ?? 0) / 100, 2) }} × {{ $pax }} {{ $pax === 1 ? 'participant' : 'participants' }}</span>
+                            <strong>RM {{ number_format($this->total, 2) }}</strong>
+                        </div>
+                        <button type="submit" form="checkout-form" wire:loading.attr="disabled" wire:target="submit" class="as-btn as-btn--primary as-btn--block">
+                            <span wire:loading.remove wire:target="submit">Pay and confirm your place</span>
+                            <span wire:loading wire:target="submit">Starting secure payment…</span>
+                            <x-ui.icon name="arrow-right" :size="16" />
+                        </button>
+                        <p class="as-summary__secure">Secure payment via CHIP (FPX / card). Payment details are handled by CHIP. Your registration is confirmed after payment.</p>
                     </div>
                 </div>
-                <a href="{{ route('courses.show', $session->event->slug) }}" wire:navigate class="arrow-link mt-5 w-full justify-center">← Change AI session</a>
+                <a href="{{ route('courses.show', $session->event->slug) }}" wire:navigate class="as-text-link as-mt-5">← Change AI session</a>
             </aside>
         </div>
-    </section>
+    </div>
 </div>

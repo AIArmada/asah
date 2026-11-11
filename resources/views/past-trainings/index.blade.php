@@ -1,67 +1,179 @@
 @extends('layouts.app')
 
 @section('content')
-    @php($storiesHero = asset('images/generated/asah-stories-hero-v2.webp'))
-    @php($eventItems = collect($events->items()))
-    @php($consentedQuotes = $eventItems->filter(fn ($event): bool => filled($event->testimonial_quote) && filled($event->testimonial_consent_at))->values())
+    @php
+        $eventItems = collect($events->items());
+        $featuredStory = $eventItems->first();
+        $featuredMedia = $featuredStory?->featuredMedia;
+        $hasRealFeaturedPhoto = $featuredMedia?->media_type === 'image';
+        $featuredImage = $hasRealFeaturedPhoto
+            ? route('past-trainings.media', [$featuredStory, $featuredMedia])
+            : ($featuredStory && config('asah.story_covers.'.$featuredStory->slug)
+                ? asset(config('asah.story_covers.'.$featuredStory->slug))
+                : null);
 
-    <section class="hero hero--page reference-hero reference-hero--stories">
-        <div class="hero__art" aria-hidden="true"><img src="{{ $storiesHero }}" alt=""></div>
-        <div class="container-shell hero__inner">
-            <div class="hero__content" data-reveal>
-                <p class="hero__eyebrow">Past AI stories</p>
-                <h1 class="hero__title">Proof that AI learning<br>can move beyond the <em>classroom.</em></h1>
-                <p class="hero__lead">Real rooms. Real people. Real progress. These are the stories of teams who gave curiosity a place to move — and found a more capable way forward.</p>
-                <p class="hero__reassurance">From public-sector agencies to growing teams, every story starts with a real challenge and ends with a clearer next move.</p>
-                <div class="hero__actions"><a href="#stories" class="btn--lime">Explore All Stories <span aria-hidden="true">↓</span></a><a href="{{ route('courses.index') }}" wire:navigate class="btn--outline">Find Your Training <span aria-hidden="true">→</span></a></div>
-                <p class="hero__micro">Real people <span>·</span> Real skills <span>·</span> A brighter tomorrow</p>
+        $heroMedia = $featuredStory?->media
+            ?->where('media_type', 'image')
+            ->values()
+            ->get(1) ?? $featuredMedia;
+        $hasRealHeroPhoto = $heroMedia?->media_type === 'image';
+        $heroImage = $hasRealHeroPhoto
+            ? route('past-trainings.media', [$featuredStory, $heroMedia])
+            : $featuredImage;
+        $remainingStories = $eventItems->skip(1);
+        $consentedQuotes = $eventItems->filter(fn ($event) => filled($event->testimonial_quote) && filled($event->testimonial_consent_at))->values();
+    @endphp
+
+    <section class="as-page-hero" aria-labelledby="stories-title">
+        <div class="as-container as-page-hero__inner">
+            <div class="as-page-hero__copy" data-reveal>
+                <p class="as-eyebrow">Real AI stories</p>
+                <h1 id="stories-title">Real people. Real questions. Progress worth sharing.</h1>
+                <p class="as-lead as-page-hero__lead">These are honest accounts of sessions we have delivered: the challenge people brought into the room, the work they did and what they carried back into their jobs.</p>
+                <div class="as-page-hero__actions">
+                    <a href="#stories" class="as-btn as-btn--primary as-btn--lg">Explore the stories <span aria-hidden="true">↓</span></a>
+                    <a href="{{ route('for-teams') }}" wire:navigate class="as-btn as-btn--secondary as-btn--lg">Bring ASAH to your team</a>
+                </div>
             </div>
-            <p class="hero__side-note">Real<br>people<br>real<br>progress<br><strong>More human possibilities.</strong></p>
+            <div class="as-page-hero__art as-stories-hero-art" data-reveal data-reveal-delay="80">
+                @if ($heroImage)
+                    <img src="{{ $heroImage }}" alt="{{ $hasRealHeroPhoto ? ($heroMedia->alt_text ?: $featuredStory->title) : '' }}" fetchpriority="high">
+                    @if ($hasRealHeroPhoto)
+                        <span class="as-stories-hero-art__stamp"><x-ui.icon name="shield-check" :size="15" /> Real session</span>
+                    @endif
+                @else
+                    <x-facets.six />
+                @endif
+            </div>
         </div>
     </section>
 
-    <section id="stories" class="past-training-page reference-light-section">
-        <div class="container-shell">
-            <div class="past-training-intro" data-reveal><div><p class="eyebrow eyebrow--orange">Stories that create a brighter tomorrow</p><h2 class="section-heading mt-4">Different organisations. Different challenges.<br><em>One thing in common: they chose to move.</em></h2></div><p>Every training is a new beginning — new skills, new ideas and new confidence to shape what is next.</p></div>
-
-            <div class="story-feature-grid">
-                @forelse ($eventItems->take(3) as $event)
-                    @php($eventMedia = $event->featuredMedia)
-                    @php($eventFallbackImage = match ($event->slug) {
-                        'ai-awakening' => asset('images/generated/asah-ai-awakening-hero-v4.webp'),
-                        'ai-brand-makeover-101' => asset('images/generated/asah-brand-makeover-hero-v4.webp'),
-                        default => asset('images/generated/asah-live-session-v4.webp'),
-                    })
-                    <a href="{{ route('past-trainings.show', $event) }}" class="story-feature-card" data-reveal data-reveal-delay="{{ $loop->index * 70 }}">
-                        <div class="story-feature-card__visual">
-                            @if ($eventMedia?->media_type === 'image')<img src="{{ route('past-trainings.media', [$event, $eventMedia]) }}" alt="{{ $eventMedia->alt_text ?: $event->title }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}">@else<img src="{{ $eventFallbackImage }}" alt="{{ $event->title }}" loading="lazy">@endif
-                            <span class="story-feature-card__number">{{ str_pad((string) ($loop->iteration), 2, '0', STR_PAD_LEFT) }}</span><span class="story-feature-card__type">{{ $event->organization ?: 'Asah in action' }}</span>
+    <section id="stories" class="as-section">
+        <div class="as-container">
+            @if ($featuredStory)
+                @php($featuredMedia = $featuredStory->featuredMedia)
+                <div class="as-stories-feature" data-reveal>
+                    <div class="as-stories-feature__media">
+                        @if ($featuredMedia?->media_type === 'image')
+                            <img src="{{ route('past-trainings.media', [$featuredStory, $featuredMedia]) }}" alt="{{ $featuredMedia->alt_text ?: $featuredStory->title }}" loading="lazy">
+                        @elseif (config('asah.story_covers.'.$featuredStory->slug))
+                            <img src="{{ asset(config('asah.story_covers.'.$featuredStory->slug)) }}" alt="" loading="lazy">
+                        @else
+                            <div class="as-card__facet-fallback" style="height: 100%;">
+                                <x-facets.six :labelled="false" />
+                            </div>
+                        @endif
+                    </div>
+                    <div class="as-stories-feature__body">
+                        <p class="as-eyebrow">Featured story</p>
+                        <h2>{{ $featuredStory->title }}</h2>
+                        <div class="as-feature-story__meta">
+                            @if ($featuredStory->organization)<span>{{ $featuredStory->organization }}</span>@endif
+                            @if ($featuredStory->date_label)<span>{{ $featuredStory->date_label }}</span>@endif
+                            @if ($featuredStory->format)<span>{{ $featuredStory->format }}</span>@endif
                         </div>
-                        <div class="story-feature-card__body"><p class="eyebrow">{{ $event->format ?: 'Real AI story' }}</p><h3>{{ $event->title }}</h3><p>{{ $event->summary ?: 'A practical learning journey that turned curiosity into a more capable next move.' }}</p><div class="story-feature-card__meta"><span>{{ $event->date_label }}</span><span>{{ $event->venue ?: 'Malaysia' }}</span></div><span class="story-feature-card__link">Read the story <span aria-hidden="true">→</span></span></div>
-                    </a>
-                @empty
-                    <div class="empty-state"><strong>The archive is growing.</strong><br>We are gathering stories, photos and outcomes from trainings already delivered.</div>
-                @endforelse
-            </div>
+                        @if ($featuredStory->summary)
+                            <p>{{ $featuredStory->summary }}</p>
+                        @endif
+                        <div class="as-mt-3">
+                            <a href="{{ route('past-trainings.show', $featuredStory) }}" wire:navigate class="as-btn as-btn--primary">Read the story <x-ui.icon name="arrow-right" :size="16" /></a>
+                        </div>
+                    </div>
+                </div>
+            @endif
 
-            @if ($eventItems->count() > 3)
-                <div class="story-editorial-heading" data-reveal><div><p class="eyebrow">More stories, more possibilities</p><h2 class="section-heading mt-4">A growing movement<br><em>across industries.</em></h2></div><p>From public sector to private organisations, these are more teams who chose to move forward with AI.</p></div>
-                <div class="story-editorial-grid">@foreach ($eventItems->skip(3) as $event)@php($eventFallbackImage = match ($event->slug) {
-                    'ai-awakening' => asset('images/generated/asah-ai-awakening-hero-v4.webp'),
-                    'ai-brand-makeover-101' => asset('images/generated/asah-brand-makeover-hero-v4.webp'),
-                    default => asset('images/generated/asah-live-session-v4.webp'),
-                })<a href="{{ route('past-trainings.show', $event) }}" class="story-editorial-card" data-reveal data-reveal-delay="{{ $loop->index * 60 }}"><div class="story-editorial-card__visual">@if ($event->featuredMedia?->media_type === 'image')<img src="{{ route('past-trainings.media', [$event, $event->featuredMedia]) }}" alt="{{ $event->featuredMedia->alt_text ?: $event->title }}" loading="lazy">@else<img src="{{ $eventFallbackImage }}" alt="{{ $event->title }}" loading="lazy">@endif</div><div class="story-editorial-card__body"><p class="eyebrow">{{ $event->organization ?: 'Asah' }}</p><h3>{{ $event->title }}</h3><div class="story-editorial-card__meta"><span>{{ $event->date_label }}</span><span>{{ $event->format ?: 'Training' }}</span></div><span class="story-feature-card__link">Read the story <span aria-hidden="true">→</span></span></div></a>@endforeach</div>
+            @if ($remainingStories->isNotEmpty())
+                <div class="as-section-head as-mt-8" data-reveal>
+                    <div>
+                        <p class="as-eyebrow">More from the archive</p>
+                        <h2>Different contexts. The same commitment to real practice.</h2>
+                    </div>
+                    <p class="as-section-head__intro">We publish a story only when we can describe the work honestly. There are no invented clients, quotes or outcome claims here.</p>
+                </div>
+
+                <div class="as-story-grid">
+                    @foreach ($remainingStories as $event)
+                        @php($media = $event->featuredMedia)
+                        @php($cover = $media?->media_type === 'image'
+                            ? route('past-trainings.media', [$event, $media])
+                            : (config('asah.story_covers.'.$event->slug) ? asset(config('asah.story_covers.'.$event->slug)) : null))
+                        <a href="{{ route('past-trainings.show', $event) }}" wire:navigate class="as-card as-card--link" data-reveal data-reveal-delay="{{ $loop->index * 50 }}">
+                            <div class="as-card__media">
+                                @if ($cover)
+                                    <img src="{{ $cover }}" alt="" loading="lazy">
+                                @else
+                                    <div class="as-card__facet-fallback">
+                                        <x-facets.six :labelled="false" />
+                                    </div>
+                                @endif
+                                @if ($event->organization)
+                                    <span class="as-card__tag">{{ $event->organization }}</span>
+                                @endif
+                            </div>
+                            <div class="as-card__body">
+                                <h3 class="as-card__title">{{ $event->title }}</h3>
+                                @if ($event->summary)
+                                    <p class="as-card__copy">{{ \Illuminate\Support\Str::limit($event->summary, 160) }}</p>
+                                @endif
+                                <div class="as-card__meta">
+                                    <span>{{ $event->date_label ?: 'Recent session' }}</span>
+                                    <span>{{ $event->format ?: 'Practical training' }}</span>
+                                </div>
+                                <span class="as-card__cta">Read the story <x-ui.icon name="arrow-right" :size="16" /></span>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            @endif
+
+            @if ($eventItems->isEmpty())
+                <div class="as-empty" data-reveal>
+                    <h3>The stories are being gathered.</h3>
+                    <p>We are documenting real sessions and the lessons people carried back into their work. In the meantime, see how the ASAH method works.</p>
+                    <div class="as-empty__actions">
+                        <a href="{{ route('why-asah') }}" wire:navigate class="as-btn as-btn--primary">Discover our approach</a>
+                    </div>
+                </div>
             @endif
 
             @if ($consentedQuotes->isNotEmpty())
-                <section class="story-proof-section" data-reveal><div class="story-proof-heading"><p class="eyebrow eyebrow--orange">Real feedback. A stronger tomorrow.</p><h2 class="section-heading mt-4">What participants <em>say.</em></h2></div><div class="story-proof-grid">@foreach ($consentedQuotes->take(3) as $event)<blockquote><span aria-hidden="true">“</span><p>{{ $event->testimonial_quote }}</p><footer>{{ $event->testimonial_name ?: 'Participant' }}@if ($event->testimonial_role), {{ $event->testimonial_role }}@endif</footer></blockquote>@endforeach</div></section>
-            @else
-                <section class="story-activity-section" data-reveal><div><p class="eyebrow eyebrow--orange">The work behind the stories</p><h2 class="section-heading mt-4">What moved in<br><em>these rooms?</em></h2><p class="section-copy mt-5">No two organisations begin in the same place. But the most useful sessions make space for the same things: honest questions, practical experiments and a shared next step.</p></div><div class="story-activity-grid"><article><span>01</span><h3>Questions became clearer.</h3><p>People named the work they wanted AI to improve.</p></article><article><span>02</span><h3>Ideas became practical.</h3><p>Teams tried tools against real tasks and constraints.</p></article><article><span>03</span><h3>Curiosity became action.</h3><p>Participants left with something useful to carry forward.</p></article></div></section>
+                <div class="as-mt-8" data-reveal>
+                    <p class="as-eyebrow">In their words</p>
+                    <h2>What participants chose to share.</h2>
+                    <div class="as-story-quotes as-mt-5">
+                        @foreach ($consentedQuotes->take(3) as $event)
+                            <blockquote>
+                                <p>“{{ $event->testimonial_quote }}”</p>
+                                <footer>
+                                    {{ $event->testimonial_name ?: 'Participant' }}@if ($event->testimonial_role), {{ $event->testimonial_role }}@endif
+                                    @if ($event->organization) · {{ $event->organization }}@endif
+                                </footer>
+                            </blockquote>
+                        @endforeach
+                    </div>
+                </div>
             @endif
 
-            @if ($events->hasPages())<div class="pagination">{{ $events->links() }}</div>@endif
+            @if ($events->hasPages())
+                <div class="as-pagination">
+                    {{ $events->links() }}
+                </div>
+            @endif
         </div>
     </section>
 
-    <section class="cta-band"><div class="container-shell cta-band__inner" data-reveal><div><p class="eyebrow eyebrow--lime">Your story could be next</p><h2 class="cta-band__title">Let’s create your AI <em>story.</em></h2><p class="cta-band__copy">Bring AI to your team — and turn curiosity into real progress.</p></div><div class="flex flex-wrap gap-3"><a href="{{ route('home') }}#contact" class="btn--lime">Start a Conversation <span aria-hidden="true">→</span></a><a href="{{ route('courses.index') }}" wire:navigate class="btn--outline">View All Training <span aria-hidden="true">→</span></a></div></div></section>
+    <section class="as-closing">
+        <div class="as-container as-closing__inner">
+            <div data-reveal>
+                <p class="as-eyebrow as-eyebrow--light">Your story could be next</p>
+                <h2>Let's create a useful learning story together.</h2>
+                <p class="as-closing__copy as-mt-5">Bring a real challenge, a team and a willingness to practise. We will build the session around the work that matters.</p>
+                <div class="as-closing__actions">
+                    <a href="{{ route('for-teams') }}" wire:navigate class="as-btn as-btn--light as-btn--lg">Start a conversation <x-ui.icon name="arrow-right" :size="16" /></a>
+                    <a href="{{ route('courses.index') }}" wire:navigate class="as-btn as-btn--outline-light as-btn--lg">View all training</a>
+                </div>
+            </div>
+            <x-brand.logo variant="reverse" alt="Asah" class="as-closing__mark" />
+        </div>
+    </section>
 @endsection

@@ -1,68 +1,199 @@
 @extends('layouts.app')
 
 @section('content')
-    @php($heroMedia = $event->featuredMedia)
-    @php($outcomes = is_array($event->outcomes) ? $event->outcomes : [])
-    @php($storyBackdrop = match (true) {
-        $event->organization === 'MATRADE' => asset('images/generated/asah-matrade-hero-v2.webp'),
-        $event->slug === 'ai-awakening' => asset('images/generated/asah-ai-awakening-hero-v4.webp'),
-        $event->slug === 'ai-brand-makeover-101' => asset('images/generated/asah-brand-makeover-hero-v4.webp'),
-        default => asset('images/generated/asah-live-session-v4.webp'),
-    })
-    @php($fallbackHero = asset('images/generated/asah-story-fallback-v1.webp'))
-    @php($storyTitle = $event->organization === 'MATRADE' ? ['From understanding AI to seeing', 'where it fits in the work.'] : ['From real questions to', 'a more possible next move.'])
+    @php
+        $heroMedia = $event->media->firstWhere('media_type', 'image');
+        $isIllustration = $heroMedia === null;
+        $coverImage = $heroMedia
+            ? route('past-trainings.media', [$event, $heroMedia])
+            : (config('asah.story_covers.'.$event->slug) ? asset(config('asah.story_covers.'.$event->slug)) : null);
+        $outcomes = is_array($event->outcomes) ? $event->outcomes : [];
+        $gallery = $event->media->where('media_type', 'image')->take(9);
+        $videos = $event->media->where('media_type', 'video')->filter(fn ($media): bool => $media->safe_external_url !== null);
+        $articleSchema = [
+            '@'.'context' => 'https://schema.org',
+            '@type' => 'Article',
+            'headline' => $event->title,
+            'description' => $event->summary,
+            'datePublished' => $event->event_date?->toDateString() ?? $event->created_at?->toDateString(),
+            'publisher' => [
+                '@type' => 'Organization',
+                'name' => 'Asah',
+                'url' => route('home'),
+            ],
+            'mainEntityOfPage' => route('past-trainings.show', $event),
+        ];
 
-    <section class="story-detail-hero story-detail-hero--immersive">
-        <div class="story-detail-hero__backdrop" aria-hidden="true"><img src="{{ $storyBackdrop }}" alt=""><span></span></div>
-        <div class="container-shell story-detail-hero__inner">
-            <a href="{{ route('past-trainings.index') }}" class="detail-hero__back">← All real AI stories</a>
-            <div class="story-detail-hero__content" data-reveal>
-                <div class="story-detail-hero__copy">
-                    <p class="eyebrow eyebrow--lime">Case study · {{ $event->organization ?: 'Asah in action' }}</p>
+        if ($coverImage) {
+            $articleSchema['image'] = $coverImage;
+        }
+    @endphp
+
+    @push('head')
+        <script type="application/ld+json">{!! json_encode($articleSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    @endpush
+
+    <section class="as-story-detail__hero">
+        <div class="as-container">
+            <nav class="as-breadcrumbs" aria-label="Breadcrumb">
+                <a href="{{ route('home') }}" wire:navigate>Home</a>
+                <span aria-hidden="true">/</span>
+                <a href="{{ route('past-trainings.index') }}" wire:navigate>Real AI Stories</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">{{ $event->title }}</span>
+            </nav>
+
+            <div class="as-story-detail__grid">
+                <div class="as-story-detail__copy" data-reveal>
+                    <p class="as-eyebrow as-eyebrow--light">{{ $event->organization ?: 'Real AI story' }}</p>
                     <h1>{{ $event->title }}</h1>
-                    <h2>{{ $storyTitle[0] }}<br><em>{{ $storyTitle[1] }}</em></h2>
-                    @if ($event->summary)<p class="story-detail-hero__summary">{{ $event->summary }}</p>@endif
-                    <div class="detail-hero__actions"><a href="#the-story" class="btn--lime">Read the Story <span aria-hidden="true">↓</span></a><a href="{{ route('courses.index') }}" wire:navigate class="btn--outline">Bring AI to Your Organisation <span aria-hidden="true">→</span></a></div>
-                    <div class="detail-hero__features"><span><strong>{{ $event->format ?: 'In-person' }}</strong>Learning format</span><span><strong>{{ $event->date_label ?: 'Real session' }}</strong>When it happened</span><span><strong>Practical</strong>Workplace focus</span></div>
+                    @if ($event->summary)
+                        <p class="as-lead as-mt-5">{{ $event->summary }}</p>
+                    @endif
+                    <div class="as-story-detail__meta">
+                        @if ($event->date_label)<span>{{ $event->date_label }}</span>@endif
+                        @if ($event->format)<span>{{ $event->format }}</span>@endif
+                        @if ($event->venue)<span>{{ $event->venue }}</span>@endif
+                    </div>
+                    <div class="as-page-hero__actions">
+                        <a href="#the-story" class="as-btn as-btn--light as-btn--lg">Read the story <span aria-hidden="true">↓</span></a>
+                        <a href="{{ route('for-teams') }}" wire:navigate class="as-btn as-btn--outline-light as-btn--lg">Bring ASAH to your organisation</a>
+                    </div>
                 </div>
-                <div class="story-detail-hero__visual">
-                    @if ($heroMedia?->media_type === 'image')<img src="{{ route('past-trainings.media', [$event, $heroMedia]) }}" alt="{{ $heroMedia->alt_text ?: $event->title }}">@else<img src="{{ $fallbackHero }}" alt="{{ $event->title }}">@endif
-                    <span class="story-detail-hero__visual-caption">People<br>Skills<br><strong>Real impact.</strong></span>
+
+                <div class="as-story-detail__media" data-reveal data-reveal-delay="80">
+                    @if ($coverImage)
+                        <img src="{{ $coverImage }}" alt="{{ $heroMedia ? ($heroMedia->alt_text ?: $event->title) : 'Editorial illustration for '.$event->title }}" fetchpriority="high">
+                        @if ($isIllustration)
+                            <span class="as-story-detail__caption">Editorial illustration</span>
+                        @endif
+                    @else
+                        <div class="as-card__facet-fallback" style="height: 100%;">
+                            <x-facets.six :labelled="false" />
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
     </section>
 
-    <section id="the-story" class="story-story reference-light-section">
-        <div class="container-shell story-story__layout" data-reveal>
-            <div class="story-story__headline"><p class="eyebrow eyebrow--orange">The story</p><h2 class="section-heading mt-4">A room full of<br><em>possibility.</em></h2><p class="story-story__pullquote">“AI is not about replacing people. But about empowering them to go further.”</p><small>— Asah Training Team</small></div>
-            <div class="story-story__copy">
-                @if ($event->audience)<p class="story-story__label">Who was in the room</p><p class="story-story__audience">{{ $event->audience }}</p>@endif
-                @if ($event->story)<div class="story-copy">{!! nl2br(e($event->story)) !!}</div>@endif
-                <div class="story-story__highlight"><strong>People.</strong><span>Skills.</span><em>Real impact.</em></div>
+    <section id="the-story" class="as-section">
+        <div class="as-container as-story-body">
+            <aside class="as-story-body__aside" data-reveal>
+                <span class="as-story-body__label">The context</span>
+                <h2>What happened in the room.</h2>
+                @if ($event->audience)
+                    <div>
+                        <span class="as-story-body__label">Who took part</span>
+                        <p class="as-prose as-mt-2">{{ $event->audience }}</p>
+                    </div>
+                @endif
+                @if ($event->venue)
+                    <div>
+                        <span class="as-story-body__label">Where</span>
+                        <p class="as-prose as-mt-2">{{ $event->venue }}</p>
+                    </div>
+                @endif
+                @if ($event->date_label)
+                    <div>
+                        <span class="as-story-body__label">When</span>
+                        <p class="as-prose as-mt-2">{{ $event->date_label }}</p>
+                    </div>
+                @endif
+            </aside>
+
+            <div data-reveal data-reveal-delay="70">
+                @if ($event->story)
+                    <div class="as-story-copy">{!! nl2br(e($event->story)) !!}</div>
+                @else
+                    <p class="as-prose">The full story for this session is being prepared. In the meantime, the outcomes and images below show what the work involved.</p>
+                @endif
             </div>
         </div>
     </section>
 
-    @if ($outcomes)
-        <section class="story-outcomes-section">
-            <div class="container-shell story-outcomes-layout" data-reveal><div><p class="eyebrow eyebrow--orange">Key outcomes</p><h2 class="section-heading mt-4">What moved<br><em>forward.</em></h2><p class="section-copy mt-5">The strongest sessions leave people with more than notes. They leave with a shared language, useful experiments and a clearer sense of what comes next.</p></div><ul class="story-outcomes-list">@foreach ($outcomes as $outcome)<li><span aria-hidden="true">✓</span><p>{{ $outcome }}</p></li>@endforeach</ul></div>
+    @if ($outcomes !== [])
+        <section class="as-section as-section--surface">
+            <div class="as-container as-story-outcomes">
+                <div data-reveal>
+                    <p class="as-eyebrow">What people carried forward</p>
+                    <h2>Observable learning, not invented impact.</h2>
+                    <p class="as-prose as-mt-5">These are the outcomes recorded for this session. They describe what participants experienced or worked on, not a guaranteed business result.</p>
+                </div>
+                <ul class="as-story-outcomes__list" data-reveal data-reveal-delay="70">
+                    @foreach ($outcomes as $outcome)
+                        <li>{{ is_array($outcome) ? ($outcome['outcome'] ?? '') : $outcome }}</li>
+                    @endforeach
+                </ul>
+            </div>
         </section>
     @endif
 
-    <section class="story-impact">
-        <div class="container-shell story-impact__inner" data-reveal><div><p class="eyebrow eyebrow--lime">Impact at a glance</p><h2>Real people.<br><em>Real progress.</em></h2></div><div class="story-impact__facts"><div class="story-impact__fact"><strong>People</strong><span>{{ $event->audience ? 'Different roles in one room' : 'Learning together' }}</span></div><div class="story-impact__fact"><strong>Practical</strong><span>{{ $event->format ?: 'Hands-on learning' }}</span></div><div class="story-impact__fact"><strong>{{ count($outcomes) ?: 'One' }}</strong><span>{{ count($outcomes) === 1 ? 'clear outcome carried forward' : 'outcomes carried forward' }}</span></div><div class="story-impact__fact"><strong>Next</strong><span>A more capable way of working</span></div></div></div>
-    </section>
-
     @if ($event->testimonial_quote && $event->testimonial_consent_at)
-        <section class="story-testimonial"><div class="container-shell" data-reveal><p class="eyebrow eyebrow--orange">What participants said</p><blockquote>“{{ $event->testimonial_quote }}”</blockquote>@if ($event->testimonial_name)<p class="story-testimonial__byline">{{ $event->testimonial_name }}@if ($event->testimonial_role), {{ $event->testimonial_role }}@endif @if ($event->testimonial_organization), {{ $event->testimonial_organization }}@endif</p>@endif</div></section>
-    @else
-        <section class="story-activities reference-light-section"><div class="container-shell story-activities__layout" data-reveal><div><p class="eyebrow eyebrow--orange">The moments that stay</p><h2 class="section-heading mt-4">Learning becomes real<br>when people <em>try it together.</em></h2></div><div class="story-activities__grid"><article><span>01</span><h3>Real questions</h3><p>People brought the work they wanted to make better.</p></article><article><span>02</span><h3>Shared practice</h3><p>Teams explored practical tools, examples and possibilities.</p></article><article><span>03</span><h3>One next move</h3><p>Everyone left with a clearer way to continue.</p></article></div></div></section>
+        <section class="as-section">
+            <div class="as-container as-container--reading" data-reveal>
+                <p class="as-eyebrow">In their words</p>
+                <blockquote class="as-quote">
+                    "{{ $event->testimonial_quote }}"
+                    <footer>
+                        {{ $event->testimonial_name ?: 'Participant' }}@if ($event->testimonial_role), {{ $event->testimonial_role }}@endif
+                        @if ($event->testimonial_organization) · {{ $event->testimonial_organization }}@endif
+                    </footer>
+                </blockquote>
+            </div>
+        </section>
     @endif
 
-    @if ($event->media->isNotEmpty())
-        <section class="story-gallery reference-light-section"><div class="container-shell" data-reveal><div class="story-gallery__header"><div><p class="eyebrow eyebrow--orange">The moments that stay</p><h2 class="section-heading mt-4">People. Learning.<br><em>Real impact.</em></h2></div><p>A glimpse into the energy, ideas and connections that made this session special.</p></div><div class="story-gallery-grid">@foreach ($event->media as $media)@if ($media->media_type === 'image')<figure class="story-gallery-item {{ $loop->first ? 'story-gallery-item--lead' : '' }}"><img src="{{ route('past-trainings.media', [$event, $media]) }}" alt="{{ $media->alt_text ?: $event->title }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}">@if ($media->caption)<figcaption>{{ $media->caption }}</figcaption>@endif</figure>@elseif ($media->safe_external_url)<a href="{{ $media->safe_external_url }}" target="_blank" rel="noopener noreferrer" class="story-video-card"><span class="story-video-card__play">▶</span><span><small>Watch the room</small><strong>{{ $media->caption ?: 'Event video' }}</strong></span></a>@endif @endforeach</div></div></section>
+    @if ($gallery->isNotEmpty())
+        <section class="as-section as-section--surface">
+            <div class="as-container">
+                <div class="as-section-head" data-reveal>
+                    <div>
+                        <p class="as-eyebrow">From the room</p>
+                        <h2>People, practice and the work in between.</h2>
+                    </div>
+                    <p class="as-section-head__intro">Photographs are published with permission. They show the session as it happened, not a staged representation of it.</p>
+                </div>
+                <div class="as-story-gallery">
+                    @foreach ($gallery as $media)
+                        <figure data-reveal data-reveal-delay="{{ $loop->index * 30 }}">
+                            <img src="{{ route('past-trainings.media', [$event, $media]) }}" alt="{{ $media->alt_text ?: $event->title }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}">
+                            @if ($media->caption)
+                                <figcaption>{{ $media->caption }}</figcaption>
+                            @endif
+                        </figure>
+                    @endforeach
+                </div>
+
+                @if ($videos->isNotEmpty())
+                    <div class="as-grid as-grid--3 as-mt-6">
+                        @foreach ($videos as $video)
+                            <a href="{{ $video->safe_external_url }}" target="_blank" rel="noopener noreferrer" class="as-video-card">
+                                <span class="as-video-card__play" aria-hidden="true">▶</span>
+                                <span>
+                                    <small>Watch</small>
+                                    <strong>{{ $video->caption ?: 'Session video' }}</strong>
+                                </span>
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </section>
     @endif
 
-    <section class="cta-band"><div class="container-shell cta-band__inner" data-reveal><div><p class="eyebrow eyebrow--lime">Your story could be next</p><h2 class="cta-band__title">Let’s create your AI <em>story.</em></h2><p class="cta-band__copy">Bring AI to your team — and turn curiosity into real progress.</p></div><div class="flex flex-wrap gap-3"><a href="{{ route('home') }}#contact" class="btn--lime">Start a Conversation <span aria-hidden="true">→</span></a><a href="{{ route('past-trainings.index') }}" class="btn--outline">View All Stories <span aria-hidden="true">→</span></a></div></div></section>
+    <section class="as-closing">
+        <div class="as-container as-closing__inner">
+            <div data-reveal>
+                <p class="as-eyebrow as-eyebrow--light">Your team could be next</p>
+                <h2>Bring a real challenge into a room built for practice.</h2>
+                <p class="as-closing__copy as-mt-5">Tell us what your people are trying to improve. We will shape a session around the work, not a generic slide deck.</p>
+                <div class="as-closing__actions">
+                    <a href="{{ route('for-teams') }}" wire:navigate class="as-btn as-btn--light as-btn--lg">Discuss team training <x-ui.icon name="arrow-right" :size="16" /></a>
+                    <a href="{{ route('past-trainings.index') }}" wire:navigate class="as-btn as-btn--outline-light as-btn--lg">Back to all stories</a>
+                </div>
+            </div>
+            <x-brand.logo variant="reverse" alt="Asah" class="as-closing__mark" />
+        </div>
+    </section>
 @endsection

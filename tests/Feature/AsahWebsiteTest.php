@@ -4,15 +4,19 @@ use AIArmada\Checkout\Models\CheckoutSession;
 use AIArmada\Chip\Testing\WebhookFactory;
 use AIArmada\Events\Models\Event;
 use AIArmada\Events\Models\EventRegistration;
-use AIArmada\Orders\Events\OrderPaid;
+use AIArmada\Orders\Events\OrderFulfillmentRequired;
 use AIArmada\Orders\Models\Order;
 use App\Livewire\Checkout;
+use App\Livewire\CourseCatalog;
+use App\Mail\TeamEnquiryReceived;
+use App\Models\TeamEnquiry;
 use App\Models\TrainingEvent;
 use App\Models\TrainingEventMedia;
 use App\Models\User;
 use Illuminate\Database\Eloquent\MassAssignmentException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
@@ -25,19 +29,22 @@ it('shows the essential AI training journey on the home page', function (): void
 
     $this->get('/')
         ->assertOk()
-        ->assertSee('AI untuk kerja harian')
         ->assertSee('Work better with AI.')
+        ->assertSee('Sharpen what you can do.')
+        ->assertSee('The work is changing.')
+        ->assertSee('Six colours. Many possibilities.')
+        ->assertSee('Start with intention')
+        ->assertSee('For individuals')
         ->assertSee('Upcoming sessions')
-        ->assertSee('Why Asah')
-        ->assertSee('Start with where you are.')
-        ->assertSee('Learn for your own work.')
-        ->assertSee('Do not just keep up with AI.')
+        ->assertSee('Why ASAH')
+        ->assertSee('A brighter tomorrow')
         ->assertSee(route('courses.show', $event->slug));
 });
 
 it('offers reflective prompts on the Why Asah page', function (): void {
     $this->get('/why-asah')
         ->assertOk()
+        ->assertSee('Asah means to sharpen.')
         ->assertSee('Start with a real question')
         ->assertSee('What keeps repeating?')
         ->assertSee('What would feel lighter?')
@@ -49,9 +56,98 @@ it('allows a visitor to browse the course catalog', function (): void {
 
     $this->get('/courses')
         ->assertOk()
-        ->assertSee('AI untuk kerja harian')
-        ->assertDontSee('What do you want AI to help you do?')
-        ->assertDontSee('Popular goals:');
+        ->assertSee('Practical AI training')
+        ->assertSee('What do you want AI to help you do?')
+        ->assertSee('Prompting');
+});
+
+it('shows a truthful empty state when no courses are published', function (): void {
+    $this->get('/courses')
+        ->assertOk()
+        ->assertSee('Your next skill is worth exploring.')
+        ->assertSee('Ask for guidance');
+});
+
+it('filters the course catalogue by level', function (): void {
+    $beginner = $this->createCourse(['level' => 'beginner', 'category' => 'AI Foundations']);
+    $beginner->update(['title' => 'Beginner Course']);
+
+    $intermediate = $this->createCourse([
+        'level' => 'intermediate',
+        'category' => 'Leadership',
+    ]);
+    $intermediate->update(['title' => 'Intermediate Course']);
+
+    Livewire::test(CourseCatalog::class)
+        ->set('level', 'Intermediate')
+        ->assertSee('Intermediate Course')
+        ->assertDontSee('Beginner Course');
+});
+
+it('renders the team training page with a working enquiry form', function (): void {
+    $this->get('/for-teams')
+        ->assertOk()
+        ->assertSee('Build an AI-capable team')
+        ->assertSee('Send enquiry')
+        ->assertSee('What work would you like the team to get better at?');
+});
+
+it('stores and emails a team training enquiry', function (): void {
+    Mail::fake();
+
+    $response = $this->post('/for-teams', [
+        'name' => 'Aina Rahman',
+        'email' => 'aina@example.com',
+        'organisation' => 'Contoh Sdn Bhd',
+        'team_size' => '16-40',
+        'work_challenge' => 'Our reports take too long and the quality is inconsistent across the team.',
+        'preferred_format' => 'in_person',
+        'timing' => 'First quarter next year',
+        'consent' => '1',
+    ]);
+
+    $response
+        ->assertRedirectContains('/for-teams?submitted=1')
+        ->assertSessionHas('enquiry_submitted');
+
+    $enquiry = TeamEnquiry::query()->firstOrFail();
+
+    expect($enquiry->name)->toBe('Aina Rahman')
+        ->and($enquiry->email)->toBe('aina@example.com')
+        ->and($enquiry->team_size)->toBe('16-40')
+        ->and($enquiry->consented_at)->not->toBeNull()
+        ->and($enquiry->status)->toBe('new');
+
+    Mail::assertSent(TeamEnquiryReceived::class);
+});
+
+it('validates a team training enquiry before storing it', function (): void {
+    $this->from('/for-teams')
+        ->post('/for-teams', [
+            'name' => '',
+            'email' => 'not-an-email',
+            'work_challenge' => 'Too short',
+        ])
+        ->assertRedirect('/for-teams')
+        ->assertSessionHasErrors(['name', 'email', 'work_challenge', 'consent']);
+
+    expect(TeamEnquiry::query()->count())->toBe(0);
+});
+
+it('explains how team enquiry data is handled', function (): void {
+    $this->get('/privacy')
+        ->assertOk()
+        ->assertSee('How we handle your information.')
+        ->assertSee('We do not sell personal information');
+});
+
+it('shows team enquiries in the admin panel', function (): void {
+    TeamEnquiry::factory()->create(['name' => 'Aina Rahman']);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get('/admin/team-enquiries')
+        ->assertOk()
+        ->assertSee('Aina Rahman');
 });
 
 it('restricts the admin panel to administrator accounts', function (): void {
@@ -126,7 +222,7 @@ it('presents the Data to Decisions with AI curriculum', function (): void {
         ->assertSee('1 day')
         ->assertSee('RM 997')
         ->assertSee('Building Trusted, AI-Ready Data')
-        ->assertSee('Identify opportunities, problems and priorities in the information you already have');
+        ->assertSee('Move from messy data to evidence and decisions');
 });
 
 it('presents the masterclass letter as a single-column sales page', function (): void {
@@ -153,9 +249,9 @@ it('presents the masterclass letter as a single-column sales page', function ():
 
     $this->get(route('courses.letter', 'ai-data-masterclass'))
         ->assertOk()
-        ->assertSee('You already have')
+        ->assertSee('You already have the data.')
         ->assertSee('You have plenty of data.')
-        ->assertSee('Eight practical modules. One powerful day.')
+        ->assertSee('practical module. One useful day.')
         ->assertSee('Good questions.')
         ->assertSee('RM 997')
         ->assertSee('Save My Seat');
@@ -202,10 +298,11 @@ it('presents AI Awakening as a practical seven-key course', function (): void {
     $this->get(route('courses.show', 'ai-awakening'))
         ->assertOk()
         ->assertSee('AI Awakening')
-        ->assertSee('Understand AI.')
-        ->assertSee('Seven keys to a clearer way forward.')
-        ->assertSee('The AI Navigation Map™')
-        ->assertSee('Register Your Interest');
+        ->assertSee('Think clearer, create faster and lead further with AI.')
+        ->assertSee('Model')
+        ->assertSee('Choose the right AI model for the job.')
+        ->assertSee('Leverage')
+        ->assertSee('Register your interest');
 });
 
 it('presents AI Brand Makeover 101 with its local visual playbook', function (): void {
@@ -236,9 +333,9 @@ it('presents AI Brand Makeover 101 with its local visual playbook', function ():
     $this->get(route('courses.show', 'ai-brand-makeover-101'))
         ->assertOk()
         ->assertSee('AI Brand Makeover 101')
-        ->assertSee('Make the brand clearer from the inside out.')
-        ->assertSee('The makeover journey')
-        ->assertSee('Scan the brand and see what is missing.')
+        ->assertSee('Brand course.')
+        ->assertSee('AI Brand Scan')
+        ->assertSee('Find the gaps.')
         ->assertSee('Brand-to-Growth');
 });
 
@@ -525,7 +622,7 @@ it('confirms registrations when a paid order completes', function (): void {
         'external_order_type' => Order::class,
     ]);
 
-    OrderPaid::dispatch($order, 'txn-test', 'chip');
+    OrderFulfillmentRequired::dispatch($order, 'txn-test', 'chip');
 
     expect($registration->fresh()->status::name())->toBe('confirmed');
 });

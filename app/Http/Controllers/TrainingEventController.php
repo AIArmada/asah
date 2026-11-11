@@ -24,7 +24,7 @@ class TrainingEventController extends Controller
             ->paginate(12);
 
         return view('past-trainings.index', compact('events'))
-            ->with('title', 'Past AI Trainings | Asah');
+            ->with('title', 'Real AI Stories | Asah');
     }
 
     public function show(TrainingEvent $event): View
@@ -36,7 +36,7 @@ class TrainingEventController extends Controller
         ]);
 
         return view('past-trainings.show', compact('event'))
-            ->with('title', $event->title.' | Past AI Training | Asah');
+            ->with('title', $event->title.' | Real AI Stories | Asah');
     }
 
     public function media(TrainingEvent $event, TrainingEventMedia $media): BinaryFileResponse|RedirectResponse

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\TeamEnquiryController;
 use App\Http\Controllers\TrainingController;
 use App\Http\Controllers\TrainingEventController;
 use App\Livewire\Checkout;
@@ -9,7 +10,15 @@ use App\Livewire\CourseShow;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [TrainingController::class, 'home'])->name('home');
-Route::view('/why-asah', 'why-asah', ['title' => 'Why Asah | AI Training | Asah'])->name('why-asah');
+Route::view('/privacy', 'privacy', [
+    'title' => 'Privacy | Asah',
+    'metaDescription' => 'How ASAH handles team training enquiry information, including what we collect, why we collect it and how to request deletion.',
+])->name('privacy');
+Route::get('/why-asah', [TrainingController::class, 'why'])->name('why-asah');
+Route::get('/for-teams', [TeamEnquiryController::class, 'index'])->name('for-teams');
+Route::post('/for-teams', [TeamEnquiryController::class, 'store'])
+    ->middleware('throttle:team-enquiry')
+    ->name('for-teams.store');
 Route::get('/courses', CourseCatalog::class)->name('courses.index');
 Route::get('/courses/{slug}', CourseShow::class)->name('courses.show');
 Route::get('/courses/{slug}/letter', CourseShow::class)->name('courses.letter');

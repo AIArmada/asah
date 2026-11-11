@@ -60,9 +60,49 @@ final readonly class EventPresenter
         return $this->meta('category');
     }
 
-    public function level(): string
+    public function level(): ?string
     {
-        return (string) ($this->meta('level') ?? 'beginner');
+        $level = $this->meta('level');
+
+        return is_string($level) && $level !== '' ? $level : null;
+    }
+
+    public function levelLabel(): string
+    {
+        return match ($this->level()) {
+            'intermediate' => 'Intermediate',
+            'advanced' => 'Advanced',
+            'beginner' => 'Beginner',
+            default => '',
+        };
+    }
+
+    public function imageUrl(): ?string
+    {
+        $path = config('asah.course_images.'.$this->slug());
+
+        if (is_string($path) && $path !== '') {
+            return asset($path);
+        }
+
+        return $this->heroImageUrl();
+    }
+
+    public function cardImageUrl(): ?string
+    {
+        $path = config('asah.course_images.'.$this->slug());
+
+        if (is_string($path) && $path !== '') {
+            $cardPath = preg_replace('/\.webp$/', '-card.webp', $path);
+
+            if (is_string($cardPath) && file_exists(public_path($cardPath))) {
+                return asset($cardPath);
+            }
+
+            return asset($path);
+        }
+
+        return $this->imageUrl();
     }
 
     public function shortDescription(): string
@@ -175,6 +215,8 @@ final readonly class EventPresenter
             'slug' => $this->slug(),
             'category' => $this->category(),
             'level' => $this->level(),
+            'level_label' => $this->levelLabel(),
+            'image_url' => $this->imageUrl(),
             'short_description' => $this->shortDescription(),
             'description' => $this->description(),
             'modules' => $this->modules(),
