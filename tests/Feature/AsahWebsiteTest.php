@@ -158,6 +158,57 @@ it('renders the focused ASAH hero, purposeful forge artwork and all four homepag
         ->toContain('prefers-reduced-motion');
 });
 
+it('provides an optional GSAP motion layer without changing ASAH page routes or puzzle controls', function (): void {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('data-asah-motion="hero"', false)
+        ->assertSee('as-hero__motion-glint')
+        ->assertSee('data-asah-forge')
+        ->assertSee('data-forge-facet')
+        ->assertSee('data-asah-motion="play-gallery"', false)
+        ->assertSee(route('play-lab.cube'))
+        ->assertSee(route('play-lab.prism'))
+        ->assertSee(route('play-lab.shadow'))
+        ->assertSee(route('play-lab.fold'));
+
+    $this->get(route('why-asah'))
+        ->assertOk()
+        ->assertSee('data-asah-motion="editorial-image"', false);
+
+    foreach (['prism', 'shadow', 'fold'] as $game) {
+        $this->get(route('play-lab.'.$game))
+            ->assertOk()
+            ->assertSee('id="success"', false)
+            ->assertSee('id="hintBtn"', false)
+            ->assertSee('id="nextBtn"', false);
+    }
+
+    $this->get(route('play-lab.cube'))
+        ->assertOk()
+        ->assertSee('id="overlay"', false)
+        ->assertSee('id="hintBtn"', false);
+
+    $package = json_decode(file_get_contents(base_path('package.json')), true, 512, JSON_THROW_ON_ERROR);
+    $lock = json_decode(file_get_contents(base_path('package-lock.json')), true, 512, JSON_THROW_ON_ERROR);
+
+    expect($package['dependencies']['gsap'])->toBe('^3.15.1')
+        ->and($lock['packages']['']['dependencies']['gsap'])->toBe('^3.15.1')
+        ->and($lock['packages']['node_modules/gsap']['version'])->toBe('3.15.1');
+
+    $source = file_get_contents(resource_path('js/asah-motion.js'));
+
+    expect($source)
+        ->toContain('gsap.context(')
+        ->toContain('ScrollTrigger')
+        ->toContain("prefers-reduced-motion: no-preference")
+        ->toContain('context.revert()')
+        ->toContain('asah:forge-state')
+        ->toContain('MutationObserver');
+
+    expect(file_get_contents(resource_path('css/app.css')))
+        ->toContain("@import './asah/motion.css';");
+});
+
 it('keeps internal art direction out of visitor-facing copy', function (): void {
     $this->get('/')
         ->assertOk()

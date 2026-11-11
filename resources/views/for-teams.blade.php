@@ -23,7 +23,7 @@
                     <a href="{{ route('past-trainings.index') }}" wire:navigate class="as-btn as-btn--secondary as-btn--lg">Read real stories</a>
                 </div>
             </div>
-            <div class="as-team-hero__media" data-reveal data-reveal-delay="80">
+            <div class="as-team-hero__media" data-reveal data-reveal-delay="80" data-asah-motion="editorial-image">
                 <img src="{{ asset('images/visuals/hero-teams.webp') }}" alt="Concept illustration of a team exploring colourful geometric ideas together during a collaborative workshop" width="1440" height="810" fetchpriority="high" decoding="async">
                 <span class="as-team-hero__art-note">Concept illustration</span>
             </div>

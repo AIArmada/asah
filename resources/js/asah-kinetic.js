@@ -54,6 +54,8 @@
     if (!align || !scatter || !status) return;
     const setAligned = value => {
       stage.dataset.state=value?'aligned':'scattered';
+      // Motion timeline listens to the state; native CSS remains the fallback.
+      stage.dispatchEvent(new CustomEvent('asah:forge-state', { detail: { aligned: value } }));
       align.textContent=value?'↶ Watch it again':'✦ Bring it together';
       status.textContent=value
         ? 'The fragments have found their form. Ready to look again?'

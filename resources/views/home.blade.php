@@ -37,11 +37,12 @@
                 @endif
             </div>
 
-            <div class="as-hero__art as-hero__art--illustrated as-hero__art--focused" data-reveal data-reveal-delay="80" data-asah-tilt>
+            <div class="as-hero__art as-hero__art--illustrated as-hero__art--focused" data-reveal data-reveal-delay="80" data-asah-tilt data-asah-motion="hero">
                 <figure class="as-hero__photo as-hero__photo--brand-art">
                     <img src="{{ asset('images/visuals/hero-precision.webp') }}"
                          alt="A precise six-colour faceted sculpture shaped like the letter A, intersected by a fine golden beam"
                          width="1440" height="810" fetchpriority="high" decoding="async">
+                    <span class="as-hero__motion-glint" aria-hidden="true"></span>
                 </figure>
             </div>
         </div>

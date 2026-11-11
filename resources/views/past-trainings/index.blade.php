@@ -35,7 +35,7 @@
                     <a href="{{ route('for-teams') }}" wire:navigate class="as-btn as-btn--secondary as-btn--lg">Bring ASAH to your team</a>
                 </div>
             </div>
-            <div class="as-page-hero__art as-stories-hero-art" data-reveal data-reveal-delay="80">
+            <div class="as-page-hero__art as-stories-hero-art" data-reveal data-reveal-delay="80" data-asah-motion="editorial-image">
                 @if ($heroImage)
                     <img src="{{ $heroImage }}" alt="{{ $hasRealHeroPhoto ? ($heroMedia->alt_text ?: $featuredStory->title) : '' }}" fetchpriority="high">
                     @if ($hasRealHeroPhoto)

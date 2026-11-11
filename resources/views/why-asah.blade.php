@@ -28,7 +28,7 @@
 
     <section class="as-why-artwork" aria-label="From fragments to a sharper perspective">
         <div class="as-container">
-            <figure class="as-why-artwork__figure" data-reveal>
+            <figure class="as-why-artwork__figure" data-reveal data-asah-motion="editorial-image">
                 <img src="{{ asset('images/visuals/hero-transformation.webp') }}" alt="Six-colour geometric pieces converging into a sharply defined illuminated form" width="1440" height="810" loading="lazy" decoding="async">
             </figure>
         </div>

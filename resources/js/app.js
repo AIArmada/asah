@@ -1,5 +1,33 @@
 import './asah-kinetic.js';
 
+// GSAP is split into a separate Vite chunk and fetched only on pages that need it.
+// The CSS/vanilla effects remain usable if that chunk cannot be loaded.
+let gsapMotionModule;
+let motionRequest = 0;
+const motionSelector = '[data-asah-motion], [data-asah-forge], [data-asah-playlab]';
+
+const initialiseMotion = () => {
+    const request = ++motionRequest;
+    if (!document.querySelector(motionSelector)) return;
+
+    gsapMotionModule ||= import('./asah-motion.js');
+
+    gsapMotionModule.then(({ mountMotion }) => {
+        if (request !== motionRequest || !document.querySelector(motionSelector)) return;
+        mountMotion();
+    }).catch((error) => {
+        // The main page and all puzzle mechanics remain usable on a failed chunk.
+        console.warn('Optional ASAH motion unavailable:', error);
+        gsapMotionModule = null;
+    });
+};
+
+document.addEventListener('livewire:navigating', () => {
+    ++motionRequest;
+    gsapMotionModule?.then(({ unmountMotion }) => unmountMotion()).catch(() => {});
+});
+
+
 const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 const initialiseReveal = () => {
@@ -110,6 +138,7 @@ const initialiseSiteExperience = () => {
     document.documentElement.classList.add('js-ready');
     initialiseMenu();
     initialiseReveal();
+    initialiseMotion();
 };
 
 document.addEventListener('DOMContentLoaded', initialiseSiteExperience);

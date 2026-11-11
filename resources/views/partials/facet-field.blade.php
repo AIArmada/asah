@@ -19,6 +19,12 @@
             <img class="as-forge-visual__image as-forge-visual__image--aligned"
                  src="{{ asset('images/visuals/hero-precision.webp') }}" alt=""
                  width="1440" height="810" loading="lazy" decoding="async">
+            <span class="as-forge-visual__facet as-forge-visual__facet--blue" data-forge-facet aria-hidden="true"></span>
+            <span class="as-forge-visual__facet as-forge-visual__facet--red" data-forge-facet aria-hidden="true"></span>
+            <span class="as-forge-visual__facet as-forge-visual__facet--orange" data-forge-facet aria-hidden="true"></span>
+            <span class="as-forge-visual__facet as-forge-visual__facet--yellow" data-forge-facet aria-hidden="true"></span>
+            <span class="as-forge-visual__facet as-forge-visual__facet--green" data-forge-facet aria-hidden="true"></span>
+            <span class="as-forge-visual__facet as-forge-visual__facet--white" data-forge-facet aria-hidden="true"></span>
             <span class="as-forge-visual__gold-sweep" aria-hidden="true"></span>
         </div>
     </div>

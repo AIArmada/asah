@@ -8,6 +8,7 @@
 @import './asah/precision-play.css';
 @import './asah/visual-assets.css';
 @import './asah/home-refinement.css';
+@import './asah/motion.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

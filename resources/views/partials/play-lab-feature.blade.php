@@ -11,7 +11,7 @@
                 <a class="as-playlab-feature__all" href="{{ route('play-lab') }}">Explore all four games <span aria-hidden="true">↗</span></a>
             </div>
         </div>
-        <div class="as-playlab-feature__gallery" data-reveal data-reveal-delay="70">
+        <div class="as-playlab-feature__gallery" data-asah-motion="play-gallery">
                 <a class="as-playlab-feature__game as-playlab-feature__game--blue as-playlab-feature__game--featured"
                    href="{{ route('play-lab.cube') }}" aria-label="Play Cube Shift">
                     <img class="as-playlab-feature__game-art"
