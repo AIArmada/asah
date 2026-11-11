@@ -24,7 +24,8 @@
                 </div>
             </div>
             <div class="as-team-hero__media" data-reveal data-reveal-delay="80">
-                <img src="{{ asset('images/generated/asah-team-training-v5.webp') }}" alt="Illustrative photograph of a team collaborating during a practical AI training session" fetchpriority="high">
+                <img src="{{ asset('images/visuals/hero-teams.webp') }}" alt="Concept illustration of a team exploring colourful geometric ideas together during a collaborative workshop" width="1440" height="810" fetchpriority="high" decoding="async">
+                <span class="as-team-hero__art-note">Concept illustration</span>
             </div>
         </div>
     </section>

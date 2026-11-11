@@ -39,8 +39,12 @@
 
             <div class="as-hero__art" data-reveal data-reveal-delay="80" data-asah-tilt>
                 <span class="as-hero__slash" aria-hidden="true"></span>
-                <figure class="as-hero__photo">
-                    <img src="{{ $workshopImage }}" alt="Illustrative photograph of participants working with a facilitator during a practical AI training session" fetchpriority="high">
+                <figure class="as-hero__photo as-hero__photo--brand-art">
+                    <img src="{{ asset('images/visuals/hero-precision.webp') }}" alt="Six-colour faceted geometric sculpture crossed by a fine golden sharpening light" width="1440" height="810" fetchpriority="high" decoding="async">
+                </figure>
+                <figure class="as-hero__people">
+                    <img src="{{ $workshopImage }}" alt="Illustration of participants practising with an AI training facilitator" loading="lazy" decoding="async">
+                    <figcaption>PEOPLE × PRACTICE</figcaption>
                 </figure>
                 <x-brand.logo variant="mark" alt="" class="as-hero__mark" aria-hidden="true" />
                 <span class="as-hero__badge"><small>People × AI</small>A brighter tomorrow.</span>

@@ -168,7 +168,7 @@
                     @endforeach
                 </div>
             @elseif ($allCourses->isEmpty())
-                <div class="as-empty" data-reveal>
+                <div class="as-empty as-empty--course-art" data-reveal>
                     <h3>Your next skill is worth exploring.</h3>
                     <p>We are preparing our next set of practical AI programmes. Tell us what kind of work you would like to improve and we will help you find a sensible starting point.</p>
                     <div class="as-empty__actions">

@@ -127,7 +127,7 @@
             @endif
 
             @if ($eventItems->isEmpty())
-                <div class="as-empty" data-reveal>
+                <div class="as-empty as-empty--story-art" data-reveal>
                     <h3>The stories are being gathered.</h3>
                     <p>We are documenting real sessions and the lessons people carried back into their work. In the meantime, see how the ASAH method works.</p>
                     <div class="as-empty__actions">

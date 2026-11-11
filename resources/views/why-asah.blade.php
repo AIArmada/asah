@@ -26,6 +26,15 @@
         </div>
     </section>
 
+    <section class="as-why-artwork" aria-label="From fragments to a sharper perspective">
+        <div class="as-container">
+            <figure class="as-why-artwork__figure" data-reveal>
+                <img src="{{ asset('images/visuals/hero-transformation.webp') }}" alt="Six-colour geometric pieces converging into a sharply defined illuminated form" width="1440" height="810" loading="lazy" decoding="async">
+                <figcaption><small>THE ASAH IDEA / 01</small><strong>Different pieces.<br>One clearer direction.</strong></figcaption>
+            </figure>
+        </div>
+    </section>
+
     <section class="as-section" aria-labelledby="name-title">
         <div class="as-container as-name-section">
             <div class="as-name-section__mark" data-reveal data-asah-tilt>

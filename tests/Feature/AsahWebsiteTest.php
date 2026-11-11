@@ -61,6 +61,50 @@ it('uses the six-colour kinetic ASAH identity without replacing its substantive 
         ->assertSee('data-asah-tilt');
 });
 
+it('references the generated WebP assets from actual ASAH page views', function (): void {
+    $images = [
+        'hero-precision.webp',
+        'hero-transformation.webp',
+        'hero-teams.webp',
+        'game-cube.webp',
+        'game-prism.webp',
+        'game-shadow.webp',
+        'game-fold.webp',
+    ];
+
+    foreach ($images as $image) {
+        $file = public_path('images/visuals/'.$image);
+
+        expect(is_file($file))->toBeTrue();
+        expect(filesize($file))->toBeGreaterThan(1000);
+    }
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('images/visuals/hero-precision.webp')
+        ->assertSee('PEOPLE × PRACTICE')
+        ->assertSee('Illustration of participants practising');
+
+    $this->get(route('why-asah'))
+        ->assertOk()
+        ->assertSee('images/visuals/hero-transformation.webp');
+
+    $this->get(route('for-teams'))
+        ->assertOk()
+        ->assertSee('images/visuals/hero-teams.webp')
+        ->assertSee('Concept illustration');
+
+    $this->get(route('past-trainings.index'))
+        ->assertOk();
+
+    $this->get(route('play-lab'))
+        ->assertOk()
+        ->assertSee('images/visuals/game-cube.webp')
+        ->assertSee('images/visuals/game-prism.webp')
+        ->assertSee('images/visuals/game-shadow.webp')
+        ->assertSee('images/visuals/game-fold.webp');
+});
+
 it('offers reflective prompts on the Why Asah page', function (): void {
     $this->get('/why-asah')
         ->assertOk()

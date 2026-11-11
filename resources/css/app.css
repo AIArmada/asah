@@ -6,6 +6,7 @@
 @import './asah/play-lab-feature.css';
 @import './asah/play-lab-pages.css';
 @import './asah/precision-play.css';
+@import './asah/visual-assets.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
