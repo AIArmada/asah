@@ -39,6 +39,10 @@ function mountHero(root) {
     const edge = hero.querySelector('.as-hero__motion-glint');
     const compact = window.matchMedia('(max-width: 720px)').matches;
 
+    // The portrait image is a mobile background, not an entering card.
+    // Leave it visible from first paint; only the desktop illustration animates.
+    if (compact) return;
+
     if (image) {
         gsap.fromTo(image,
             { scale: compact ? 1.014 : 1.065, xPercent: compact ? 0 : 1.7 },

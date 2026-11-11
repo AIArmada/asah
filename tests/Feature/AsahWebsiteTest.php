@@ -105,18 +105,18 @@ it('references the generated WebP assets from actual ASAH page views', function 
         ->assertSee('images/visuals/game-fold.webp');
 });
 
-it('uses the portrait artwork as a legible mobile hero background without duplicating content', function (): void {
+it('keeps the mobile hero artwork behind readable copy and preserves early CTAs', function (): void {
     $image = public_path('images/visuals/hero-mobile.webp');
+
     expect(is_file($image))->toBeTrue()
         ->and(filesize($image))->toBeGreaterThan(10000);
 
-    $response = $this->get('/');
-    $response->assertOk()
+    $this->get('/')
+        ->assertOk()
         ->assertSee('as-hero__inner--adaptive')
         ->assertSee('as-hero__heading')
         ->assertSee('as-hero__support')
         ->assertSee('as-hero__art--focused')
-        ->assertSee('as-hero__lead--desktop')
         ->assertSee('as-hero__lead--mobile')
         ->assertSee('media="(max-width: 720px)"', false)
         ->assertSee('images/visuals/hero-mobile.webp')
@@ -127,16 +127,22 @@ it('uses the portrait artwork as a legible mobile hero background without duplic
     $css = file_get_contents(resource_path('css/asah/mobile-hero.css'));
     expect($css)
         ->toContain('@media (max-width: 720px)')
-        ->toContain('.as-hero__copy { display: contents; }')
+        ->toContain('.as-hero__copy {')
+        ->toContain('display: flex')
+        ->toContain('.as-hero__art.as-hero__art--focused {')
         ->toContain('position: absolute')
         ->toContain('pointer-events: none')
         ->toContain('object-fit: contain')
         ->toContain('background: linear-gradient(')
-        ->toContain('z-index: 2')
-        ->toContain('prefers-reduced-motion');
+        ->toContain('margin-top: clamp(122px, 39vw, 192px)')
+        ->toContain('prefers-reduced-motion')
+        ->not->toContain('display: contents');
 
     expect(file_get_contents(resource_path('css/app.css')))
         ->toContain("@import './asah/mobile-hero.css';");
+
+    expect(file_get_contents(resource_path('js/asah-motion.js')))
+        ->toContain('if (compact) return;');
 });
 
 it('offers reflective prompts on the Why Asah page', function (): void {

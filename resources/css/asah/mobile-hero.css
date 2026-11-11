@@ -1,8 +1,9 @@
-/* Mobile homepage hero — one integrated composition, not a stacked photo card.
-   The existing <picture> supplies the portrait image behind the real heading
-   and CTAs; no duplicate background URL or extra network request. */
-.as-hero__lead--mobile { display: none; }
-
+/* ASAH — mobile homepage artwork is a genuine backdrop, not a stacked image.
+   Keep the existing responsive <picture>: the portrait image is loaded once,
+   behind the live H1, short benefit copy and normal Laravel CTA links. */
+.as-hero__lead--mobile {
+    display: none;
+}
 .as-hero__photo--brand-art picture {
     display: block;
     width: 100%;
@@ -13,12 +14,12 @@
     .as-hero {
         position: relative;
         isolation: isolate;
-        overflow: hidden;
-        padding-block: clamp(20px, 5vw, 32px) clamp(36px, 7vw, 58px);
-        background: linear-gradient(180deg, #ffffff 0%, #f4f5fe 48%, #ffffff 100%);
+        overflow: clip;
+        padding-block: clamp(16px, 4vw, 25px) clamp(28px, 6vw, 44px);
+        background: #fff;
     }
 
-    /* Remove the desktop's patterned overlay: the artwork IS the background. */
+    /* Never put a competing pattern over the portrait artwork. */
     .as-hero::before {
         display: none;
     }
@@ -26,91 +27,106 @@
     .as-hero > .as-hero__inner.as-hero__inner--adaptive {
         position: relative;
         z-index: 1;
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0;
+        display: block;
+        min-width: 0;
+        width: 100%;
     }
 
-    /* Preserve a single H1, one pair of CTA links and natural DOM reading order. */
-    .as-hero__inner--adaptive .as-hero__copy { display: contents; }
+    /* Keep the semantic copy wrapper. display:contents is unnecessary
+       for an absolute background and caused fragile iOS layout behaviour. */
+    .as-hero__inner--adaptive .as-hero__copy {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        width: 100%;
+    }
 
     .as-hero__heading {
         position: relative;
         z-index: 2;
-        order: 1;
         min-width: 0;
-        padding-top: 2px;
+        width: 100%;
     }
 
     .as-hero__heading .as-eyebrow {
-        margin-bottom: 11px;
-        font-size: clamp(9px, 2.45vw, 11px);
-        letter-spacing: .12em;
+        margin-bottom: 9px;
+        font-size: clamp(9px, 2.5vw, 11px);
+        letter-spacing: .11em;
+        line-height: 1.4;
     }
 
     .as-hero__copy h1 {
-        max-width: 14ch;
+        max-width: min(100%, 15ch);
         margin: 0;
-        font-size: clamp(35px, 9.4vw, 57px);
-        line-height: .99;
-        letter-spacing: -.06em;
+        font-size: clamp(31px, 8.7vw, 52px);
+        line-height: 1.015;
+        letter-spacing: -.055em;
+        overflow-wrap: normal;
+        text-wrap: balance;
     }
 
     .as-hero__subline {
         display: block;
-        max-width: 19ch;
+        max-width: 100%;
         margin-top: 8px;
-        font-size: .59em;
-        line-height: 1.08;
+        font-size: .62em;
+        line-height: 1.11;
         letter-spacing: -.035em;
     }
 
     .as-hero__subline::after {
-        width: 95px;
+        width: 80px;
         height: 3px;
-        margin-top: 13px;
+        margin-top: 11px;
     }
 
-    /* The image is a full-width background layer inside the hero itself.
-       Scale by width, never cover-crop: both sides of the sculptural A stay visible.
-       The original desktop photo composition is unchanged above 720px. */
+    /* The image is removed entirely from the mobile layout flow.
+       A full-bleed background layer sits behind BOTH headline and actions. */
     .as-hero__art.as-hero__art--focused {
         position: absolute;
         z-index: 0;
         inset: 0;
-        order: 2;
+        display: block;
         width: 100%;
         max-width: none;
         height: 100%;
         min-height: 0;
         margin: 0;
+        padding: 0;
         border: 0;
         box-shadow: none;
-        perspective: none;
+        overflow: hidden;
         pointer-events: none;
         transform: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        perspective: none;
     }
 
-    .as-hero__art--focused::before { display: none; }
+    .as-hero__art--focused::before {
+        display: none;
+    }
 
     .as-hero__art--focused .as-hero__photo--brand-art,
     .as-hero__art--illustrated.as-hero__art--focused .as-hero__photo--brand-art {
         position: absolute;
-        top: clamp(134px, 33vw, 182px);
+        top: clamp(46px, 13vw, 95px);
         right: 0;
         bottom: auto;
         left: 0;
+        display: block;
         width: 100%;
         height: auto;
         margin: 0;
         padding: 0;
-        overflow: visible;
         border: 0;
-        border-radius: 0;
         background: transparent;
         clip-path: none;
+        border-radius: 0;
         box-shadow: none;
+        overflow: visible;
     }
 
     .as-hero__art--focused .as-hero__photo--brand-art picture {
@@ -121,12 +137,12 @@
 
     .as-hero__art--focused .as-hero__photo--brand-art picture img {
         display: block;
-        width: min(100%, 560px);
+        width: min(100%, 620px);
+        max-width: 100%;
         height: auto;
         margin-inline: auto;
         object-fit: contain;
-        object-position: 50% 50%;
-        max-width: 100%;
+        object-position: center;
         transform: none;
     }
 
@@ -135,7 +151,8 @@
         display: none;
     }
 
-    /* Readability fades are applied over the ART only, never over live text. */
+    /* Fade ONLY the background artwork, never the foreground content.
+       Top holds the heading contrast; lower fade keeps CTA copy legible. */
     .as-hero__art.as-hero__art--focused::after {
         position: absolute;
         z-index: 3;
@@ -144,42 +161,43 @@
         pointer-events: none;
         background: linear-gradient(
             to bottom,
-            rgb(255 255 255 / 96%) 0%,
-            rgb(255 255 255 / 79%) 15%,
-            rgb(255 255 255 / 0%) 33%,
-            rgb(255 255 255 / 0%) 58%,
-            rgb(255 255 255 / 52%) 73%,
-            #ffffff 92%
+            #fff 0%,
+            rgb(255 255 255 / 87%) 12%,
+            rgb(255 255 255 / 8%) 31%,
+            rgb(255 255 255 / 5%) 44%,
+            rgb(255 255 255 / 82%) 67%,
+            #fff 87%
         );
     }
 
-    /* After the large visual pause, the benefit and actions sit above its
-       faded base. They are part of the same hero, not a separate image card. */
+    /* Short visual breathing room; avoid the old 330–540px empty spacer
+       that pushed the primary CTA below the first phone viewport. */
     .as-hero__support {
         position: relative;
         z-index: 2;
-        order: 3;
         min-width: 0;
-        margin-top: clamp(330px, 96vw, 540px);
+        width: 100%;
+        margin-top: clamp(122px, 39vw, 192px);
     }
 
-    .as-hero__support .as-hero__lead--desktop { display: none; }
+    .as-hero__support .as-hero__lead--desktop {
+        display: none;
+    }
 
     .as-hero__support .as-hero__lead--mobile {
         display: block;
         max-width: 46ch;
-        margin-top: 0;
-        color: #334563;
-        font-size: clamp(14px, 3.55vw, 16px);
+        margin: 0;
+        color: #283e60;
+        font-size: clamp(13px, 3.65vw, 16px);
         line-height: 1.52;
-        text-shadow: 0 1px 1px rgb(255 255 255 / 25%);
     }
 
     .as-hero__actions {
         display: flex;
         flex-direction: column;
         gap: 9px;
-        margin-top: 17px;
+        margin-top: 14px;
     }
 
     .as-hero__actions .as-btn {
@@ -194,19 +212,38 @@
     }
 
     .as-hero__micro {
-        gap: 4px 9px;
-        margin-top: 17px;
-        font-size: .67rem;
-        letter-spacing: .035em;
+        gap: 4px 8px;
+        margin-top: 15px;
+        font-size: .64rem;
+        letter-spacing: .025em;
     }
 
-    .as-hero__proof { margin-top: 16px; }
+    .as-hero__proof {
+        margin-top: 13px;
+    }
+
+    /* Never hide the hero image while waiting for intersection observers.
+       A first impression must not depend on animation JavaScript. */
+    .as-hero__art[data-reveal],
+    .as-hero__art[data-reveal].is-reveal-pending {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
 }
 
 @media (max-width: 359px) {
-    .as-hero__copy h1 { font-size: 34px; }
-    .as-hero__support { margin-top: 330px; }
-    .as-hero__micro { font-size: .61rem; }
+    .as-hero__copy h1 {
+        font-size: 31px;
+    }
+
+    .as-hero__support {
+        margin-top: 124px;
+    }
+
+    .as-hero__micro {
+        font-size: .6rem;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
