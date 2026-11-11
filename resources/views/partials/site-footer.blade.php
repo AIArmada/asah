@@ -22,7 +22,7 @@
                 <div class="as-footer__links">
                     <a href="{{ route('why-asah') }}" @unless(request()->routeIs('play-lab*')) wire:navigate @endunless>Why ASAH</a>
                     <a href="{{ route('past-trainings.index') }}" @unless(request()->routeIs('play-lab*')) wire:navigate @endunless>Real AI Stories</a>
-                    <a href="{{ route('play-lab') }}">Play Lab · Four puzzles</a>
+                    <a href="{{ route('play-lab') }}">Play Lab</a>
                     <a href="{{ route('for-teams') }}#enquiry" @unless(request()->routeIs('play-lab*')) wire:navigate @endunless>Ask about training</a>
                 </div>
             </div>

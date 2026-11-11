@@ -118,8 +118,8 @@
         <div class="as-container as-manifesto">
             <div data-reveal>
                 <p class="as-eyebrow">What a session might address</p>
-                <h2 id="team-scope-title">Illustrative areas, confirmed with you.</h2>
-                <p class="as-prose as-mt-5">These are examples of the work a tailored session might explore. They are not fixed packages, and we will only promise scope that fits your context.</p>
+                <h2 id="team-scope-title">What your team can work on.</h2>
+                <p class="as-prose as-mt-5">We choose exercises around your team's work, priorities and experience.</p>
                 <div class="as-team-scope as-mt-5">
                     <span>Communications</span>
                     <span>Research</span>
@@ -313,7 +313,7 @@
             <div data-reveal>
                 <p class="as-eyebrow">Practical questions</p>
                 <h2 id="team-faq-title">How a team session comes together.</h2>
-                <p class="as-prose as-mt-5">We will not promise a timeline, a price or a scope before we understand the work. A short conversation usually makes the next step clear.</p>
+                <p class="as-prose as-mt-5">We start by understanding your team, goals and schedule, then agree on the next step.</p>
             </div>
             <div class="as-faq" data-reveal data-reveal-delay="60">
                 <details open>

@@ -88,7 +88,7 @@
                         <p class="as-eyebrow">More from the archive</p>
                         <h2>Different contexts. The same commitment to real practice.</h2>
                     </div>
-                    <p class="as-section-head__intro">We publish a story only when we can describe the work honestly. There are no invented clients, quotes or outcome claims here.</p>
+                    <p class="as-section-head__intro">Explore the questions, exercises and lessons behind each session.</p>
                 </div>
 
                 <div class="as-story-grid">

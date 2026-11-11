@@ -3,12 +3,11 @@
     <div class="as-container">
         <div class="as-playlab-feature__intro" data-reveal>
             <div>
-                <p class="as-playlab-feature__eyebrow"><span class="as-playlab-feature__spark" aria-hidden="true"></span> ASAH PLAY LAB / OPEN TO EVERYONE</p>
+                <p class="as-playlab-feature__eyebrow"><span class="as-playlab-feature__spark" aria-hidden="true"></span> PLAY LAB</p>
                 <h2 id="as-playlab-title">Some skills are better<br><em>played than explained.</em></h2>
             </div>
             <div class="as-playlab-feature__summary">
-                <p>Four little worlds you can touch, twist and explore. No lessons or lectures. Just that irresistible feeling when a puzzle finally makes sense.</p>
-                <p>Come for curiosity. Stay for one more try.</p>
+                <p>Twist a cube, guide a beam of light, match a shadow or fold a new dimension. Pick a puzzle and see how far you get.</p>
                 <a class="as-playlab-feature__all" href="{{ route('play-lab') }}">Explore all four games <span aria-hidden="true">↗</span></a>
             </div>
         </div>
@@ -64,7 +63,7 @@
         </div>
         <p class="as-playlab-feature__foot">
             <span data-asah-lab-progress>Pick a puzzle. Your progress stays on this device.</span>
-            <span>Four real puzzles · No account needed · Just play</span>
+            <span>No account needed</span>
         </p>
     </div>
 </section>

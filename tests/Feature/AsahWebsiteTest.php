@@ -32,7 +32,7 @@ it('shows the essential AI training journey on the home page', function (): void
         ->assertSee('Work better with AI.')
         ->assertSee('Sharpen what you can do.')
         ->assertSee('The work is changing.')
-        ->assertSee('Six colours. Many possibilities.')
+        ->assertSee('The skills behind better work.')
         ->assertSee('Start with intention')
         ->assertSee('For individuals')
         ->assertSee('Upcoming sessions')
@@ -44,10 +44,10 @@ it('shows the essential AI training journey on the home page', function (): void
 it('uses the six-colour kinetic ASAH identity without replacing its substantive content', function (): void {
     $this->get('/')
         ->assertOk()
-        ->assertSee('THE ASAH EFFECT')
+        ->assertSee('Nothing clicks.')
         ->assertSee('data-asah-forge')
         ->assertSee('Bring it together')
-        ->assertSee('Shuffle the pieces')
+        ->assertSee('See the fragments')
         ->assertSee('data-asah-tilt')
         ->assertSee(route('play-lab'));
 
@@ -130,7 +130,7 @@ it('renders the focused ASAH hero, purposeful forge artwork and all four homepag
         ->assertOk()
         ->assertSee('as-hero__art--illustrated')
         ->assertSee('as-hero__art--focused')
-        ->assertSee('Six colours. Many perspectives. One sharper edge.')
+        ->assertDontSee('THE SHARPENED EDGE')
         ->assertSee('as-forge-visual--cinematic')
         ->assertSee('as-forge-visual__image--fragments')
         ->assertSee('as-forge-visual__image--aligned')
@@ -156,6 +156,30 @@ it('renders the focused ASAH hero, purposeful forge artwork and all four homepag
         ->toContain('.as-forge-visual--cinematic')
         ->toContain('@media (max-width: 650px)')
         ->toContain('prefers-reduced-motion');
+});
+
+it('keeps internal art direction out of visitor-facing copy', function (): void {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('The skills behind better work.')
+        ->assertSee('Nothing clicks.')
+        ->assertDontSee('THE SHARPENED EDGE')
+        ->assertDontSee('PRECISION × PLAY')
+        ->assertDontSee('Why six facets')
+        ->assertDontSee('not a product catalogue')
+        ->assertDontSee('editorial model')
+        ->assertDontSee("Rubik's Cube brand");
+
+    $this->get(route('why-asah'))
+        ->assertOk()
+        ->assertSee('Asah means to sharpen.')
+        ->assertDontSee('THE ASAH IDEA / 01')
+        ->assertDontSee('we are not affiliated');
+
+    $this->get(route('play-lab'))
+        ->assertOk()
+        ->assertDontSee('genuine, repeatable puzzle mechanics')
+        ->assertDontSee('Shadow forms / Nets');
 });
 
 it('serves Play Lab and all four games inside the regular ASAH website', function (): void {
@@ -218,7 +242,7 @@ it('redirects historical Play Lab URLs to native Laravel routes', function (): v
     $this->get('/')
         ->assertOk()
         ->assertSee('Some skills are better')
-        ->assertSee('Enter the Play Lab')
+        ->assertSee('Explore all four games')
         ->assertSee(route('play-lab.cube'))
         ->assertSee(route('play-lab.prism'))
         ->assertSee(route('play-lab.shadow'))

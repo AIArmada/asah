@@ -45,33 +45,6 @@
   pointer-events: none;
   background: linear-gradient(125deg,transparent 60%,rgb(11 29 69 / 5%) 100%);
 }
-.as-hero__visual-caption {
-  position: absolute;
-  z-index: 3;
-  left: 0;
-  bottom: 0;
-  display: grid;
-  gap: 5px;
-  width: min(81%,360px);
-  padding: 15px 23px 17px 20px;
-  background: #0b1d45;
-  color: white;
-  box-shadow: 0 15px 33px rgb(11 29 69 / 18%);
-  clip-path: polygon(0 0,100% 0,100% 84%,94% 100%,0 100%);
-  font-family: var(--as-font-display);
-  font-size: clamp(12px,1.06vw,15px);
-  font-weight: 700;
-  line-height: 1.35;
-  letter-spacing: -.02em;
-}
-.as-hero__visual-caption-number {
-  color: #ffdb57;
-  font-family: var(--as-font-body);
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: .15em;
-  text-transform: uppercase;
-}
 .as-hero__art--focused .as-hero__slash,
 .as-hero__art--focused .as-hero__people,
 .as-hero__art--focused .as-hero__mark,
@@ -150,26 +123,6 @@
   opacity: .75;
   transform: translateX(110%);
   transition: transform 1.04s cubic-bezier(.28,.74,.16,1) .12s,opacity .18s .12s;
-}
-.as-forge-visual--cinematic .as-forge-visual__corner {
-  z-index: 5;
-  padding: 7px 11px;
-  font-size: 9px;
-  font-weight: 780;
-  line-height: 1.4;
-  letter-spacing: .1em;
-  color: #fff;
-  background: rgb(11 29 69 / 82%);
-}
-.as-forge-visual--cinematic .as-forge-visual__corner--tl {
-  left: 15px;
-  top: 15px;
-}
-.as-forge-visual--cinematic .as-forge-visual__corner--br {
-  right: 16px;
-  bottom: 20px;
-  max-width: 58%;
-  text-align: right;
 }
 .as-forge-copy .as-forge-note {min-height: 20px;}
 .as-forge-visual--cinematic .as-forge-visual__mark,
@@ -357,12 +310,8 @@
   .as-hero__art--focused {min-height:clamp(310px,76vw,445px);}
   .as-hero__art--focused .as-hero__photo--brand-art {inset:0 0 9% 0;}
   .as-hero__art--focused .as-hero__photo--brand-art img {object-position: 65% 50%;}
-  .as-hero__visual-caption {bottom:0;left:0;padding:11px 16px 12px;max-width:83%;font-size:12px;}
-  .as-hero__visual-caption-number {font-size:8px;}
   .as-forge-visual--cinematic {min-height:260px;aspect-ratio:1.05;}
   .as-forge-visual--cinematic .as-forge-visual__image {object-position: 61% 50%;}
-  .as-forge-visual--cinematic .as-forge-visual__corner {font-size:7px;padding:5px 8px;}
-  .as-forge-visual--cinematic .as-forge-visual__corner--br {bottom:14px;right:12px;}
   .as-playlab-feature--gallery .as-playlab-feature__gallery {grid-template-columns:1fr;gap:12px;}
   .as-playlab-feature--gallery .as-playlab-feature__game,
   .as-playlab-feature--gallery .as-playlab-feature__game--featured,

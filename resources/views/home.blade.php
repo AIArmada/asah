@@ -43,10 +43,6 @@
                          alt="A precise six-colour faceted sculpture shaped like the letter A, intersected by a fine golden beam"
                          width="1440" height="810" fetchpriority="high" decoding="async">
                 </figure>
-                <span class="as-hero__visual-caption" aria-hidden="true">
-                    <span class="as-hero__visual-caption-number">01 / THE SHARPENED EDGE</span>
-                    <span>Six colours. Many perspectives. One sharper edge.</span>
-                </span>
             </div>
         </div>
     </section>
@@ -94,16 +90,14 @@
             <div class="as-capability__art" data-reveal>
                 <span class="as-slash" aria-hidden="true"></span>
                 <x-facets.six />
-                <p class="as-capability__caption">A model for learning, not a product catalogue. The six colours represent different capabilities working together.</p>
             </div>
 
             <div data-reveal data-reveal-delay="80">
-                <p class="as-eyebrow">Why six facets</p>
-                <h2 id="facets-title">Six colours. Many possibilities. One skill at a time.</h2>
+                <p class="as-eyebrow">Build your capability</p>
+                <h2 id="facets-title">The skills behind better work.</h2>
                 <div class="as-prose as-mt-5">
-                    <p>The A in our logo is built from the six colours of a Rubik's Cube. It is a useful metaphor for capability: separate abilities, perspectives and problems that look tangled until you learn how to work with them.</p>
-                    <p>Progress does not come from collecting every tool. It comes from recognising patterns, practising deliberate moves and getting better at the work in front of you. That is what <em>asah</em> means: to sharpen.</p>
-                    <p>The six lenses below are an editorial model of that learning. They are not six separate courses, and we are not affiliated with the Rubik's Cube brand.</p>
+                    <p>Knowing how to use AI is only part of the picture. The real skill is asking good questions, finding what matters, making thoughtful decisions and putting what you learn to work.</p>
+                    <p>These abilities get stronger through practice, especially when you use them together on real problems.</p>
                 </div>
             </div>
         </div>
@@ -236,7 +230,7 @@
                     <p class="as-eyebrow">AI training</p>
                     <h2 id="programmes-title">Real programmes, built around work worth improving.</h2>
                 </div>
-                <p class="as-section-head__intro">Every programme below is a real, published offering. Dates, prices and availability come from the current schedule.</p>
+                <p class="as-section-head__intro">Explore the programmes that are available and find a practical next step.</p>
             </div>
 
             @if ($featuredCourses->isNotEmpty())
@@ -323,7 +317,7 @@
                         @if ($featuredStory->summary)
                             <p>{{ $featuredStory->summary }}</p>
                         @endif
-                        <p>The useful part of a story is not a polished testimonial. It is the challenge people brought into the room, the practice they did and what they carried back to work.</p>
+                        <p>See the work people brought into the room, what they tried and what they took away.</p>
                         <div class="as-mt-2">
                             <a href="{{ route('past-trainings.show', $featuredStory) }}" wire:navigate class="as-btn as-btn--primary">Read the story <x-ui.icon name="arrow-right" :size="16" /></a>
                         </div>

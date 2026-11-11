@@ -26,7 +26,7 @@
                     <p class="as-eyebrow">Start with the work</p>
                     <h2 id="intent-title">What do you want AI to help you do?</h2>
                 </div>
-                <p class="as-section-head__intro">These are learning intents, not invented course titles. Choose one to narrow the programmes below, or browse everything.</p>
+                <p class="as-section-head__intro">Choose what you'd like to improve to narrow the programmes below, or browse everything.</p>
             </div>
 
             <div class="as-intents" data-reveal>

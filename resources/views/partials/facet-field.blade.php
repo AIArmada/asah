@@ -2,10 +2,8 @@
 <section class="as-forge-section as-section" aria-labelledby="forge-title">
     <div class="as-container as-forge-layout">
         <div class="as-forge-copy" data-reveal>
-            <p class="as-eyebrow as-eyebrow--orange">THE ASAH EFFECT / 01</p>
             <h2 id="forge-title">Nothing clicks.<br>Until <span>everything does.</span></h2>
             <p>Ideas rarely arrive in perfect order. They begin as fragments. Explore, adjust your perspective, and watch what happens when those pieces find their place.</p>
-            <p>Sometimes the breakthrough is simply seeing the same thing differently.</p>
             <div class="as-forge-actions">
                 <button class="as-btn as-btn--primary as-forge-action" type="button" data-forge-align>✦ Bring it together</button>
                 <button class="as-btn as-btn--secondary as-forge-action" type="button" data-forge-scatter>See the fragments</button>
@@ -22,8 +20,6 @@
                  src="{{ asset('images/visuals/hero-precision.webp') }}" alt=""
                  width="1440" height="810" loading="lazy" decoding="async">
             <span class="as-forge-visual__gold-sweep" aria-hidden="true"></span>
-            <span class="as-forge-visual__corner as-forge-visual__corner--tl" aria-hidden="true">ASAH / PRECISION × PLAY</span>
-            <span class="as-forge-visual__corner as-forge-visual__corner--br" aria-hidden="true">FROM POSSIBILITY TO PRECISION</span>
         </div>
     </div>
 </section>

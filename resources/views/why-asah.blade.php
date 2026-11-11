@@ -30,7 +30,6 @@
         <div class="as-container">
             <figure class="as-why-artwork__figure" data-reveal>
                 <img src="{{ asset('images/visuals/hero-transformation.webp') }}" alt="Six-colour geometric pieces converging into a sharply defined illuminated form" width="1440" height="810" loading="lazy" decoding="async">
-                <figcaption><small>THE ASAH IDEA / 01</small><strong>Different pieces.<br>One clearer direction.</strong></figcaption>
             </figure>
         </div>
     </section>
@@ -45,8 +44,7 @@
                 <h2 id="name-title">Asah means to sharpen.</h2>
                 <div class="as-prose as-mt-5">
                     <p>Good judgement is practised. Skills improve through use. Confidence grows when we learn to ask better questions, try real things and refine what does not work yet.</p>
-                    <p>The A in our logo is built from the six colours of a Rubik's Cube. Its differently angled facets represent separate abilities, perspectives and problems that look tangled at first. The diagonal light is the sharpening action: the moment practice produces clarity.</p>
-                    <p>The six colours are a model for learning, not a claim that every problem has six neat parts. We are not affiliated with, endorsed by or licensed by the Rubik's Cube brand.</p>
+
                 </div>
             </div>
         </div>
