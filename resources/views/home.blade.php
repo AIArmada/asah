@@ -37,17 +37,16 @@
                 @endif
             </div>
 
-            <div class="as-hero__art" data-reveal data-reveal-delay="80" data-asah-tilt>
-                <span class="as-hero__slash" aria-hidden="true"></span>
+            <div class="as-hero__art as-hero__art--illustrated as-hero__art--focused" data-reveal data-reveal-delay="80" data-asah-tilt>
                 <figure class="as-hero__photo as-hero__photo--brand-art">
-                    <img src="{{ asset('images/visuals/hero-precision.webp') }}" alt="Six-colour faceted geometric sculpture crossed by a fine golden sharpening light" width="1440" height="810" fetchpriority="high" decoding="async">
+                    <img src="{{ asset('images/visuals/hero-precision.webp') }}"
+                         alt="A precise six-colour faceted sculpture shaped like the letter A, intersected by a fine golden beam"
+                         width="1440" height="810" fetchpriority="high" decoding="async">
                 </figure>
-                <figure class="as-hero__people">
-                    <img src="{{ $workshopImage }}" alt="Illustration of participants practising with an AI training facilitator" loading="lazy" decoding="async">
-                    <figcaption>PEOPLE × PRACTICE</figcaption>
-                </figure>
-                <x-brand.logo variant="mark" alt="" class="as-hero__mark" aria-hidden="true" />
-                <span class="as-hero__badge"><small>People × AI</small>A brighter tomorrow.</span>
+                <span class="as-hero__visual-caption" aria-hidden="true">
+                    <span class="as-hero__visual-caption-number">01 / THE SHARPENED EDGE</span>
+                    <span>Six colours. Many perspectives. One sharper edge.</span>
+                </span>
             </div>
         </div>
     </section>

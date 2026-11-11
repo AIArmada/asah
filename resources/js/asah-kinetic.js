@@ -4,11 +4,6 @@
 (() => {
   'use strict';
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const random = (min,max) => Math.round(min + Math.random() * (max - min));
-  const pos = [
-    {x:-120,y:-94,r:-38},{x:126,y:-86,r:36},{x:-147,y:68,r:23},
-    {x:120,y:95,r:-19},{x:15,y:-138,r:52},{x:-6,y:147,r:-44}
-  ];
   const registry = new WeakMap();
   const throttle = (fn) => {
     let pending = false, next = null;
@@ -50,41 +45,25 @@
     });
   };
   const attachForge = stage => {
-    if(registry.has(stage))return;
+    if (registry.has(stage)) return;
     const section=stage.closest('.as-forge-section');
-    if(!section)return;
-    const pieces=[...stage.querySelectorAll('.as-forge-visual__piece')];
+    if (!section) return;
     const align=section.querySelector('[data-forge-align]');
     const scatter=section.querySelector('[data-forge-scatter]');
     const status=section.querySelector('[data-forge-status]');
-    let position=0, aligned=false, round=0;
-    const scatterPieces=()=>{
-      aligned=false;
-      stage.dataset.state='scattered';
-      pieces.forEach((piece,i)=>{
-        const p=pos[(i+round)%pos.length];
-        const jitter=round?random(-31,31):0;
-        const scale=Math.min(1,Math.max(.58,stage.clientWidth/520));
-        piece.style.setProperty('--scatter-x',Math.round((p.x+jitter)*scale)+'px');
-        piece.style.setProperty('--scatter-y',Math.round((p.y+random(-18,18))*scale)+'px');
-        piece.style.setProperty('--scatter-r',p.r+random(-10,10)+'deg');
-      });
-      status.textContent='An unfamiliar arrangement. See what happens when it comes together.';
-      align.textContent='✦ Bring it together';
+    if (!align || !scatter || !status) return;
+    const setAligned = value => {
+      stage.dataset.state=value?'aligned':'scattered';
+      align.textContent=value?'↶ Watch it again':'✦ Bring it together';
+      status.textContent=value
+        ? 'The fragments have found their form. Ready to look again?'
+        : 'Watch scattered possibilities become one clear idea.';
     };
-    const finish=()=>{
-      aligned=true;
-      stage.dataset.state='aligned';
-      status.textContent='A little alignment. A sharper perspective.';
-      align.textContent='✦ Aligned';
-    };
-    align.addEventListener('click',()=>{
-      if(aligned){round+=1;scatterPieces();}else finish();
-    });
-    scatter.addEventListener('click',()=>{round+=1;scatterPieces();});
-    scatterPieces();
-    registry.set(stage,{scatterPieces,finish});
-    if(reduce.matches){stage.classList.add('as-forge-visual--reduced');}
+    align.addEventListener('click',()=>setAligned(stage.dataset.state!=='aligned'));
+    scatter.addEventListener('click',()=>setAligned(false));
+    setAligned(false);
+    registry.set(stage,{setAligned});
+    if (reduce.matches) stage.classList.add('as-forge-visual--reduced');
   };
   const init =()=>{
     bindTilts(document);

@@ -125,6 +125,39 @@ it('allows a visitor to browse the course catalog', function (): void {
         ->assertSee('Prompting');
 });
 
+it('renders the focused ASAH hero, purposeful forge artwork and all four homepage game visuals', function (): void {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('as-hero__art--illustrated')
+        ->assertSee('as-hero__art--focused')
+        ->assertSee('Six colours. Many perspectives. One sharper edge.')
+        ->assertSee('as-forge-visual--cinematic')
+        ->assertSee('as-forge-visual__image--fragments')
+        ->assertSee('as-forge-visual__image--aligned')
+        ->assertSee('as-playlab-feature__gallery')
+        ->assertSee('as-playlab-feature__game--featured')
+        ->assertSee('images/visuals/hero-precision.webp')
+        ->assertSee('images/visuals/hero-transformation.webp');
+
+    foreach (['cube', 'prism', 'shadow', 'fold'] as $game) {
+        $this->get('/')
+            ->assertSee(route('play-lab.'.$game))
+            ->assertSee('images/visuals/game-'.$game.'.webp');
+    }
+
+    expect(file_get_contents(resource_path('css/app.css')))
+        ->toContain("@import './asah/home-refinement.css';");
+
+    $css = file_get_contents(resource_path('css/asah/home-refinement.css'));
+
+    expect($css)
+        ->toContain('.as-playlab-feature__gallery')
+        ->toContain('.as-hero__art--focused')
+        ->toContain('.as-forge-visual--cinematic')
+        ->toContain('@media (max-width: 650px)')
+        ->toContain('prefers-reduced-motion');
+});
+
 it('serves Play Lab and all four games inside the regular ASAH website', function (): void {
     $this->get(route('play-lab'))
         ->assertOk()

@@ -1,0 +1,389 @@
+/* ASAH homepage: visual hierarchy refinement.
+   Keeps the site's original header and Laravel page shell.
+   Deliberately reuses Play Lab's real WebP artworks — no duplicate asset copies. */
+
+/* 1 — One confident hero sculpture. Do not stack duplicate logos,
+   a second photo and a badge on top of the very same artwork. */
+.as-hero__art--focused {
+  min-height: clamp(400px, 42vw, 570px);
+  isolation: isolate;
+}
+.as-hero__art--focused::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 4% 2% 11% 7%;
+  width: auto;
+  height: auto;
+  background: linear-gradient(150deg,#f7faff 0%,#eaf1fb 68%,#f6f9ff 100%);
+  clip-path: polygon(13% 0,100% 0,100% 85%,84% 100%,0 100%,0 15%);
+  opacity: 1;
+  transform: none;
+}
+.as-hero__art--focused .as-hero__photo--brand-art {
+  position: absolute;
+  inset: 3% 0 9% 0;
+  margin: 0;
+  background: #f8faff;
+  clip-path: polygon(13% 0,100% 0,100% 86%,87% 100%,0 100%,0 15%);
+  border: 1px solid #e2eaf6;
+  box-shadow: 0 23px 62px rgb(11 29 69 / 12%);
+  overflow: hidden;
+}
+.as-hero__art--focused .as-hero__photo--brand-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 61% 52%;
+  transform: scale(1.005);
+}
+.as-hero__art--focused .as-hero__photo--brand-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(125deg,transparent 60%,rgb(11 29 69 / 5%) 100%);
+}
+.as-hero__visual-caption {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  bottom: 0;
+  display: grid;
+  gap: 5px;
+  width: min(81%,360px);
+  padding: 15px 23px 17px 20px;
+  background: #0b1d45;
+  color: white;
+  box-shadow: 0 15px 33px rgb(11 29 69 / 18%);
+  clip-path: polygon(0 0,100% 0,100% 84%,94% 100%,0 100%);
+  font-family: var(--as-font-display);
+  font-size: clamp(12px,1.06vw,15px);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -.02em;
+}
+.as-hero__visual-caption-number {
+  color: #ffdb57;
+  font-family: var(--as-font-body);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+.as-hero__art--focused .as-hero__slash,
+.as-hero__art--focused .as-hero__people,
+.as-hero__art--focused .as-hero__mark,
+.as-hero__art--focused .as-hero__badge {
+  display: none;
+}
+
+/* 2 — Nothing clicks: visual before-and-after from the actual ASAH image family.
+   The former unrelated dark floating polygons are intentionally absent. */
+.as-forge-visual--cinematic {
+  position: relative;
+  min-height: 390px;
+  aspect-ratio: 1.2;
+  overflow: hidden;
+  background: #f5f8fe;
+  border: 1px solid #d7e2f2;
+  box-shadow: 0 25px 65px rgb(11 29 69 / 9%);
+  clip-path: polygon(0 0,100% 0,100% 91%,92% 100%,0 100%);
+}
+.as-forge-visual--cinematic .as-forge-visual__image {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 61% 50%;
+  filter: saturate(.98);
+  pointer-events: none;
+  transition: opacity .65s cubic-bezier(.2,.8,.2,1),transform 1.15s cubic-bezier(.2,.8,.2,1);
+}
+.as-forge-visual--cinematic .as-forge-visual__image--fragments {
+  opacity: 1;
+  transform: scale(1.04) translateX(-1.5%);
+}
+.as-forge-visual--cinematic .as-forge-visual__image--aligned {
+  opacity: 0;
+  transform: scale(1.06);
+}
+.as-forge-visual--cinematic[data-state='aligned'] .as-forge-visual__image--fragments {
+  opacity: 0;
+  transform: scale(1.01) translateX(-3%);
+}
+.as-forge-visual--cinematic[data-state='aligned'] .as-forge-visual__image--aligned {
+  opacity: 1;
+  transform: scale(1);
+}
+.as-forge-visual--cinematic::before {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg,rgb(5 21 53 / 8%) 0%,transparent 19%,transparent 77%,rgb(5 21 53 / 23%) 100%);
+}
+.as-forge-visual--cinematic::after {
+  content: '';
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 5px;
+  background: linear-gradient(90deg,#126beb 0 21%,#e91428 21% 36%,#ff821c 36% 49%,#ffd329 49% 65%,#12b93f 65% 86%,#fff 86%);
+}
+.as-forge-visual--cinematic .as-forge-visual__gold-sweep {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-100%);
+  background: linear-gradient(106deg,transparent 27%,rgb(255 255 255 / 0%) 43%,rgb(255 232 135 / 50%) 49%,rgb(255 255 255 / 82%) 50%,transparent 56%);
+}
+.as-forge-visual--cinematic[data-state='aligned'] .as-forge-visual__gold-sweep {
+  opacity: .75;
+  transform: translateX(110%);
+  transition: transform 1.04s cubic-bezier(.28,.74,.16,1) .12s,opacity .18s .12s;
+}
+.as-forge-visual--cinematic .as-forge-visual__corner {
+  z-index: 5;
+  padding: 7px 11px;
+  font-size: 9px;
+  font-weight: 780;
+  line-height: 1.4;
+  letter-spacing: .1em;
+  color: #fff;
+  background: rgb(11 29 69 / 82%);
+}
+.as-forge-visual--cinematic .as-forge-visual__corner--tl {
+  left: 15px;
+  top: 15px;
+}
+.as-forge-visual--cinematic .as-forge-visual__corner--br {
+  right: 16px;
+  bottom: 20px;
+  max-width: 58%;
+  text-align: right;
+}
+.as-forge-copy .as-forge-note {min-height: 20px;}
+.as-forge-visual--cinematic .as-forge-visual__mark,
+.as-forge-visual--cinematic .as-forge-visual__slash,
+.as-forge-visual--cinematic .as-forge-visual__piece,
+.as-forge-visual--cinematic .as-forge-visual__orbit,
+.as-forge-visual--cinematic .as-forge-visual__grid {display:none;}
+
+/* 3 — Homepage Play Lab: promote the actual artwork from each full game page.
+   A playful editorial image mosaic, not four text-only tiles or a redundant logo. */
+.as-playlab-feature--gallery {padding-block: clamp(72px,8vw,120px);}
+.as-playlab-feature--gallery .as-playlab-feature__intro {
+  align-items:end;
+  margin-bottom:clamp(25px,3.5vw,45px);
+}
+.as-playlab-feature--gallery .as-playlab-feature__gallery {
+  display: grid;
+  grid-template-columns: repeat(12,minmax(0,1fr));
+  grid-template-rows: repeat(2,minmax(170px,190px));
+  gap: 14px;
+  position: relative;
+  isolation: isolate;
+}
+.as-playlab-feature--gallery .as-playlab-feature__game {
+  position: relative;
+  display: block;
+  grid-column: span 3;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  margin: 0;
+  border: 1px solid #7085aa6e;
+  border-radius: 0;
+  background: #192c50;
+  overflow: hidden;
+  isolation: isolate;
+  clip-path: polygon(0 0,100% 0,100% 93%,93% 100%,0 100%);
+  text-decoration: none;
+  transition: transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+}
+.as-playlab-feature--gallery .as-playlab-feature__game::before {
+  content: '';
+  width: 80px;
+  height: 5px;
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  background: var(--accent);
+  clip-path: polygon(0 0,100% 0,88% 100%,0 100%);
+}
+.as-playlab-feature--gallery .as-playlab-feature__game--featured {
+  grid-column: 1 / span 6;
+  grid-row: 1 / span 2;
+}
+.as-playlab-feature--gallery .as-playlab-feature__game:nth-child(2) {
+  grid-column: 7 / span 3;
+  grid-row: 1;
+}
+.as-playlab-feature--gallery .as-playlab-feature__game:nth-child(3) {
+  grid-column: 10 / span 3;
+  grid-row: 1;
+}
+.as-playlab-feature--gallery .as-playlab-feature__game:nth-child(4) {
+  grid-column: 7 / span 6;
+  grid-row: 2;
+}
+.as-playlab-feature--gallery .as-playlab-feature__game-art {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 56% 46%;
+  transform: scale(1.015);
+  filter: saturate(.98);
+  transition: transform .55s cubic-bezier(.2,.8,.2,1),filter .55s;
+}
+.as-playlab-feature--gallery .as-playlab-feature__game:nth-child(2) .as-playlab-feature__game-art {object-position: 45% 50%;}
+.as-playlab-feature--gallery .as-playlab-feature__game:nth-child(3) .as-playlab-feature__game-art {object-position: 40% 48%;}
+.as-playlab-feature--gallery .as-playlab-feature__game:nth-child(4) .as-playlab-feature__game-art {object-position: 54% 53%;}
+.as-playlab-feature--gallery .as-playlab-feature__game-overlay {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 24px 24px 22px;
+  color: #fff;
+  background: linear-gradient(180deg,rgb(5 16 41 / 5%) 4%,rgb(5 16 41 / 10%) 34%,rgb(5 16 41 / 91%) 100%);
+}
+.as-playlab-feature--gallery .as-playlab-feature__index {
+  display: block;
+  color: #ffe17c;
+  margin: 0 0 6px;
+  font-family: var(--as-font-body);
+  font-size: 10px;
+  font-weight: 850;
+  line-height: 1.3;
+  letter-spacing: .16em;
+}
+.as-playlab-feature--gallery .as-playlab-feature__game-name {
+  display: block;
+  max-width: calc(100% - 25px);
+  margin: 0;
+  color: #fff;
+  font-family: var(--as-font-display);
+  font-size: clamp(21px,2vw,30px);
+  font-weight: 820;
+  line-height: 1.12;
+  letter-spacing: -.035em;
+}
+.as-playlab-feature--gallery .as-playlab-feature__game--featured .as-playlab-feature__game-name {
+  font-size: clamp(34px,3.2vw,49px);
+}
+.as-playlab-feature--gallery .as-playlab-feature__detail {
+  display: block;
+  max-width: 38ch;
+  margin-top: 8px;
+  padding-right: 11px;
+  color: #e6edff;
+  font-size: clamp(11px,.95vw,13px);
+  line-height: 1.5;
+}
+.as-playlab-feature--gallery .as-playlab-feature__arrow {
+  position: absolute;
+  right: 23px;
+  bottom: 22px;
+  color: #fff;
+  font-size: 25px;
+  font-weight: 500;
+}
+.as-playlab-feature--gallery .as-playlab-feature__game:hover,
+.as-playlab-feature--gallery .as-playlab-feature__game:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  box-shadow: 0 20px 47px rgb(0 0 0 / 20%);
+  color: #fff;
+}
+.as-playlab-feature--gallery .as-playlab-feature__game:hover .as-playlab-feature__game-art,
+.as-playlab-feature--gallery .as-playlab-feature__game:focus-visible .as-playlab-feature__game-art {
+  transform: scale(1.075);
+  filter: saturate(1.1);
+}
+.as-playlab-feature--gallery .as-playlab-feature__game:focus-visible {
+  outline: 3px solid var(--as-yellow);
+  outline-offset: 3px;
+}
+.as-playlab-feature--gallery .as-playlab-feature__foot {margin-top: 20px;}
+
+/* Honest responsive layout: preserve legibility and natural image crops. */
+@media (max-width: 1080px) {
+  .as-hero__art--focused {min-height: clamp(365px,40vw,480px);}
+  .as-hero__art--focused .as-hero__photo--brand-art img {object-position: 62% 50%;}
+  .as-playlab-feature--gallery .as-playlab-feature__gallery {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-rows: auto;
+    gap: 12px;
+  }
+  .as-playlab-feature--gallery .as-playlab-feature__game,
+  .as-playlab-feature--gallery .as-playlab-feature__game:nth-child(2),
+  .as-playlab-feature--gallery .as-playlab-feature__game:nth-child(3),
+  .as-playlab-feature--gallery .as-playlab-feature__game:nth-child(4) {
+    grid-column: auto;
+    grid-row: auto;
+    min-height: 245px;
+  }
+  .as-playlab-feature--gallery .as-playlab-feature__game--featured {
+    grid-column: 1 / -1;
+    min-height: 335px;
+  }
+  .as-playlab-feature--gallery .as-playlab-feature__game:nth-child(4) {
+    grid-column: 1 / -1;
+    min-height: 240px;
+  }
+  .as-forge-visual--cinematic {min-height: 350px;}
+}
+@media (max-width: 650px) {
+  .as-hero__art--focused {min-height:clamp(310px,76vw,445px);}
+  .as-hero__art--focused .as-hero__photo--brand-art {inset:0 0 9% 0;}
+  .as-hero__art--focused .as-hero__photo--brand-art img {object-position: 65% 50%;}
+  .as-hero__visual-caption {bottom:0;left:0;padding:11px 16px 12px;max-width:83%;font-size:12px;}
+  .as-hero__visual-caption-number {font-size:8px;}
+  .as-forge-visual--cinematic {min-height:260px;aspect-ratio:1.05;}
+  .as-forge-visual--cinematic .as-forge-visual__image {object-position: 61% 50%;}
+  .as-forge-visual--cinematic .as-forge-visual__corner {font-size:7px;padding:5px 8px;}
+  .as-forge-visual--cinematic .as-forge-visual__corner--br {bottom:14px;right:12px;}
+  .as-playlab-feature--gallery .as-playlab-feature__gallery {grid-template-columns:1fr;gap:12px;}
+  .as-playlab-feature--gallery .as-playlab-feature__game,
+  .as-playlab-feature--gallery .as-playlab-feature__game--featured,
+  .as-playlab-feature--gallery .as-playlab-feature__game:nth-child(2),
+  .as-playlab-feature--gallery .as-playlab-feature__game:nth-child(3),
+  .as-playlab-feature--gallery .as-playlab-feature__game:nth-child(4) {
+    grid-column:1;
+    grid-row:auto;
+    min-height:222px;
+  }
+  .as-playlab-feature--gallery .as-playlab-feature__game--featured {min-height:288px;}
+  .as-playlab-feature--gallery .as-playlab-feature__game-overlay {padding:22px 21px 20px;}
+  .as-playlab-feature--gallery .as-playlab-feature__game--featured .as-playlab-feature__game-name {font-size:34px;}
+  .as-playlab-feature--gallery .as-playlab-feature__detail {font-size:12px;}
+}
+@media (prefers-reduced-motion: reduce) {
+  .as-forge-visual--cinematic .as-forge-visual__image,
+  .as-forge-visual--cinematic .as-forge-visual__gold-sweep,
+  .as-playlab-feature--gallery .as-playlab-feature__game-art,
+  .as-playlab-feature--gallery .as-playlab-feature__game {
+    transition: none !important;
+  }
+  .as-playlab-feature--gallery .as-playlab-feature__game:hover {transform:none;}
+}
