@@ -40,6 +40,191 @@
 .as-playlab-app .lab-progress-chips span{color:#405776}
 .as-playlab-app .lab-progress-panel [data-lab-suggested]{color:var(--as-blue-strong)}
 .as-playlab-app .lab-progress-chips a:hover{border-color:var(--as-blue)}
+
+/* Native progress panel: port the structural layout lost when brand.css was removed.
+   Keep it scoped to the Play Lab hub; nothing leaks into training forms or the header. */
+.as-playlab-app--hub .lab-progress-panel {
+    display: grid;
+    grid-template-columns: minmax(245px, 0.82fr) minmax(0, 1.42fr);
+    align-items: center;
+    gap: clamp(22px, 3vw, 48px);
+    min-width: 0;
+    padding: clamp(25px, 3vw, 42px);
+    margin-top: clamp(32px, 5vw, 60px);
+    background: linear-gradient(130deg, #f7faff 0%, #f0f6ff 100%);
+    border: 1px solid var(--as-line);
+    border-radius: 3px;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 17px), calc(100% - 17px) 100%, 0 100%);
+}
+.as-playlab-app--hub .lab-progress-panel > div {
+    min-width: 0;
+}
+.as-playlab-app--hub .lab-progress-panel .eyebrow {
+    color: var(--as-blue-strong);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    margin-bottom: 12px;
+}
+.as-playlab-app--hub .lab-progress-panel h2 {
+    margin: 0 0 14px;
+    color: var(--as-navy);
+    font-family: var(--as-font-display);
+    font-size: clamp(1.65rem, 2.5vw, 2.45rem);
+    letter-spacing: -0.045em;
+    line-height: 1.12;
+}
+.as-playlab-app--hub .lab-progress-panel p {
+    max-width: 46ch;
+    margin: 0 0 15px;
+    color: var(--as-text-muted);
+    font-size: 0.93rem;
+    line-height: 1.65;
+}
+.as-playlab-app--hub .lab-progress-panel .lab-progress-meta {
+    display: block;
+    margin: 15px 0 0;
+    color: var(--as-blue-strong);
+    font-family: var(--as-font-display);
+    font-size: 0.95rem;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+}
+.as-playlab-app--hub .lab-progress-panel [data-lab-suggested] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    margin-top: 8px;
+    color: var(--as-blue-strong);
+    font-size: 0.85rem;
+    font-weight: 750;
+    text-decoration: none;
+    text-underline-offset: 3px;
+}
+.as-playlab-app--hub .lab-progress-panel [data-lab-suggested]:hover {
+    text-decoration: underline;
+}
+.as-playlab-app--hub .lab-progress-chips {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(8px, 1vw, 13px);
+    align-items: stretch;
+    min-width: 0;
+}
+.as-playlab-app--hub .lab-progress-chips a {
+    --progress-accent: var(--as-blue);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 6px;
+    min-width: 0;
+    min-height: 139px;
+    padding: 18px 14px 15px;
+    border: 1px solid var(--as-line);
+    border-radius: 2px;
+    background: #fff;
+    color: var(--as-navy);
+    box-shadow: 0 8px 28px rgb(11 29 69 / 4%);
+    text-align: left;
+    text-decoration: none;
+    transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+    position: relative;
+}
+.as-playlab-app--hub .lab-progress-chips a::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 55px;
+    height: 4px;
+    background: var(--progress-accent);
+    transform: skewX(-25deg);
+    transform-origin: left;
+}
+.as-playlab-app--hub .lab-progress-chips a:nth-child(1) { --progress-accent: #126beb; }
+.as-playlab-app--hub .lab-progress-chips a:nth-child(2) { --progress-accent: #ffd329; }
+.as-playlab-app--hub .lab-progress-chips a:nth-child(3) { --progress-accent: #e91428; }
+.as-playlab-app--hub .lab-progress-chips a:nth-child(4) { --progress-accent: #12b93f; }
+.as-playlab-app--hub .lab-progress-chips a > span:first-child {
+    display: block;
+    margin-bottom: 2px;
+    color: #546987;
+    font-size: 0.7rem;
+    font-weight: 750;
+    letter-spacing: 0.12em;
+}
+.as-playlab-app--hub .lab-progress-chips a strong {
+    display: block;
+    margin: 0;
+    color: var(--as-navy);
+    font-family: var(--as-font-display);
+    font-size: clamp(0.9rem, 1.17vw, 1.07rem);
+    font-weight: 780;
+    letter-spacing: -0.035em;
+    line-height: 1.24;
+    overflow-wrap: anywhere;
+}
+.as-playlab-app--hub .lab-progress-chips a [data-progress-text] {
+    display: block;
+    margin-top: auto;
+    color: #546987;
+    font-size: 0.71rem;
+    font-weight: 550;
+    line-height: 1.4;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+}
+.as-playlab-app--hub .lab-progress-chips a[data-cleared="true"] {
+    background: #eaf4ff;
+    border-color: #a4c4ee;
+    color: var(--as-navy);
+}
+.as-playlab-app--hub .lab-progress-chips a[data-cleared="true"] [data-progress-text] {
+    color: #1259c9;
+    font-weight: 700;
+}
+.as-playlab-app--hub .lab-progress-chips a:hover,
+.as-playlab-app--hub .lab-progress-chips a:focus-visible {
+    transform: translateY(-3px);
+    border-color: var(--progress-accent);
+    background: #f5f9ff;
+    color: var(--as-navy);
+}
+.as-playlab-app--hub .lab-progress-chips a:focus-visible {
+    outline: 3px solid var(--as-blue);
+    outline-offset: 3px;
+}
+@media (max-width: 1150px) {
+    .as-playlab-app--hub .lab-progress-panel {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+}
+@media (max-width: 760px) {
+    .as-playlab-app--hub .lab-progress-panel {
+        padding: 22px;
+        gap: 20px;
+    }
+    .as-playlab-app--hub .lab-progress-chips {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+    .as-playlab-app--hub .lab-progress-chips a {
+        min-height: 120px;
+        padding: 15px 13px;
+    }
+}
+@media (max-width: 360px) {
+    .as-playlab-app--hub .lab-progress-panel { padding: 16px; }
+    .as-playlab-app--hub .lab-progress-chips { gap: 8px; }
+    .as-playlab-app--hub .lab-progress-chips a { padding: 13px 10px; }
+    .as-playlab-app--hub .lab-progress-chips a strong { font-size: 0.9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .as-playlab-app--hub .lab-progress-chips a { transition: none; }
+    .as-playlab-app--hub .lab-progress-chips a:hover { transform: none; }
+}
+
 /* Game stages are intentionally focused; the page itself remains ASAH white. */
 .as-playlab-app.as-playlab-app--cube .main,
 .as-playlab-app.as-playlab-app--prism .game-layout,

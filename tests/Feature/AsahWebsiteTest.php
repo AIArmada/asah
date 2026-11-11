@@ -110,6 +110,25 @@ it('serves Play Lab and all four games inside the regular ASAH website', functio
     }
 });
 
+it('keeps the Play Lab progress panel laid out as responsive puzzle cards', function (): void {
+    $this->get(route('play-lab'))
+        ->assertOk()
+        ->assertSee('lab-progress-panel')
+        ->assertSee('lab-progress-chips')
+        ->assertSee('data-progress-game="cube"', false)
+        ->assertSee('data-progress-game="prism"', false)
+        ->assertSee('data-progress-game="shadow"', false)
+        ->assertSee('data-progress-game="fold"', false);
+
+    $css = file_get_contents(resource_path('css/asah/play-lab-pages.css'));
+
+    expect($css)
+        ->toContain('.as-playlab-app--hub .lab-progress-panel')
+        ->toContain('.as-playlab-app--hub .lab-progress-chips')
+        ->toContain('grid-template-columns: repeat(4, minmax(0, 1fr))')
+        ->toContain('grid-template-columns: repeat(2, minmax(0, 1fr))');
+});
+
 it('redirects historical Play Lab URLs to native Laravel routes', function (): void {
     $this->get('/sharpen')->assertRedirect('/play-lab');
     $this->get('/play-lab/index.html')->assertRedirect('/play-lab');
