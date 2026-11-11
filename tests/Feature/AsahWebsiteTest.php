@@ -69,14 +69,18 @@ it('provides four playable ASAH puzzles while retaining the previous challenge U
         expect(is_file(public_path('play-lab/'.$file)))->toBeTrue();
     }
 
-    foreach (['common.js', 'prism.js', 'shadow.js', 'fold.js', 'puzzle-math.js', 'lab.css'] as $asset) {
+    foreach (['common.js', 'prism.js', 'shadow.js', 'fold.js', 'puzzle-math.js', 'lab.css', 'brand.css', 'integration.js'] as $asset) {
         expect(is_file(public_path('play-lab/assets/'.$asset)))->toBeTrue();
     }
 
     $this->get('/')
         ->assertOk()
-        ->assertSee('Four little obsessions. One sharper mind.')
-        ->assertSee('Explore ASAH Play Lab')
+        ->assertSee('Some skills are better')
+        ->assertSee('Enter the Play Lab')
+        ->assertSee('Cube Shift')
+        ->assertSee('Prism')
+        ->assertSee('Shadow')
+        ->assertSee('Fold')
         ->assertSee(route('play-lab'));
 });
 

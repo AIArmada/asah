@@ -163,17 +163,16 @@
         </div>
     </section>
 
-    <section class="as-section--tight">
+    <section class="as-section--tight" aria-labelledby="why-play-lab">
         <div class="as-container">
-            <div class="as-game-callout" data-reveal>
-                <div class="as-game-callout__lead">
-                    <span class="as-game-callout__icon"><x-ui.icon name="play" :size="20" /></span>
-                    <div>
-                        <strong>Some things are best discovered by playing.</strong>
-                        <p>Twist, reflect, rotate and fold. Four puzzles. No lessons, no pressure—just curiosity.</p>
-                    </div>
+            <div class="as-lab-invite" data-reveal>
+                <div class="as-lab-invite__mark" aria-hidden="true"><img src="{{ asset('images/brand/asah-logo-stacked.svg') }}" alt="" loading="lazy" width="110" height="110"></div>
+                <div>
+                    <p class="as-eyebrow">ASAH Play Lab</p>
+                    <h2 id="why-play-lab">You don't have to call it learning to get better at it.</h2>
+                    <p>Twist a cube. Bend a beam of light. Find the shape hiding in a shadow. Fold a new dimension into view. Four puzzles you can enjoy for their own sake—and come back to when you want another challenge.</p>
                 </div>
-                <a href="{{ route('play-lab') }}" class="as-btn as-btn--primary">Explore Play Lab <x-ui.icon name="arrow-right" :size="16" /></a>
+                <a href="{{ route('play-lab') }}" class="as-btn as-btn--primary">Discover the games <x-ui.icon name="arrow-right" :size="16" /></a>
             </div>
         </div>
     </section>

@@ -5,7 +5,7 @@
         </a>
 
         <nav class="as-nav" aria-label="Main navigation">
-            <a href="{{ route('play-lab') }}" class="as-nav__link {{ request()->routeIs('play-lab') ? 'is-active' : '' }}" @if (request()->routeIs('play-lab')) aria-current="page" @endif>Play Lab</a>
+            <a href="{{ route('play-lab') }}" class="as-nav__link as-nav__link--play {{ request()->routeIs('play-lab') ? 'is-active' : '' }}" @if (request()->routeIs('play-lab')) aria-current="page" @endif>Play Lab</a>
             <a href="{{ route('courses.index') }}" wire:navigate class="as-nav__link {{ request()->routeIs('courses.*') ? 'is-active' : '' }}" @if (request()->routeIs('courses.*')) aria-current="page" @endif>AI Training</a>
             <a href="{{ route('for-teams') }}" wire:navigate class="as-nav__link {{ request()->routeIs('for-teams') ? 'is-active' : '' }}" @if (request()->routeIs('for-teams')) aria-current="page" @endif>For Teams</a>
             <a href="{{ route('why-asah') }}" wire:navigate class="as-nav__link {{ request()->routeIs('why-asah') ? 'is-active' : '' }}" @if (request()->routeIs('why-asah')) aria-current="page" @endif>Why ASAH</a>

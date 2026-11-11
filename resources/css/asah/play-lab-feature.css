@@ -1,0 +1,33 @@
+/* ASAH Play Lab — editorial invitation; inherits the website's Sora/Inter design tokens. */
+.as-playlab-feature{background:#091b3f;color:#f5f8ff;position:relative;overflow:hidden;padding-block:clamp(70px,9vw,130px);isolation:isolate}
+.as-playlab-feature::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 2% 0%,#126beb30,transparent 44%),linear-gradient(130deg,transparent 55%,#203c7052 100%)}
+.as-playlab-feature__intro{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:clamp(28px,5vw,96px);align-items:end;margin-bottom:clamp(36px,5vw,60px)}
+.as-playlab-feature__eyebrow{display:flex;gap:10px;align-items:center;font-size:11px;letter-spacing:.18em;font-weight:800;color:#ffde69;margin-bottom:22px}
+.as-playlab-feature__spark{width:12px;height:12px;display:inline-block;background:#ffdd37;transform:rotate(45deg);box-shadow:0 0 22px #ffd32955}
+.as-playlab-feature h2{font-size:clamp(38px,4.5vw,74px);line-height:1.06;letter-spacing:-.052em;color:#fff;margin:0}
+.as-playlab-feature h2 em{color:#ffd329;font-style:normal}
+.as-playlab-feature__summary p{font-size:clamp(14px,1.2vw,17px);line-height:1.78;color:#b9cbe8;max-width:58ch;margin:0 0 13px}
+.as-playlab-feature__all{display:inline-flex;align-items:center;gap:24px;color:#ffe17c;text-decoration:underline;text-underline-offset:6px;font-weight:760;font-size:15px;margin-top:17px}
+.as-playlab-feature__all:hover,.as-playlab-feature__all:focus-visible{color:white}
+.as-playlab-feature__body{display:grid;grid-template-columns:minmax(220px,.75fr) minmax(0,1.25fr);gap:clamp(18px,2.5vw,34px);align-items:stretch}
+.as-playlab-feature__mark{min-height:365px;border:1px solid #ffffff2f;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(circle at 50% 40%,#274d8c99,transparent 66%),#101f41;overflow:hidden;clip-path:polygon(0 0,100% 0,100% 92%,92% 100%,0 100%)}
+.as-playlab-feature__mark::before{content:"";inset:17px;position:absolute;border:1px solid #ffffff17;pointer-events:none}
+.as-playlab-feature__mark-inner{width:min(83%,345px);transform:rotate(-4deg)}
+.as-playlab-feature__mark-inner img{width:100%;height:auto;display:block;filter:drop-shadow(0 15px 25px #0005)}
+.as-playlab-feature__six{display:flex;gap:5px;margin-top:28px}
+.as-playlab-feature__six i{width:29px;height:6px;background:var(--c)}
+.as-playlab-feature__six i:nth-child(1){--c:#126beb}.as-playlab-feature__six i:nth-child(2){--c:#e91428}.as-playlab-feature__six i:nth-child(3){--c:#ff821c}.as-playlab-feature__six i:nth-child(4){--c:#ffd329}.as-playlab-feature__six i:nth-child(5){--c:#12b93f}.as-playlab-feature__six i:nth-child(6){--c:#fff}
+.as-playlab-feature__mark-note{position:absolute;bottom:28px;color:#9db8df;letter-spacing:.14em;font-size:9px;font-weight:800}
+.as-playlab-feature__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.as-playlab-feature__game{position:relative;min-height:174px;padding:23px 55px 27px 25px;display:flex;flex-direction:column;background:#14284d;border:1px solid #ffffff25;text-decoration:none;color:#fff;transition:border-color .18s,background .18s,transform .18s}
+.as-playlab-feature__game::before{content:"";position:absolute;top:0;left:0;width:73px;height:4px;background:var(--accent)}
+.as-playlab-feature__game:hover,.as-playlab-feature__game:focus-visible{border-color:var(--accent);background:#1b3663;transform:translateY(-3px);color:#fff}
+.as-playlab-feature__game--blue{--accent:#1685ff}.as-playlab-feature__game--yellow{--accent:#ffd329}.as-playlab-feature__game--red{--accent:#f13950}.as-playlab-feature__game--green{--accent:#25cd60}
+.as-playlab-feature__index{font-size:10px;font-weight:800;letter-spacing:.16em;color:#b7c9e5;margin-bottom:auto}
+.as-playlab-feature__game-name{font-family:Sora,Inter,system-ui,sans-serif;font-size:clamp(20px,2vw,28px);font-weight:800;letter-spacing:-.045em;line-height:1.1;margin-top:17px}
+.as-playlab-feature__detail{display:block;font-size:12px;line-height:1.65;color:#b7c9e5;margin-top:10px}
+.as-playlab-feature__arrow{position:absolute;right:22px;bottom:27px;font-size:24px;color:var(--accent)}
+.as-playlab-feature__foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:22px 0 0;color:#a9bddf;font-size:12px}
+@media(max-width:850px){.as-playlab-feature__intro,.as-playlab-feature__body{grid-template-columns:1fr}.as-playlab-feature__mark{min-height:240px}.as-playlab-feature__mark-inner{max-width:270px}.as-playlab-feature__mark-note{bottom:14px}}
+@media(max-width:540px){.as-playlab-feature__grid{grid-template-columns:1fr}.as-playlab-feature__game{min-height:126px;padding:21px 55px 21px 23px}.as-playlab-feature__game-name{margin-top:9px}.as-playlab-feature h2{font-size:clamp(36px,10vw,52px)}.as-playlab-feature__mark{min-height:220px}.as-playlab-feature__foot{display:block}.as-playlab-feature__foot span{display:block;margin:4px 0}}
+@media(prefers-reduced-motion:reduce){.as-playlab-feature__game{transition:none}.as-playlab-feature__game:hover{transform:none}}

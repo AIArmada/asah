@@ -181,29 +181,7 @@
         </div>
     </section>
 
-    <section class="as-section as-section--tight" aria-labelledby="game-teaser-title">
-        <div class="as-container">
-            <div class="as-game-teaser" data-reveal>
-                <div>
-                    <p class="as-eyebrow">ASAH Play Lab</p>
-                    <h2 id="game-teaser-title">Four little obsessions. One sharper mind.</h2>
-                    <p>Twist a cube, bend a beam of light, discover a hidden silhouette, or fold flat shapes into something real. No lessons disguised as games—just satisfying puzzles worth solving.</p>
-                    <div class="as-game-teaser__actions">
-                        <a href="{{ route('play-lab') }}" class="as-btn as-btn--light">Explore ASAH Play Lab <x-ui.icon name="play" :size="16" /></a>
-                    </div>
-                    <div class="as-game-teaser__meta">
-                        <span><x-ui.icon name="layers" :size="15" /> 4 playable experiences</span>
-                        <span><x-ui.icon name="target" :size="15" /> Real puzzle mechanics</span>
-                        <span><x-ui.icon name="clock" :size="15" /> Play at your pace</span>
-                    </div>
-                </div>
-                <div class="as-game-teaser__visual" aria-hidden="true">
-                    <div class="as-game-teaser__facets"><x-facets.six :labelled="false" /></div>
-                    <div class="as-game-teaser__score"><span>Experiences</span><strong>04</strong></div>
-                </div>
-            </div>
-        </div>
-    </section>
+    @include('partials.play-lab-feature')
 
     <section class="as-section" aria-labelledby="paths-title">
         <div class="as-container">
