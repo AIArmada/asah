@@ -82,8 +82,8 @@ it('references the generated WebP assets from actual ASAH page views', function 
     $this->get('/')
         ->assertOk()
         ->assertSee('images/visuals/hero-precision.webp')
-        ->assertSee('PEOPLE × PRACTICE')
-        ->assertSee('Illustration of participants practising');
+        ->assertSee('images/visuals/hero-mobile.webp')
+        ->assertDontSee('PEOPLE × PRACTICE');
 
     $this->get(route('why-asah'))
         ->assertOk()
@@ -103,6 +103,37 @@ it('references the generated WebP assets from actual ASAH page views', function 
         ->assertSee('images/visuals/game-prism.webp')
         ->assertSee('images/visuals/game-shadow.webp')
         ->assertSee('images/visuals/game-fold.webp');
+});
+
+it('gives mobile its own artwork and an earlier hero image without duplicating navigation', function (): void {
+    $image = public_path('images/visuals/hero-mobile.webp');
+    expect(is_file($image))->toBeTrue()
+        ->and(filesize($image))->toBeGreaterThan(10000);
+
+    $response = $this->get('/');
+    $response->assertOk()
+        ->assertSee('as-hero__inner--adaptive')
+        ->assertSee('as-hero__heading')
+        ->assertSee('as-hero__support')
+        ->assertSee('as-hero__lead--desktop')
+        ->assertSee('as-hero__lead--mobile')
+        ->assertSee('media="(max-width: 720px)"', false)
+        ->assertSee('images/visuals/hero-mobile.webp')
+        ->assertSee('images/visuals/hero-precision.webp')
+        ->assertSee('Explore AI training')
+        ->assertSee('Bring ASAH to my team');
+
+    $css = file_get_contents(resource_path('css/asah/mobile-hero.css'));
+    expect($css)
+        ->toContain('@media (max-width: 720px)')
+        ->toContain('.as-hero__copy { display: contents; }')
+        ->toContain('order: 1')
+        ->toContain('order: 2')
+        ->toContain('order: 3')
+        ->toContain('prefers-reduced-motion');
+
+    expect(file_get_contents(resource_path('css/app.css')))
+        ->toContain("@import './asah/mobile-hero.css';");
 });
 
 it('offers reflective prompts on the Why Asah page', function (): void {
