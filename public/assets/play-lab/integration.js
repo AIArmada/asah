@@ -10,7 +10,7 @@ document.querySelectorAll('[data-asah-lab-progress]').forEach(el=>el.textContent
 document.querySelectorAll('[data-lab-overall]').forEach(el=>el.textContent=total+' / 4');
 document.querySelectorAll('[data-progress-game]').forEach(el=>{const g=list.find(p=>p.id===el.dataset.progressGame);if(!g)return;el.dataset.cleared=String(g.cleared);const d=el.querySelector('[data-progress-text]');if(d)d.textContent=g.cleared?(g.id==='cube'?g.levels+' solves':g.levels+' / '+levels[g.id]+' levels'):'Not yet played'});
 const unseen=list.find(g=>!g.cleared);const pick=unseen||list[(Math.floor(Date.now()/86400000)%list.length)];
-document.querySelectorAll('[data-lab-suggested]').forEach(a=>{a.href='/play-lab/'+pick.id+'/';a.textContent=unseen?'Next to try: '+pick.id.toUpperCase()+' ↗':'Another round: '+pick.id.toUpperCase()+' ↗'});
+document.querySelectorAll('[data-lab-suggested]').forEach(a=>{a.href='/play-lab/'+pick.id;a.textContent=unseen?'Next to try: '+pick.id.toUpperCase()+' ↗':'Another round: '+pick.id.toUpperCase()+' ↗'});
 };
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',launch,{once:true});else launch();
 window.addEventListener('pageshow',launch);

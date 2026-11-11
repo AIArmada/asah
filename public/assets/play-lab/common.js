@@ -1,5 +1,5 @@
 (() => {
-  const root = '/play-lab/';
+  const root = '/play-lab';
   const GAMES=['cube','prism','shadow','fold'];
   const safeStore = {get(k){try{return JSON.parse(localStorage.getItem('asahlab:'+k)||'null')}catch{return null}},set(k,v){try{localStorage.setItem('asahlab:'+k,JSON.stringify(v))}catch{}}};
   const format = ms=>{let s=Math.floor(ms/1000),m=Math.floor(s/60);return `${String(m).padStart(2,'0')}:${String(s%60).padStart(2,'0')}.${Math.floor(ms%1000/100)}`};
@@ -8,6 +8,6 @@
   window.ASAH={root,GAMES,store:safeStore,format,sound,game};
   document.addEventListener('DOMContentLoaded',()=>{
     const scores=document.querySelectorAll('[data-lab-score]');let solved=safeStore.get('solved')||{};for(const e of scores){const key=e.dataset.labScore;e.textContent=key==='cube'?((()=>{try{return Number(localStorage.getItem('asah-cube-solves')||0)}catch{return 0}})()+' solved'):((solved[key]||0)+' cleared')}
-    for(const e of document.querySelectorAll('[data-back-lab]'))e.href=root+'index.html';
+    for(const e of document.querySelectorAll('[data-back-lab]'))e.href=root;
   });
 })();

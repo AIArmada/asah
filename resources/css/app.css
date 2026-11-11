@@ -4,6 +4,7 @@
 @import './asah/components.css';
 @import './asah/pages.css';
 @import './asah/play-lab-feature.css';
+@import './asah/play-lab-pages.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

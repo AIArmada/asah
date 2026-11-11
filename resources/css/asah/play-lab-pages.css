@@ -1,0 +1,100 @@
+/* Native Play Lab screens — shared with the approved ASAH design system.
+   Only game canvases/stages use immersive dark surfaces. All page chrome belongs to layouts.app. */
+.as-playlab-app{position:relative;isolation:isolate;background:var(--as-bg);color:var(--as-text);font-family:var(--as-font-body);overflow:clip;padding:0 0 clamp(48px,7vw,100px);--lab-ink:#0b1d45;--lab-blue:#126beb;--lab-yellow:#ffd329;--lab-red:#e91428;--lab-green:#12b93f;--lab-border:#d7e1ef}
+.as-playlab-app::before{display:none!important}
+.as-playlab-app.as-playlab-app--hub,.as-playlab-app.as-playlab-app--cube,.as-playlab-app.as-playlab-app--prism,.as-playlab-app.as-playlab-app--shadow,.as-playlab-app.as-playlab-app--fold{color-scheme:light;background:#fff;color:#0b1d45;--bg:#fff;--text:#0b1d45;--muted:#334361;--panel:#fff}
+.as-playlab-app .app{background:transparent!important;min-height:0!important;max-width:100%;overflow:visible}
+.as-playlab-crumb{display:flex;gap:11px;align-items:center;flex-wrap:wrap;padding:20px 0 8px;color:#4d6382;font-size:12px;font-weight:650;letter-spacing:.02em}
+.as-playlab-crumb a{color:#1259c9;text-decoration:none}.as-playlab-crumb a:hover{text-decoration:underline}
+.as-playlab-app.as-playlab-app--hub .hub{padding:26px var(--as-gutter) clamp(42px,7vw,94px);max-width:calc(var(--as-container) + 2*var(--as-gutter));margin:0 auto}
+.as-playlab-app.as-playlab-app--hub .hub-hero{margin-bottom:48px}
+.as-playlab-app.as-playlab-app--hub .hub-hero h1{font-family:var(--as-font-display);font-size:clamp(49px,6.5vw,104px);letter-spacing:-.057em;color:var(--as-navy)}
+.as-playlab-app.as-playlab-app--hub .hub-hero h1 em{color:var(--as-blue)}
+.as-playlab-app.as-playlab-app--hub .hub-hero .eyebrow{color:var(--as-blue-strong)}
+.as-playlab-app.as-playlab-app--hub .hub-hero .lead{color:var(--as-text-muted);font-size:clamp(15px,1.3vw,18px);line-height:1.75}
+.as-playlab-app.as-playlab-app--hub .hub-kicker{color:#526884}
+.as-playlab-app.as-playlab-app--hub .card{background:#fff;border:1px solid var(--as-line);box-shadow:var(--as-shadow-sm);border-radius:var(--as-radius);color:var(--as-navy);min-height:415px;overflow:hidden}
+.as-playlab-app.as-playlab-app--hub .card:hover,.as-playlab-app.as-playlab-app--hub .card:focus-visible{color:var(--as-navy);border-color:var(--as-blue);box-shadow:var(--as-shadow);transform:translateY(-4px)}
+.as-playlab-app.as-playlab-app--hub .card:nth-child(1){--card-accent:#126beb}
+.as-playlab-app.as-playlab-app--hub .card:nth-child(2){--card-accent:#ffd329}
+.as-playlab-app.as-playlab-app--hub .card:nth-child(3){--card-accent:#e91428}
+.as-playlab-app.as-playlab-app--hub .card:nth-child(4){--card-accent:#12b93f}
+.as-playlab-app.as-playlab-app--hub .card::before{content:"";position:absolute;z-index:2;inset:0 0 auto;height:4px;background:var(--card-accent)}
+.as-playlab-app.as-playlab-app--hub .card .art{background:radial-gradient(circle,#dbeafe,#f4f8ff 66%,#eef3fa);height:220px}
+.as-playlab-app.as-playlab-app--hub .card .art::before{background:var(--card-accent);opacity:.12}
+.as-playlab-app.as-playlab-app--hub .card .art svg{max-height:192px;filter:drop-shadow(0 13px 18px #112e5d24)}
+.as-playlab-app.as-playlab-app--hub .card h2{font-family:var(--as-font-display);font-size:clamp(25px,2.3vw,33px);color:var(--as-navy);letter-spacing:-.045em}
+.as-playlab-app.as-playlab-app--hub .card small{color:#43658a;letter-spacing:.11em}
+.as-playlab-app.as-playlab-app--hub .card p{color:#405776;font-size:13px;line-height:1.7}
+.as-playlab-app.as-playlab-app--hub .card .go{color:var(--as-blue-strong)}
+.as-playlab-app.as-playlab-app--hub .card .text{padding:24px 23px}
+.as-playlab-app.as-playlab-app--hub .scoreboard{background:#f7faff;border-color:var(--as-line);box-shadow:none;color:#0b1d45}
+.as-playlab-app.as-playlab-app--hub .scoreboard span{color:#475e7e}
+.as-playlab-app.as-playlab-app--hub .scoreboard b{font-family:var(--as-font-display);color:var(--as-navy)}
+.as-playlab-app .lab-progress-panel{background:#f7faff;border:1px solid var(--as-line);border-radius:var(--as-radius);box-shadow:none;color:var(--as-navy)}
+.as-playlab-app .lab-progress-panel h2{color:var(--as-navy)}
+.as-playlab-app .lab-progress-panel p{color:var(--as-text-muted)}
+.as-playlab-app .lab-progress-panel .lab-progress-meta{color:var(--as-blue-strong)}
+.as-playlab-app .lab-progress-chips a{background:white;border:1px solid var(--as-line);color:var(--as-navy);border-radius:10px}
+.as-playlab-app .lab-progress-chips a[data-cleared="true"]{border-color:var(--as-blue);background:#eaf4ff;color:var(--as-navy)}
+.as-playlab-app .lab-progress-chips span{color:#405776}
+.as-playlab-app .lab-progress-panel [data-lab-suggested]{color:var(--as-blue-strong)}
+.as-playlab-app .lab-progress-chips a:hover{border-color:var(--as-blue)}
+/* Game stages are intentionally focused; the page itself remains ASAH white. */
+.as-playlab-app.as-playlab-app--cube .main,
+.as-playlab-app.as-playlab-app--prism .game-layout,
+.as-playlab-app.as-playlab-app--shadow .game-layout,
+.as-playlab-app.as-playlab-app--fold .game-layout{max-width:calc(var(--as-container) + 2*var(--as-gutter));margin:0 auto;padding:24px var(--as-gutter) 36px;gap:clamp(14px,2vw,30px);color:var(--as-text)}
+.as-playlab-app.as-playlab-app--cube .intro h1,
+.as-playlab-app.as-playlab-app--prism .intro h1,
+.as-playlab-app.as-playlab-app--shadow .intro h1,
+.as-playlab-app.as-playlab-app--fold .intro h1{color:var(--as-navy);font-family:var(--as-font-display);font-size:clamp(44px,4.6vw,76px);letter-spacing:-.06em;line-height:1.03}
+.as-playlab-app.as-playlab-app--cube .intro h1 em,
+.as-playlab-app.as-playlab-app--prism .intro h1 em,
+.as-playlab-app.as-playlab-app--shadow .intro h1 em,
+.as-playlab-app.as-playlab-app--fold .intro h1 em{color:var(--as-blue);text-shadow:none}
+.as-playlab-app .intro .eyebrow,.as-playlab-app .intro .levels-kicker{color:var(--as-blue-strong)}
+.as-playlab-app.as-playlab-app--cube .intro p,.as-playlab-app.as-playlab-app--cube .intro .hook,.as-playlab-app.as-playlab-app--cube .intro .intro-footer,.as-playlab-app.as-playlab-app--prism .intro .lead,.as-playlab-app.as-playlab-app--shadow .intro .lead,.as-playlab-app.as-playlab-app--fold .intro .lead{color:var(--as-text-muted)}
+.as-playlab-app .intro .hook{font-weight:750}
+.as-playlab-app.as-playlab-app--cube .stage-wrap,
+.as-playlab-app.as-playlab-app--prism .stage-wrap,
+.as-playlab-app.as-playlab-app--shadow .stage-wrap,
+.as-playlab-app.as-playlab-app--fold .stage-wrap{background:radial-gradient(circle at 50% 43%,#233f7c 0%,#112548 52%,#081832 100%);border:1px solid #c7d7eb;border-radius:var(--as-radius);overflow:hidden;box-shadow:0 20px 44px #102d5b1b}
+.as-playlab-app.as-playlab-app--cube .stage-wrap{overflow:visible}
+.as-playlab-app .stage-wrap::before{opacity:.22}
+.as-playlab-app .side .stats .stat{background:#f7faff;color:var(--as-navy);border:1px solid var(--as-line);box-shadow:none}
+.as-playlab-app .side .stats .stat b,.as-playlab-app .side .stats .stat small{color:var(--as-navy)}
+.as-playlab-app .side .stats .stat small{color:#405776}
+.as-playlab-app.as-playlab-app--cube .intro .level-pill{background:#f7faff;color:var(--as-navy);border-color:var(--as-line)}
+.as-playlab-app.as-playlab-app--cube .intro .level-pill.active{background:var(--as-yellow);color:var(--as-navy)}
+.as-playlab-app.as-playlab-app--cube .intro .level-pill:focus-visible{outline:3px solid var(--as-blue);outline-offset:2px}
+.as-playlab-app .side:last-child .panel{background:#0e2144;color:#edf4ff;border:1px solid #29416a;border-radius:var(--as-radius);box-shadow:none;backdrop-filter:none}
+.as-playlab-app .side:last-child .panel h3{color:#f6f9ff}
+.as-playlab-app .side:last-child .panel p{color:#c1d0e8}
+.as-playlab-app .side:last-child .panel .btn:hover{transform:none}
+.as-playlab-app .side .actions .btn.ghost{background:#edf3fa;color:var(--as-navy);border-color:#cdd9e8}
+.as-playlab-app .side .actions .btn.ghost:hover{background:#e2edff}
+.as-playlab-app .as-playlab-sound{display:inline-flex;gap:9px;align-items:center;margin-top:15px;padding:9px 14px;border:1px solid var(--as-line);border-radius:9px;background:#f7faff;color:var(--as-navy);font-size:11px;font-weight:800}
+.as-playlab-app .as-playlab-sound:hover{border-color:var(--as-blue);background:#eef5ff}
+.as-playlab-app .as-playlab-sound:focus-visible{outline:3px solid var(--as-blue)}
+.as-playlab-app .stage-caption{color:#bed6fc}
+.as-playlab-app .stage-caption b{color:var(--as-yellow)}
+.as-playlab-app .stage-wrap canvas.stage{display:block;max-width:100%;min-height:360px}
+.as-playlab-app .as-playlab-switcher{padding:clamp(32px,5vw,64px) 0 0;margin-top:clamp(24px,4vw,40px);border-top:1px solid var(--as-line)}
+.as-playlab-switcher__head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:22px}
+.as-playlab-switcher__head h2{font-family:var(--as-font-display);font-size:clamp(27px,3.2vw,42px)}
+.as-playlab-switcher__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.as-playlab-switcher__item{position:relative;display:flex;flex-direction:column;gap:5px;min-height:122px;background:#f7faff;border:1px solid var(--as-line);padding:17px 18px;border-radius:var(--as-radius-sm);text-decoration:none;color:var(--as-navy);transition:border-color .15s,transform .15s}
+.as-playlab-switcher__item::before{content:"";position:absolute;top:0;left:18px;width:50px;height:3px;background:var(--accent)}
+.as-playlab-switcher__item--blue{--accent:#126beb}.as-playlab-switcher__item--yellow{--accent:#ffd329}.as-playlab-switcher__item--red{--accent:#e91428}.as-playlab-switcher__item--green{--accent:#12b93f}
+.as-playlab-switcher__item small{color:#526b88;font-weight:750;font-size:10px;text-transform:uppercase;letter-spacing:.1em}
+.as-playlab-switcher__item strong{font-size:clamp(15px,1.4vw,19px);font-family:var(--as-font-display)}
+.as-playlab-switcher__item span{color:#5b6f88;font-size:11px;margin-top:auto}
+.as-playlab-switcher__item:hover,.as-playlab-switcher__item:focus-visible{border-color:var(--as-blue);background:#eef5ff;color:var(--as-navy);transform:translateY(-2px)}
+.as-playlab-switcher__item.is-active{background:#e6f0ff;border-color:#8db0df}
+.as-playlab-app .scoreboard,.as-playlab-app .card,.as-playlab-app .panel,.as-playlab-app .stage-wrap{box-sizing:border-box}
+@media(max-width:1180px){.as-playlab-app.as-playlab-app--cube .main{grid-template-columns:minmax(210px,1fr) minmax(300px,1.4fr)}.as-playlab-app.as-playlab-app--cube .right{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){.as-playlab-switcher__grid{grid-template-columns:repeat(2,minmax(0,1fr))}.as-playlab-app.as-playlab-app--cube .main{display:flex;flex-direction:column}.as-playlab-app.as-playlab-app--cube .right{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.as-playlab-app.as-playlab-app--cube .stage-wrap{min-height:480px}.as-playlab-app .lab-progress-panel{grid-template-columns:1fr}}
+@media(max-width:680px){.as-playlab-app.as-playlab-app--cube .main,.as-playlab-app.as-playlab-app--prism .game-layout,.as-playlab-app.as-playlab-app--shadow .game-layout,.as-playlab-app.as-playlab-app--fold .game-layout{padding:20px var(--as-gutter) 30px}.as-playlab-app.as-playlab-app--cube .stage-wrap{min-height:350px}.as-playlab-app.as-playlab-app--cube .right{display:block}.as-playlab-app .as-playlab-switcher{padding-top:30px}.as-playlab-switcher__head{align-items:start}.as-playlab-app.as-playlab-app--hub .hub{padding-inline:var(--as-gutter)}.as-playlab-app .lab-progress-panel{padding:18px}.as-playlab-app.as-playlab-app--cube .intro h1{font-size:clamp(40px,10vw,62px)}}
+@media(max-width:440px){.as-playlab-switcher__grid{grid-template-columns:1fr 1fr;gap:8px}.as-playlab-switcher__item{padding:14px 12px;min-height:110px}.as-playlab-switcher__item small{font-size:9px}.as-playlab-switcher__head{display:block}.as-playlab-switcher__head a{margin-top:12px}.as-playlab-app.as-playlab-app--hub .card .art{height:190px}}
+@media(prefers-reduced-motion:reduce){.as-playlab-switcher__item:hover{transform:none}}

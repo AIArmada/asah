@@ -61,38 +61,52 @@ it('allows a visitor to browse the course catalog', function (): void {
         ->assertSee('Prompting');
 });
 
-it('provides four playable ASAH puzzles while retaining the previous challenge URL', function (): void {
-    $this->get('/play-lab')->assertRedirect('/play-lab/index.html');
-    $this->get('/sharpen')->assertRedirect('/play-lab/index.html');
+it('serves Play Lab and all four games inside the regular ASAH website', function (): void {
+    $this->get(route('play-lab'))
+        ->assertOk()
+        ->assertSee('Play makes')
+        ->assertSee('as-playlab-app--hub')
+        ->assertSee('as-header__brand')
+        ->assertSee('as-footer')
+        ->assertSee(route('play-lab.cube'))
+        ->assertSee(route('play-lab.prism'))
+        ->assertSee(route('play-lab.shadow'))
+        ->assertSee(route('play-lab.fold'));
 
-    foreach (['index.html', 'cube/index.html', 'prism/index.html', 'shadow/index.html', 'fold/index.html'] as $file) {
-        expect(is_file(public_path('play-lab/'.$file)))->toBeTrue();
+    foreach (['cube', 'prism', 'shadow', 'fold'] as $game) {
+        $this->get(route('play-lab.'.$game))
+            ->assertOk()
+            ->assertSee('as-playlab-app--'.$game)
+            ->assertSee('as-header__brand')
+            ->assertSee('as-footer')
+            ->assertSee('assets/play-lab/')
+            ->assertSee(route('play-lab'))
+            ->assertSee(route('courses.index'))
+            ->assertSee(route('play-lab.cube'));
     }
 
-    foreach (['common.js', 'prism.js', 'shadow.js', 'fold.js', 'puzzle-math.js', 'lab.css', 'brand.css', 'integration.js'] as $asset) {
-        expect(is_file(public_path('play-lab/assets/'.$asset)))->toBeTrue();
+    foreach (['cube.js', 'common.js', 'prism.js', 'shadow.js', 'fold.js', 'puzzle-math.js', 'integration.js', 'cube-scoped.css', 'lab-scoped.css'] as $asset) {
+        expect(is_file(public_path('assets/play-lab/'.$asset)))->toBeTrue();
     }
+});
 
-    foreach (['index.html', 'cube/index.html', 'prism/index.html', 'shadow/index.html', 'fold/index.html'] as $page) {
-        $markup = file_get_contents(public_path('play-lab/'.$page));
+it('redirects historical Play Lab URLs to native Laravel routes', function (): void {
+    $this->get('/sharpen')->assertRedirect('/play-lab');
+    $this->get('/play-lab/index.html')->assertRedirect('/play-lab');
 
-        expect($markup)
-            ->toContain('/images/brand/asah-logo-reverse.svg')
-            ->toContain('assets/brand.css')
-            ->toContain('assets/integration.js')
-            ->toContain('/courses')
-            ->toContain('lab-foot');
+    foreach (['cube', 'prism', 'shadow', 'fold'] as $game) {
+        $this->get('/play-lab/'.$game.'/index.html')
+            ->assertRedirect('/play-lab/'.$game);
     }
 
     $this->get('/')
         ->assertOk()
         ->assertSee('Some skills are better')
         ->assertSee('Enter the Play Lab')
-        ->assertSee('Cube Shift')
-        ->assertSee('Prism')
-        ->assertSee('Shadow')
-        ->assertSee('Fold')
-        ->assertSee(route('play-lab'));
+        ->assertSee(route('play-lab.cube'))
+        ->assertSee(route('play-lab.prism'))
+        ->assertSee(route('play-lab.shadow'))
+        ->assertSee(route('play-lab.fold'));
 });
 
 it('shows a truthful empty state when no courses are published', function (): void {

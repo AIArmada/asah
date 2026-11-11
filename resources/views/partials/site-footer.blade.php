@@ -2,7 +2,7 @@
     <div class="as-container">
         <div class="as-footer__grid">
             <div class="as-footer__brand">
-                <a href="{{ route('home') }}" wire:navigate aria-label="Asah home">
+                <a href="{{ route('home') }}" @unless(request()->routeIs('play-lab*')) wire:navigate @endunless aria-label="Asah home">
                     <x-brand.logo variant="reverse" width="190" />
                 </a>
                 <p class="as-footer__copy">Practical AI learning for people and organisations who want to make better work possible.</p>
@@ -11,8 +11,8 @@
             <div>
                 <p class="as-footer__label">Training</p>
                 <div class="as-footer__links">
-                    <a href="{{ route('courses.index') }}" wire:navigate>AI Training</a>
-                    <a href="{{ route('for-teams') }}" wire:navigate>For Teams</a>
+                    <a href="{{ route('courses.index') }}" @unless(request()->routeIs('play-lab*')) wire:navigate @endunless>AI Training</a>
+                    <a href="{{ route('for-teams') }}" @unless(request()->routeIs('play-lab*')) wire:navigate @endunless>For Teams</a>
                     <a href="{{ route('home') }}#sessions">Upcoming sessions</a>
                 </div>
             </div>
@@ -20,10 +20,10 @@
             <div>
                 <p class="as-footer__label">ASAH</p>
                 <div class="as-footer__links">
-                    <a href="{{ route('why-asah') }}" wire:navigate>Why ASAH</a>
-                    <a href="{{ route('past-trainings.index') }}" wire:navigate>Real AI Stories</a>
+                    <a href="{{ route('why-asah') }}" @unless(request()->routeIs('play-lab*')) wire:navigate @endunless>Why ASAH</a>
+                    <a href="{{ route('past-trainings.index') }}" @unless(request()->routeIs('play-lab*')) wire:navigate @endunless>Real AI Stories</a>
                     <a href="{{ route('play-lab') }}">Play Lab · Four puzzles</a>
-                    <a href="{{ route('for-teams') }}#enquiry" wire:navigate>Ask about training</a>
+                    <a href="{{ route('for-teams') }}#enquiry" @unless(request()->routeIs('play-lab*')) wire:navigate @endunless>Ask about training</a>
                 </div>
             </div>
 
