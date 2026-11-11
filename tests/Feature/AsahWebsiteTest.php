@@ -105,7 +105,7 @@ it('references the generated WebP assets from actual ASAH page views', function 
         ->assertSee('images/visuals/game-fold.webp');
 });
 
-it('gives mobile its own artwork and an earlier hero image without duplicating navigation', function (): void {
+it('uses the portrait artwork as a legible mobile hero background without duplicating content', function (): void {
     $image = public_path('images/visuals/hero-mobile.webp');
     expect(is_file($image))->toBeTrue()
         ->and(filesize($image))->toBeGreaterThan(10000);
@@ -115,6 +115,7 @@ it('gives mobile its own artwork and an earlier hero image without duplicating n
         ->assertSee('as-hero__inner--adaptive')
         ->assertSee('as-hero__heading')
         ->assertSee('as-hero__support')
+        ->assertSee('as-hero__art--focused')
         ->assertSee('as-hero__lead--desktop')
         ->assertSee('as-hero__lead--mobile')
         ->assertSee('media="(max-width: 720px)"', false)
@@ -127,9 +128,11 @@ it('gives mobile its own artwork and an earlier hero image without duplicating n
     expect($css)
         ->toContain('@media (max-width: 720px)')
         ->toContain('.as-hero__copy { display: contents; }')
-        ->toContain('order: 1')
-        ->toContain('order: 2')
-        ->toContain('order: 3')
+        ->toContain('position: absolute')
+        ->toContain('pointer-events: none')
+        ->toContain('object-fit: contain')
+        ->toContain('background: linear-gradient(')
+        ->toContain('z-index: 2')
         ->toContain('prefers-reduced-motion');
 
     expect(file_get_contents(resource_path('css/app.css')))
