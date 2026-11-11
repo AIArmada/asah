@@ -169,11 +169,11 @@
                 <div class="as-game-callout__lead">
                     <span class="as-game-callout__icon"><x-ui.icon name="play" :size="20" /></span>
                     <div>
-                        <strong>Try the method under a little pressure.</strong>
-                        <p>Six moves, three real scenarios, one sharper edge. It takes about four minutes.</p>
+                        <strong>Some things are best discovered by playing.</strong>
+                        <p>Twist, reflect, rotate and fold. Four puzzles. No lessons, no pressure—just curiosity.</p>
                     </div>
                 </div>
-                <a href="{{ route('sharpen') }}" class="as-btn as-btn--primary">Play the challenge <x-ui.icon name="arrow-right" :size="16" /></a>
+                <a href="{{ route('play-lab') }}" class="as-btn as-btn--primary">Explore Play Lab <x-ui.icon name="arrow-right" :size="16" /></a>
             </div>
         </div>
     </section>

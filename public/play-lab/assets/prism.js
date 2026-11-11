@@ -1,0 +1,33 @@
+import {fitCanvas,clamp,poly} from './puzzle-math.js';
+const game=ASAH.game('prism'),canvas=document.getElementById('stage'),toast=document.getElementById('hintText');
+const levels=[
+ {name:'First Light',start:[0,6],end:[7,1],nodes:[[2,6,'/'],[2,3,'/'],[5,3,'/'],[5,1,'/']],extra:[],flips:[0,1,3]},
+ {name:'The Detour',start:[0,1],end:[7,0],nodes:[[3,1,'\\'],[3,5,'\\'],[6,5,'/'],[6,2,'/'],[1,2,'\\'],[1,0,'/']],extra:[[5,0,'\\']],flips:[0,2,3,5]},
+ {name:'Double Back',start:[0,7],end:[7,1],nodes:[[1,7,'/'],[1,4,'/'],[4,4,'\\'],[4,6,'/'],[2,6,'\\'],[2,1,'/']],extra:[[6,6,'\\'],[7,4,'/']],flips:[0,1,2,4,5]},
+ {name:'Sixth Sense',start:[0,4],end:[7,5],nodes:[[2,4,'\\'],[2,7,'/'],[0,7,'\\'],[0,1,'/'],[5,1,'\\'],[5,5,'\\']],extra:[[3,2,'/'],[6,6,'\\'],[1,3,'/']],flips:[0,1,2,3,4,5]},
+];
+let level=0,nodes=[],solved=[],bounds={x:0,y:0,c:1},trace=[],success=false,hit=0,hover=-1,elapsedSeconds=0,frame=0;
+const color=['#ffca2e','#ff8025','#e92a4d','#53dce6','#2a84fc','#40e896'];
+const flip=x=>x==='/'?'\\':'/';
+const traceRay=()=>{const L=levels[level];let [x,y]=L.start,[dx,dy]=[1,0],segments=[],seen=new Set(),ok=false;
+ for(let t=0;t<90;t++){if(x<0||x>=8||y<0||y>=8)break;segments.push([x,y]);if(x===L.end[0]&&y===L.end[1]){ok=true;break}const key=`${x},${y},${dx},${dy}`;if(seen.has(key))break;seen.add(key);const n=nodes.find(n=>n.x===x&&n.y===y);if(n){const a=dx,b=dy;if(n.face==='/'){dx=-b;dy=-a}else{dx=b;dy=a}}x+=dx;y+=dy}return{segments,ok}};
+function configure(n){level=n;solved=[...levels[level].nodes,...levels[level].extra].map(([x,y,face])=>({x,y,face}));nodes=solved.map((o,i)=>({...o,face:levels[level].flips.includes(i)?flip(o.face):o.face}));game.reset(n);success=false;hit=0;document.getElementById('current').textContent=(n+1)+' / '+levels.length;document.getElementById('chapter').textContent=levels[n].name;document.getElementById('levelButtons').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('is-active',i===n));toast.textContent='Tap a prism to rotate its mirror face. Make the beam reach the beacon.';update()}
+function update(){const r=traceRay();trace=r.segments;success=r.ok;document.getElementById('aligned').textContent=(r.ok?'TARGET LIT':'SEARCHING');document.getElementById('aligned').style.color=r.ok?'#5affad':'#ffd239';if(r.ok){setTimeout(()=>game.win('You turned a dead end into a line of light.'),450)}draw()}
+function geometry(w,h){const c=Math.min((w-50)/8,(h-70)/8,78);return{x:(w-c*8)/2,y:(h-c*8)/2,c}}
+function draw(){const {ctx,w,h}=fitCanvas(canvas);bounds=geometry(w,h);const{x,y,c}=bounds;ctx.clearRect(0,0,w,h);const drawCell=(cx,cy)=>[x+(cx+.5)*c,y+(cy+.5)*c];
+ // Perspective background and optical workspace
+ ctx.fillStyle='#051427';ctx.fillRect(x-6,y-6,c*8+12,c*8+12);ctx.strokeStyle='#5976b923';ctx.lineWidth=1;for(let i=0;i<=8;i++){ctx.beginPath();ctx.moveTo(x+i*c,y);ctx.lineTo(x+i*c,y+8*c);ctx.stroke();ctx.beginPath();ctx.moveTo(x,y+i*c);ctx.lineTo(x+8*c,y+i*c);ctx.stroke()}
+ const a=drawCell(...levels[level].start),b=drawCell(...levels[level].end);
+ ctx.fillStyle='#126bea';ctx.beginPath();ctx.arc(...a,c*.28,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(...a,c*.09,0,Math.PI*2);ctx.fill();
+ const pulse=0.85+.15*Math.sin(performance.now()/500);ctx.strokeStyle=success?'#65ffb4':'#ffd239';ctx.lineWidth=3;ctx.beginPath();ctx.arc(...b,c*.32*pulse,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#f6ffff';ctx.font=`bold ${Math.max(10,c*.19)}px system-ui`;ctx.textAlign='center';ctx.fillText('◎',b[0],b[1]+c*.09);
+ // Glass prisms
+ nodes.forEach((n,i)=>{const [cx,cy]=drawCell(n.x,n.y),r=c*.31;ctx.save();ctx.translate(cx,cy);ctx.shadowColor=hover===i?'#ffd23988':color[i%color.length]+'88';ctx.shadowBlur=hover===i?25:12;const g=ctx.createLinearGradient(-r,-r,r,r);g.addColorStop(0,'#8ce6ff');g.addColorStop(.4,'#163e75');g.addColorStop(.8,'#0c1c3e');g.addColorStop(1,'#2b69cc');ctx.fillStyle=g;poly(ctx,[[0,-r*1.16],[r,r*.68],[-r,r*.68]]);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#b1e9ffb7';ctx.lineWidth=1.5;ctx.stroke();ctx.beginPath();ctx.moveTo(0,-r*1.16);ctx.lineTo(0,r*.68);ctx.moveTo(0,-r*1.16);ctx.lineTo(r,r*.68);ctx.strokeStyle='#ffffff32';ctx.stroke();ctx.strokeStyle=color[i%color.length];ctx.lineWidth=4.5;ctx.lineCap='round';ctx.beginPath();const sign=n.face==='/'?-1:1;ctx.moveTo(-r*.57,-sign*r*.53);ctx.lineTo(r*.57,sign*r*.53);ctx.stroke();if(hover===i){ctx.strokeStyle='#ffd239';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,r*1.3,0,Math.PI*2);ctx.stroke()}ctx.restore()});
+ // Laser traced exactly through mirror cells.
+ if(trace.length){ctx.save();ctx.lineJoin='round';ctx.lineCap='round';for(let pass=0;pass<3;pass++){ctx.beginPath();trace.forEach(([tx,ty],i)=>{const [sx,sy]=drawCell(tx,ty);i?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy)});ctx.strokeStyle=pass===0?'#f6c32b49':pass===1?'#ffa62c': '#faffec';ctx.lineWidth=pass===0?c*.19:pass===1?c*.085:c*.023;ctx.shadowColor=pass===2?'#fffabc':'#ffd239';ctx.shadowBlur=pass===0?30:pass===1?15:6;ctx.stroke()}ctx.restore()}
+ document.getElementById('beam').textContent=trace.length+' cells';}
+function choose(i){if(game.state().won||!nodes[i])return;nodes[i].face=flip(nodes[i].face);game.move();ASAH.sound(600,.055);update()}
+function pointer(e){const r=canvas.getBoundingClientRect(),u=e.clientX-r.left,v=e.clientY-r.top,{x,y,c}=bounds,cx=Math.floor((u-x)/c),cy=Math.floor((v-y)/c);return nodes.findIndex(n=>n.x===cx&&n.y===cy)}
+canvas.addEventListener('pointermove',e=>{let i=pointer(e);if(i!==hover){hover=i;draw()}});canvas.addEventListener('pointerleave',()=>{hover=-1;draw()});canvas.addEventListener('click',e=>{const i=pointer(e);if(i>=0)choose(i)});
+document.getElementById('hintBtn').onclick=()=>{if(game.state().won)return;game.hint();const i=nodes.findIndex((x,j)=>x.face!==solved[j].face);if(i===-1){toast.textContent='The mirrors are aligned. Follow the beam to the beacon.';return}hover=i;toast.textContent=`Try turning the glowing prism at row ${nodes[i].y+1}, column ${nodes[i].x+1}. This follows one known solution.`;draw();setTimeout(()=>{hover=-1;draw()},1700)};
+document.getElementById('resetBtn').onclick=()=>configure(level);document.getElementById('nextBtn').onclick=()=>configure((level+1)%levels.length);document.getElementById('levelButtons').addEventListener('click',e=>{let b=e.target.closest('button[data-l]');if(b)configure(+b.dataset.l)});window.addEventListener('resize',draw);let run=false;function animate(){if(!run)return;draw();setTimeout(()=>requestAnimationFrame(animate),90)}run=true;configure(0);animate();
+window.__asahPrism={getState:()=>({level,positions:nodes.map(o=>({...o})),solved:traceRay().ok}),choose,configure,traceRay};

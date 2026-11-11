@@ -61,20 +61,23 @@ it('allows a visitor to browse the course catalog', function (): void {
         ->assertSee('Prompting');
 });
 
-it('offers the sharpening challenge as a playable thinking drill', function (): void {
-    $this->get('/sharpen')
-        ->assertOk()
-        ->assertSee('Six moves. One sharper outcome.')
-        ->assertSee('Start the challenge')
-        ->assertSee('A small game about a serious skill.')
-        ->assertSee('The six moves')
-        ->assertSee('data-sharpen-game', false);
+it('provides four playable ASAH puzzles while retaining the previous challenge URL', function (): void {
+    $this->get('/play-lab')->assertRedirect('/play-lab/index.html');
+    $this->get('/sharpen')->assertRedirect('/play-lab/index.html');
+
+    foreach (['index.html', 'cube/index.html', 'prism/index.html', 'shadow/index.html', 'fold/index.html'] as $file) {
+        expect(is_file(public_path('play-lab/'.$file)))->toBeTrue();
+    }
+
+    foreach (['common.js', 'prism.js', 'shadow.js', 'fold.js', 'puzzle-math.js', 'lab.css'] as $asset) {
+        expect(is_file(public_path('play-lab/assets/'.$asset)))->toBeTrue();
+    }
 
     $this->get('/')
         ->assertOk()
-        ->assertSee('The sharpening challenge')
-        ->assertSee('Play the challenge')
-        ->assertSee(route('sharpen'));
+        ->assertSee('Four little obsessions. One sharper mind.')
+        ->assertSee('Explore ASAH Play Lab')
+        ->assertSee(route('play-lab'));
 });
 
 it('shows a truthful empty state when no courses are published', function (): void {
