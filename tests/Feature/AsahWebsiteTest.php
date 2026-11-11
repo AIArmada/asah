@@ -61,6 +61,22 @@ it('allows a visitor to browse the course catalog', function (): void {
         ->assertSee('Prompting');
 });
 
+it('offers the sharpening challenge as a playable thinking drill', function (): void {
+    $this->get('/sharpen')
+        ->assertOk()
+        ->assertSee('Six moves. One sharper outcome.')
+        ->assertSee('Start the challenge')
+        ->assertSee('A small game about a serious skill.')
+        ->assertSee('The six moves')
+        ->assertSee('data-sharpen-game', false);
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('The sharpening challenge')
+        ->assertSee('Play the challenge')
+        ->assertSee(route('sharpen'));
+});
+
 it('shows a truthful empty state when no courses are published', function (): void {
     $this->get('/courses')
         ->assertOk()

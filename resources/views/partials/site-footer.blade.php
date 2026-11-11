@@ -22,6 +22,7 @@
                 <div class="as-footer__links">
                     <a href="{{ route('why-asah') }}" wire:navigate>Why ASAH</a>
                     <a href="{{ route('past-trainings.index') }}" wire:navigate>Real AI Stories</a>
+                    <a href="{{ route('sharpen') }}" data-sharpen-link>The Sharpening Challenge</a>
                     <a href="{{ route('for-teams') }}#enquiry" wire:navigate>Ask about training</a>
                 </div>
             </div>

@@ -163,6 +163,21 @@
         </div>
     </section>
 
+    <section class="as-section--tight">
+        <div class="as-container">
+            <div class="as-game-callout" data-reveal>
+                <div class="as-game-callout__lead">
+                    <span class="as-game-callout__icon"><x-ui.icon name="play" :size="20" /></span>
+                    <div>
+                        <strong>Try the method under a little pressure.</strong>
+                        <p>Six moves, three real scenarios, one sharper edge. It takes about four minutes.</p>
+                    </div>
+                </div>
+                <a href="{{ route('sharpen') }}" class="as-btn as-btn--primary">Play the challenge <x-ui.icon name="arrow-right" :size="16" /></a>
+            </div>
+        </div>
+    </section>
+
     <section class="as-section" aria-labelledby="formats-title">
         <div class="as-container">
             <div class="as-section-head" data-reveal>

@@ -104,10 +104,31 @@ const initialiseMenu = () => {
     });
 };
 
+const initialiseSharpen = () => {
+    if (!document.querySelector('[data-sharpen-game]') || window.asahSharpenLoaded) {
+        return;
+    }
+
+    window.asahSharpenLoaded = true;
+
+    import('./sharpen.js')
+        .then(({ initSharpen }) => initSharpen())
+        .catch((error) => {
+            console.error('The sharpening challenge could not start.', error);
+
+            const status = document.querySelector('[data-game-status]');
+
+            if (status) {
+                status.textContent = 'The interactive challenge could not load. You can still read the six-move method on the Why ASAH page.';
+            }
+        });
+};
+
 const initialiseSiteExperience = () => {
     document.documentElement.classList.add('js-ready');
     initialiseMenu();
     initialiseReveal();
+    initialiseSharpen();
 };
 
 document.addEventListener('DOMContentLoaded', initialiseSiteExperience);

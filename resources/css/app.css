@@ -3,6 +3,7 @@
 @import './asah/base.css';
 @import './asah/components.css';
 @import './asah/pages.css';
+@import './asah/game.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

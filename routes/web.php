@@ -14,6 +14,10 @@ Route::view('/privacy', 'privacy', [
     'title' => 'Privacy | Asah',
     'metaDescription' => 'How ASAH handles team training enquiry information, including what we collect, why we collect it and how to request deletion.',
 ])->name('privacy');
+Route::view('/sharpen', 'sharpen', [
+    'title' => 'The Sharpening Challenge | Asah',
+    'metaDescription' => 'A short, timed thinking challenge built on the ASAH method. Put the six capabilities in order for a real work scenario, earn speed and precision points, and watch the edge sharpen.',
+])->name('sharpen');
 Route::get('/why-asah', [TrainingController::class, 'why'])->name('why-asah');
 Route::get('/for-teams', [TeamEnquiryController::class, 'index'])->name('for-teams');
 Route::post('/for-teams', [TeamEnquiryController::class, 'store'])

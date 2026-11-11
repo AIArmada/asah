@@ -181,6 +181,30 @@
         </div>
     </section>
 
+    <section class="as-section as-section--tight" aria-labelledby="game-teaser-title">
+        <div class="as-container">
+            <div class="as-game-teaser" data-reveal>
+                <div>
+                    <p class="as-eyebrow">The sharpening challenge</p>
+                    <h2 id="game-teaser-title">Can you put the six moves in order?</h2>
+                    <p>A short thinking drill built on the ASAH method. Read a real work situation, choose the next capability and watch the edge sharpen. Speed and precision earn points. Hints cost you.</p>
+                    <div class="as-game-teaser__actions">
+                        <a href="{{ route('sharpen') }}" class="as-btn as-btn--light">Play the challenge <x-ui.icon name="play" :size="16" /></a>
+                    </div>
+                    <div class="as-game-teaser__meta">
+                        <span><x-ui.icon name="layers" :size="15" /> 3 scenarios</span>
+                        <span><x-ui.icon name="target" :size="15" /> 6 moves each</span>
+                        <span><x-ui.icon name="clock" :size="15" /> About 4 minutes</span>
+                    </div>
+                </div>
+                <div class="as-game-teaser__visual" aria-hidden="true">
+                    <div class="as-game-teaser__facets"><x-facets.six :labelled="false" /></div>
+                    <div class="as-game-teaser__score"><span>Target score</span><strong>2,140</strong></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <section class="as-section" aria-labelledby="paths-title">
         <div class="as-container">
             <div class="as-section-head" data-reveal>
