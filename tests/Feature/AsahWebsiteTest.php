@@ -105,7 +105,7 @@ it('references the generated WebP assets from actual ASAH page views', function 
         ->assertSee('images/visuals/game-fold.webp');
 });
 
-it('keeps the mobile hero artwork behind readable copy and preserves early CTAs', function (): void {
+it('presents a full-bleed mobile hero image behind readable training content', function (): void {
     $image = public_path('images/visuals/hero-mobile.webp');
 
     expect(is_file($image))->toBeTrue()
@@ -117,6 +117,7 @@ it('keeps the mobile hero artwork behind readable copy and preserves early CTAs'
         ->assertSee('as-hero__heading')
         ->assertSee('as-hero__support')
         ->assertSee('as-hero__art--focused')
+        ->assertSee('as-hero__lead--desktop')
         ->assertSee('as-hero__lead--mobile')
         ->assertSee('media="(max-width: 720px)"', false)
         ->assertSee('images/visuals/hero-mobile.webp')
@@ -125,17 +126,19 @@ it('keeps the mobile hero artwork behind readable copy and preserves early CTAs'
         ->assertSee('Bring ASAH to my team');
 
     $css = file_get_contents(resource_path('css/asah/mobile-hero.css'));
+
     expect($css)
         ->toContain('@media (max-width: 720px)')
-        ->toContain('.as-hero__copy {')
-        ->toContain('display: flex')
-        ->toContain('.as-hero__art.as-hero__art--focused {')
-        ->toContain('position: absolute')
-        ->toContain('pointer-events: none')
-        ->toContain('object-fit: contain')
-        ->toContain('background: linear-gradient(')
-        ->toContain('margin-top: clamp(122px, 39vw, 192px)')
-        ->toContain('prefers-reduced-motion')
+        ->toContain("url('/images/visuals/hero-mobile.webp')")
+        ->toContain('.as-hero::before')
+        ->toContain('.as-hero::after')
+        ->toContain('.as-hero__art.as-hero__art--focused')
+        ->toContain('display: none !important')
+        ->toContain('min-height: clamp(530px')
+        ->toContain('align-items: center')
+        ->toContain('.as-hero__actions .as-btn--primary')
+        ->toContain('.as-hero__actions .as-btn--secondary')
+        ->not->toContain('margin-top: clamp(122px')
         ->not->toContain('display: contents');
 
     expect(file_get_contents(resource_path('css/app.css')))
