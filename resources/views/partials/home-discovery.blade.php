@@ -45,9 +45,9 @@
                     <img src="{{ asset('images/asah-v2/project-illustration.jpg') }}" alt="Colourful illustrative creative concept" width="700" height="525" fetchpriority="high">
                     <figcaption>Imagination, meet possibility ✳</figcaption>
                 </figure>
-                <a href="{{ route('play-lab.cube') }}" class="as-d-window as-d-window--game">
-                    <img src="{{ asset('images/asah-v2/project-games.jpg') }}" alt="Play the Cube Shift game in ASAH Play Lab" width="600" height="450" fetchpriority="high">
-                    <span>Try something playable <span aria-hidden="true">↗</span></span>
+                <a href="{{ route('play-lab') }}" class="as-d-window as-d-window--game">
+                    <img src="{{ asset('images/asah-v2/project-games.jpg') }}" alt="Illustration of a colourful floating video-game world" width="600" height="450" fetchpriority="high">
+                    <span>Discover something playable <span aria-hidden="true">↗</span></span>
                 </a>
                 <div class="as-d-window as-d-window--agent">
                     <span class="as-d-window__label">YOUR AI SIDEKICK</span>
@@ -129,6 +129,8 @@
         </div>
     </section>
 
+    @include('partials.inspiration-gallery')
+
     <section class="as-d-lane" aria-labelledby="lane-title">
         <div class="as-container as-d-lane__grid">
             <div data-reveal>
@@ -139,9 +141,9 @@
                 <a href="{{ route('courses.index') }}" wire:navigate class="as-d-text-link">Follow your curiosity ↗</a>
             </div>
             <div class="as-d-lane__collage" data-reveal aria-label="More examples to spark your curiosity">
-                <figure class="as-d-lane__tile as-d-lane__tile--one"><img src="{{ asset('images/asah-v2/project-games.jpg') }}" alt="A colourful light puzzle" loading="lazy"><figcaption>Play & experiment</figcaption></figure>
-                <figure class="as-d-lane__tile as-d-lane__tile--two"><img src="{{ asset('images/generated/asah-brand-makeover-hero-v4.webp') }}" alt="Creative concept artwork" loading="lazy"><figcaption>Create & imagine</figcaption></figure>
-                <figure class="as-d-lane__tile as-d-lane__tile--three"><img src="{{ asset('images/asah-v2/project-finance.jpg') }}" alt="An AI analysis concept" loading="lazy"><figcaption>Discover & understand</figcaption></figure>
+                <figure class="as-d-lane__tile as-d-lane__tile--one"><img src="{{ asset('images/asah-v2/project-games.jpg') }}" alt="Illustrated floating video-game world" loading="lazy"><figcaption>Play & experiment</figcaption></figure>
+                <figure class="as-d-lane__tile as-d-lane__tile--two"><img src="{{ asset('images/asah-v2/project-illustration.jpg') }}" alt="Mixed-media portrait illustrating a creative concept" loading="lazy"><figcaption>Create & imagine</figcaption></figure>
+                <figure class="as-d-lane__tile as-d-lane__tile--three"><img src="{{ asset('images/asah-v2/project-finance.jpg') }}" alt="Finance data analysis dashboard in natural light" loading="lazy"><figcaption>Discover & understand</figcaption></figure>
             </div>
         </div>
     </section>
@@ -154,9 +156,9 @@
                 <p>Once you know how to ask, discover what happens when you connect the pieces: information, tools, helpful assistants and working applications.</p>
             </div>
             <div class="as-d-beyond__steps">
-                <article data-reveal><span>01 / IMAGINE</span><div class="as-d-beyond__symbol">✳</div><h3>Start with an idea.</h3><p>A question, a repetitive task or a problem worth solving.</p></article>
-                <article data-reveal data-reveal-delay="60"><span>02 / CONNECT</span><div class="as-d-beyond__symbol">◎</div><h3>Bring the pieces together.</h3><p>Connect your tools, information and workflows with purpose.</p></article>
-                <article data-reveal data-reveal-delay="120"><span>03 / CREATE</span><div class="as-d-beyond__symbol">⌘</div><h3>Build something useful.</h3><p>An AI agent, an app or a workflow you can rely on and improve.</p></article>
+                <article data-reveal><span>01 / IMAGINE</span><img class="as-d-beyond__illustration" src="{{ asset('images/asah-v2/scene-thoughtful-learner.jpg') }}" alt="" loading="lazy"><h3>Start with an idea.</h3><p>A question, a repetitive task or a problem worth solving.</p></article>
+                <article data-reveal data-reveal-delay="60"><span>02 / CONNECT</span><img class="as-d-beyond__illustration" src="{{ asset('images/asah-v2/project-workflow-team.jpg') }}" alt="" loading="lazy"><h3>Bring the pieces together.</h3><p>Connect your tools, information and workflows with purpose.</p></article>
+                <article data-reveal data-reveal-delay="120"><span>03 / CREATE</span><img class="as-d-beyond__illustration" src="{{ asset('images/asah-v2/project-websites.jpg') }}" alt="" loading="lazy"><h3>Build something useful.</h3><p>An AI agent, an app or a workflow you can rely on and improve.</p></article>
             </div>
             <div class="as-d-beyond__stack" data-reveal>
                 <p><strong>Ready to go deeper?</strong> Explore the building blocks of modern AI.</p>
@@ -174,10 +176,10 @@
         <div class="as-container">
             <div class="as-d-heading" data-reveal><div><p class="as-d-eyebrow">Come as you are</p><h2 id="method-title">Your first attempt doesn't have to be perfect. <em>It just has to begin.</em></h2></div><p>You'll learn by trying, questioning, improving and trying again. That's how possibilities become skills you can actually use.</p></div>
             <div class="as-d-method__grid">
-                <article data-reveal><span>01</span><div aria-hidden="true">✳</div><h3>Get curious.</h3><p>See what's possible and find something worth exploring.</p></article>
-                <article data-reveal data-reveal-delay="60"><span>02</span><div aria-hidden="true">⌨</div><h3>Try it yourself.</h3><p>Use real tools, guided practice and hands-on challenges.</p></article>
-                <article data-reveal data-reveal-delay="120"><span>03</span><div aria-hidden="true">↗</div><h3>Make it better.</h3><p>Ask questions, review the output and refine your approach.</p></article>
-                <article data-reveal data-reveal-delay="180"><span>04</span><div aria-hidden="true">✓</div><h3>Make it yours.</h3><p>Put what you've learned to work in your own world.</p></article>
+                <article data-reveal><span>01</span><img class="as-d-method__mascot" src="{{ asset('images/asah-v2/mini-explorer.jpg') }}" alt="" loading="lazy"><h3>Get curious.</h3><p>See what's possible and find something worth exploring.</p></article>
+                <article data-reveal data-reveal-delay="60"><span>02</span><img class="as-d-method__mascot" src="{{ asset('images/asah-v2/mini-teacher.jpg') }}" alt="" loading="lazy"><h3>Try it yourself.</h3><p>Use real tools, guided practice and hands-on challenges.</p></article>
+                <article data-reveal data-reveal-delay="120"><span>03</span><img class="as-d-method__mascot" src="{{ asset('images/asah-v2/mini-analyst.jpg') }}" alt="" loading="lazy"><h3>Make it better.</h3><p>Ask questions, review the output and refine your approach.</p></article>
+                <article data-reveal data-reveal-delay="180"><span>04</span><img class="as-d-method__mascot" src="{{ asset('images/asah-v2/mini-builder.jpg') }}" alt="" loading="lazy"><h3>Make it yours.</h3><p>Put what you've learned to work in your own world.</p></article>
             </div>
         </div>
     </section>
@@ -229,12 +231,12 @@
             <div data-reveal><p class="as-d-eyebrow">Real people. Real learning.</p><h2 id="stories-title">The best part is what happens <em>after the workshop.</em></h2><p>Curiosity is just the beginning. See what happens when people learn, experiment and take skills back into the world.</p><a href="{{ route('past-trainings.index') }}" wire:navigate class="as-d-text-link">Explore real AI stories ↗</a></div>
             @if ($featuredStory)
                 <a href="{{ route('past-trainings.show', $featuredStory) }}" wire:navigate class="as-d-stories__feature" data-reveal>
-                    <img src="{{ $featuredStoryImage ?: asset('images/asah-v2/scene-mentor.jpg') }}" alt="ASAH training session" loading="lazy">
-                    <span><small>FROM A REAL ASAH SESSION</small><strong>{{ $featuredStory->title }}</strong><span>Read the story ↗</span></span>
+                    <img src="{{ $featuredStoryImage ?: asset('images/asah-v2/scene-mentor.jpg') }}" alt="{{ $featuredStoryImage ? 'Training session photograph' : 'Editorial illustration of an instructor and learners' }}" loading="lazy">
+                    <span><small>{{ $featuredStoryImage ? 'FROM A REAL ASAH SESSION' : 'DOCUMENTED SESSION · ILLUSTRATION' }}</small><strong>{{ $featuredStory->title }}</strong><span>Read the story ↗</span></span>
                 </a>
             @else
                 <a href="{{ route('why-asah') }}" wire:navigate class="as-d-stories__feature" data-reveal>
-                    <img src="{{ asset('images/generated/asah-live-session-v4.webp') }}" alt="Illustration of people learning together" loading="lazy">
+                    <img src="{{ asset('images/asah-v2/scene-team-learning.jpg') }}" alt="Illustrated trainer sharing ideas with learners" loading="lazy">
                     <span><small>DISCOVER OUR APPROACH</small><strong>Real practice begins with a real question.</strong><span>Why ASAH ↗</span></span>
                 </a>
             @endif
