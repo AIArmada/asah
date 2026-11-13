@@ -20,7 +20,7 @@
             <article class="as-team-imagine__card as-team-imagine__card--two" data-reveal data-reveal-delay="60">
                 <span class="as-team-imagine__index">02 / CREATE TOGETHER</span>
                 <div class="as-team-imagine__art as-team-imagine__art--creative">
-                    <img src="{{ asset('images/generated/asah-brand-makeover-hero-v4.webp') }}" alt="Illustrative visual design work" loading="lazy">
+                    <img src="{{ asset('images/asah-v2/project-business-team.jpg') }}" alt="Illustrative visual design work" loading="lazy">
                     <span>From the first idea to the first draft ✳</span>
                 </div>
                 <h3>Give good ideas a way into the world.</h3>
