@@ -16,8 +16,8 @@
         <div class="as-container as-team-hero__inner">
             <div data-reveal>
                 <p class="as-eyebrow">For teams and organisations</p>
-                <h1 id="teams-title">Build an AI-capable team, not just a room full of tool users.</h1>
-                <p class="as-lead as-mt-5">Practical, role-aware learning for teams that want a shared way to use AI well. We start with the work your people actually do, then build the confidence and judgement to keep improving it.</p>
+                <h1 id="teams-title">Imagine what your team could do together.</h1>
+                <p class="as-lead as-mt-5">Build an AI-capable team, not just a room full of tool users. Discover what your people can create, solve and improve together—with practical training shaped around the work they really do.</p>
                 <div class="as-page-hero__actions">
                     <a href="#enquiry" class="as-btn as-btn--primary as-btn--lg">Discuss team training <span aria-hidden="true">↓</span></a>
                     <a href="{{ route('past-trainings.index') }}" wire:navigate class="as-btn as-btn--secondary as-btn--lg">Read real stories</a>
@@ -29,6 +29,8 @@
             </div>
         </div>
     </section>
+
+    @include('partials.team-imagine')
 
     <section class="as-section" aria-labelledby="team-problems-title">
         <div class="as-container">
