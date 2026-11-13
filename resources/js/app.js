@@ -1,4 +1,5 @@
 import './asah-kinetic.js';
+import { initialiseDiscovery } from './asah-discovery.js';
 
 // GSAP is split into a separate Vite chunk and fetched only on pages that need it.
 // The CSS/vanilla effects remain usable if that chunk cannot be loaded.
@@ -138,6 +139,7 @@ const initialiseSiteExperience = () => {
     document.documentElement.classList.add('js-ready');
     initialiseMenu();
     initialiseReveal();
+    initialiseDiscovery();
     initialiseMotion();
 };
 
