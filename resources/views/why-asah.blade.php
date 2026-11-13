@@ -14,7 +14,7 @@
                 </div>
             </div>
 
-            <div class="as-manifesto__panel as-manifesto__panel--photo" style="background-image: url('{{ asset('images/generated/asah-why-portrait-v3.webp') }}');" data-reveal data-reveal-delay="80">
+            <div class="as-manifesto__panel as-manifesto__panel--photo" style="background-image: url('{{ asset('images/asah-v2/hero-exploration.jpg') }}');" data-reveal data-reveal-delay="80">
                 <span class="as-manifesto__photo-wash" aria-hidden="true"></span>
                 <div class="as-manifesto__content">
                     <p class="as-eyebrow as-eyebrow--light">Our belief</p>
@@ -29,7 +29,7 @@
     <section class="as-why-artwork" aria-label="From fragments to a sharper perspective">
         <div class="as-container">
             <figure class="as-why-artwork__figure" data-reveal data-asah-motion="editorial-image">
-                <img src="{{ asset('images/asah-v2/hero-possibility-mountain.jpg') }}" alt="Six-colour geometric pieces converging into a sharply defined illuminated form" width="1440" height="810" loading="lazy" decoding="async">
+                <img src="{{ asset('images/asah-v2/hero-possibility-mountain.jpg') }}" alt="Abstract layered green hills beneath a terracotta sun, representing the journey of learning" width="1440" height="810" loading="lazy" decoding="async">
             </figure>
         </div>
     </section>
