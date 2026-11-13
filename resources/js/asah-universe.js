@@ -167,15 +167,16 @@ function makeUniverse(host) {
     const resizer = new ResizeObserver(resize);
     resizer.observe(host);
 
+    const pointerTarget = host.parentElement || host;
     const onPointer = (event) => {
-        const bounds = host.getBoundingClientRect();
+        const bounds = pointerTarget.getBoundingClientRect();
         pointerX = ((event.clientX - bounds.left) / Math.max(1, bounds.width) - 0.5) * 2;
         pointerY = ((event.clientY - bounds.top) / Math.max(1, bounds.height) - 0.5) * 2;
     };
     const onLeave = () => { pointerX = 0; pointerY = 0; };
     const onVisibility = () => updateRunState();
-    host.addEventListener('pointermove', onPointer, { passive: true });
-    host.addEventListener('pointerleave', onLeave);
+    pointerTarget.addEventListener('pointermove', onPointer, { passive: true });
+    pointerTarget.addEventListener('pointerleave', onLeave);
     document.addEventListener('visibilitychange', onVisibility);
     reduced.addEventListener('change', onVisibility);
     resize();
@@ -185,8 +186,8 @@ function makeUniverse(host) {
         if (frame !== null) cancelAnimationFrame(frame);
         observer.disconnect();
         resizer.disconnect();
-        host.removeEventListener('pointermove', onPointer);
-        host.removeEventListener('pointerleave', onLeave);
+        pointerTarget.removeEventListener('pointermove', onPointer);
+        pointerTarget.removeEventListener('pointerleave', onLeave);
         document.removeEventListener('visibilitychange', onVisibility);
         reduced.removeEventListener('change', onVisibility);
         geometries.forEach((geometry) => geometry.dispose());
