@@ -223,3 +223,43 @@
 @media(prefers-reduced-motion:reduce){
   .as-inspiration__tile,.as-inspiration__image img{transition:none!important;}
 }
+
+
+/* Newly generated artwork should be clearly identified when used as a fallback. */
+.as-card__media,.as-course-hero__media,.as-stories-feature__media{position:relative;}
+.as-card__art-note,.as-course-hero__art-note{
+  position:absolute;
+  right:12px;
+  bottom:12px;
+  z-index:2;
+  border-radius:999px;
+  padding:7px 11px;
+  border:1px solid #ffffffe0;
+  background:#244436db;
+  color:#fffdf3;
+  font-size:.62rem;
+  font-weight:800;
+  letter-spacing:.02em;
+  box-shadow:0 4px 13px #14281835;
+}
+.as-course-hero__media--illustration img{display:block;width:100%;height:100%;object-fit:cover;}
+.as-team-imagine__art--insights{padding:0;display:block;background:#eff4e8;}
+.as-team-imagine__art--insights img,
+.as-team-imagine__art--flow img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.as-team-imagine__art--flow{padding:0;display:block;background:#dfebc7;}
+.as-course-hero__art-note{background:#41634ad6;}
+.as-story-detail__caption{
+  position:absolute;
+  bottom:14px;
+  right:14px;
+  background:#1d4136dd;
+  color:white;
+  font-size:.69rem;
+  padding:8px 12px;
+  border-radius:99px;
+}
