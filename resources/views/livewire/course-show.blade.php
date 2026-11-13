@@ -33,7 +33,7 @@
     @endif
 @endpush
 
-<div class="course-page">
+<div class="course-page as-creative-course-page">
     <section class="as-course-hero">
         <div class="as-container">
             <nav class="as-breadcrumbs" aria-label="Breadcrumb">
@@ -47,6 +47,7 @@
             <div class="as-course-hero__inner">
                 <div class="as-course-hero__copy" data-reveal>
                     <p class="as-eyebrow">{{ $course->category ?: 'AI training' }}</p>
+                    <p class="as-course-hero__prelude">The next thing you learn could change the next thing you make.</p>
                     <h1>{{ $course->title }}</h1>
                     @if ($course->shortDescription())
                         <p class="as-course-hero__summary">{{ $course->shortDescription() }}</p>
@@ -251,6 +252,15 @@
             </div>
         </section>
     @endif
+
+    @include('partials.vision-ribbon', [
+        'ribbonEyebrow' => 'Keep the curiosity going',
+        'ribbonLead' => 'Every new skill opens',
+        'ribbonAccent' => 'another possibility.',
+        'ribbonCopy' => 'Choose a session when it fits, and keep experimenting with ideas along the way.',
+        'ribbonHref' => route('play-lab'),
+        'ribbonAction' => 'Explore the Play Lab',
+    ])
 
     <section class="as-closing">
         <div class="as-container as-closing__inner">
