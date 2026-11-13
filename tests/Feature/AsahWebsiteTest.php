@@ -112,7 +112,7 @@ it('ships all sixty-five regenerated ASAH assets and presents actual illustratio
         ->toContain("@import './asah/inspiration.css';");
 
     $chroma = file_get_contents(resource_path('css/asah/chroma.css'));
-    expect($chroma)->toContain('Prismatic variety')->not->toContain('all purple');
+    expect($chroma)->toContain('A diversified editorial art direction')->not->toContain('all purple');
 });
 
 it('selects editorial course covers by subject instead of pretending they are learner results', function (): void {
