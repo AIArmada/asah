@@ -139,7 +139,7 @@ it('renders interactive discovery experiences and graceful fallback assets', fun
     $this->get(route('for-teams'))
         ->assertOk()
         ->assertSee('as-team-imagine')
-        ->assertSee('Everyone can contribute more.', false)
+        ->assertSee('everyone can contribute more.')
         ->assertSee('Imagine what your team could do together.')
         ->assertSee('id="enquiry"', false);
 
@@ -194,7 +194,7 @@ it('keeps rich graphics optional and never makes interactive demos look like liv
 
     $agent = file_get_contents(resource_path('js/asah-agent-demo.js'));
     expect($agent)
-        ->toContain('No AI')
+        ->toContain('local UI state, no network calls.')
         ->not->toContain('fetch(');
 });
 
