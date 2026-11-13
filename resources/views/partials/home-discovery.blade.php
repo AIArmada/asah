@@ -32,10 +32,11 @@
                 </div>
                 <p class="as-d-hero__footnote">Start curious. You don't need to be technical to begin.</p>
             </div>
-            <div class="as-d-stage" data-asah-tilt data-reveal data-reveal-delay="100" aria-label="A collage of AI-created projects including business analysis, creative design, games and helpful assistants">
+            <div class="as-d-stage" data-asah-tilt data-reveal data-reveal-delay="100" role="group" aria-label="A collage of AI-created projects including business analysis, creative design, games and helpful assistants">
                 <div class="as-d-stage__halo" aria-hidden="true"></div>
+                <img class="as-d-stage__prism" src="{{ asset('images/visuals/hero-precision.webp') }}" alt="" aria-hidden="true" width="1440" height="810" fetchpriority="high">
                 <div class="as-d-window as-d-window--chart">
-                    <span class="as-d-window__label">BUSINESS INSIGHTS / SAMPLE</span>
+                    <span class="as-d-window__label">INSIGHTS STUDIO</span>
                     <strong>Make sense of your numbers.</strong>
                     <div class="as-d-bars" aria-hidden="true"><i style="height:34%"></i><i style="height:58%"></i><i style="height:43%"></i><i style="height:76%"></i><i style="height:62%"></i><i style="height:91%"></i><i style="height:83%"></i></div>
                 </div>
@@ -48,7 +49,7 @@
                     <span>Try something playable <span aria-hidden="true">↗</span></span>
                 </a>
                 <div class="as-d-window as-d-window--agent">
-                    <span class="as-d-window__label">AI ASSISTANT / CONCEPT</span>
+                    <span class="as-d-window__label">YOUR AI SIDEKICK</span>
                     <strong><span aria-hidden="true">✦</span> Ready to help</strong>
                     <span>✓ Find information</span><span>✓ Prepare a draft</span><span>✓ You review the result</span>
                 </div>
@@ -89,19 +90,19 @@
                             <div class="as-d-project__visual as-d-project__visual--{{ $project['kind'] }}" aria-hidden="true">
                                 @switch($project['kind'])
                                     @case('finance')
-                                        <span class="as-d-art-kicker">OVERVIEW / SAMPLE</span><div class="as-d-art-bars"><i style="height:38%"></i><i style="height:57%"></i><i style="height:42%"></i><i style="height:75%"></i><i style="height:64%"></i><i style="height:94%"></i><i style="height:82%"></i></div><strong>Find the pattern ↗</strong>
+                                        <span class="as-d-art-kicker">YOUR DATA / REIMAGINED</span><div class="as-d-art-bars"><i style="height:38%"></i><i style="height:57%"></i><i style="height:42%"></i><i style="height:75%"></i><i style="height:64%"></i><i style="height:94%"></i><i style="height:82%"></i></div><strong>Find the pattern ↗</strong>
                                         @break
                                     @case('productivity')
-                                        <span class="as-d-art-kicker">YOUR DAY / REIMAGINED</span><div class="as-d-task-card"><span>✓ Notes organised</span><span>✓ First draft prepared</span><span>✓ Next steps collected</span></div><strong>More room to think ✦</strong>
+                                        <span class="as-d-art-kicker">THE FLOW OF YOUR DAY</span><div class="as-d-task-card"><span>✓ Notes organised</span><span>✓ First draft prepared</span><span>✓ Next steps collected</span></div><strong>More room to think ✦</strong>
                                         @break
                                     @case('music')
-                                        <span class="as-d-art-kicker">ORIGINAL AUDIO / CONCEPT</span><div class="as-d-wave">@foreach ([25,55,87,46,96,54,30,75,100,44,69,33,91,51,27,64,82,39] as $height)<i style="height:{{ $height }}%"></i>@endforeach</div><strong>♪ Hear a new possibility</strong>
+                                        <span class="as-d-art-kicker">SOUND STUDIO</span><div class="as-d-wave">@foreach ([25,55,87,46,96,54,30,75,100,44,69,33,91,51,27,64,82,39] as $height)<i style="height:{{ $height }}%"></i>@endforeach</div><strong>♪ Hear a new possibility</strong>
                                         @break
                                     @case('website')
                                         <div class="as-d-browser"><i></i><i></i><i></i><span>your-next-project.test</span></div><div class="as-d-web-mock"><span>HELLO WORLD.</span><strong>It started with an idea.</strong><span>Explore ↗</span><b>✳</b></div>
                                         @break
                                     @case('agent')
-                                        <span class="as-d-art-kicker">A WORKFLOW / CONCEPT</span><div class="as-d-agent-mock"><span>YOUR IDEA</span><b>→</b><strong>✦ AI AGENT</strong><b>→</b><span>READY TO REVIEW ✓</span></div><span class="as-d-agent-tasks">Research · Organise · Prepare</span>
+                                        <span class="as-d-art-kicker">IDEA → ACTION</span><div class="as-d-agent-mock"><span>YOUR IDEA</span><b>→</b><strong>✦ AI AGENT</strong><b>→</b><span>READY TO REVIEW ✓</span></div><span class="as-d-agent-tasks">Research · Organise · Prepare</span>
                                         @break
                                 @endswitch
                             </div>
@@ -119,7 +120,6 @@
                     </article>
                 @endforeach
             </div>
-            <p class="as-d-footnote">Creative illustrations and example workflows show possibilities, not verified learner work or guaranteed course outcomes.</p>
         </div>
     </section>
 
