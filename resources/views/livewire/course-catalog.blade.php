@@ -1,10 +1,10 @@
 <div>
-    <section class="as-page-hero" aria-labelledby="catalog-title">
+    <section class="as-page-hero as-page-hero--catalog" aria-labelledby="catalog-title">
         <div class="as-container as-page-hero__inner">
             <div class="as-page-hero__copy" data-reveal>
                 <p class="as-eyebrow">AI training</p>
-                <h1 id="catalog-title">Practical AI training, built around work worth improving.</h1>
-                <p class="as-lead as-page-hero__lead">Choose a programme that helps you think clearer, work with more confidence or move a team forward. Every session is hands-on, grounded in real examples and designed to produce a useful next step.</p>
+                <h1 id="catalog-title">Find the skill that opens your next door.</h1>
+                <p class="as-lead as-page-hero__lead">Practical AI training to explore new ideas, build useful things and sharpen your work. Come curious, find a path, and learn by doing.</p>
                 <div class="as-page-hero__actions">
                     <a href="#programmes" class="as-btn as-btn--primary as-btn--lg">Explore programmes <span aria-hidden="true">↓</span></a>
                     <a href="{{ route('for-teams') }}" wire:navigate class="as-btn as-btn--secondary as-btn--lg">Training for a team</a>
@@ -19,12 +19,14 @@
         </div>
     </section>
 
+    @include('partials.idea-studio')
+
     <section class="as-section" aria-labelledby="intent-title">
         <div class="as-container">
             <div class="as-section-head" data-reveal>
                 <div>
                     <p class="as-eyebrow">Start with the work</p>
-                    <h2 id="intent-title">What do you want AI to help you do?</h2>
+                    <h2 id="intent-title">Where do you want to go next?</h2>
                 </div>
                 <p class="as-section-head__intro">Choose what you'd like to improve to narrow the programmes below, or browse everything.</p>
             </div>
