@@ -26,7 +26,7 @@ final class AsahArtwork
             'images/asah-v2/project-games.jpg' => ['game', 'interactive', 'quiz', 'gamification'],
             'images/asah-v2/project-ai-integrations.jpg' => ['agent', 'automation', 'workflow', 'mcp', 'integration'],
             'images/asah-v2/project-websites.jpg' => ['code', 'coding', 'developer', 'website', 'web ', 'vibe', 'app building', 'application'],
-            'images/asah-v2/project-branding.jpg' => ['brand', 'design', 'art', 'creative', 'image', 'content', 'storytelling'],
+            'images/asah-v2/project-branding.jpg' => ['brand', 'design', 'visual art', 'drawing', 'creative', 'image', 'content', 'storytelling'],
             'images/asah-v2/project-ecommerce.jpg' => ['business', 'marketing', 'commerce', 'entrepreneur', 'social media'],
             'images/asah-v2/scene-collaborative-learning.jpg' => ['team', 'organisation', 'organization', 'leadership'],
         ];
