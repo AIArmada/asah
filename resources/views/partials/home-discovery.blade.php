@@ -32,7 +32,7 @@
                 </div>
                 <p class="as-d-hero__footnote">Start curious. You don't need to be technical to begin.</p>
             </div>
-            <div class="as-d-stage" data-reveal data-reveal-delay="100" aria-label="A collage of AI-created projects including business analysis, creative design, games and helpful assistants">
+            <div class="as-d-stage" data-asah-tilt data-reveal data-reveal-delay="100" aria-label="A collage of AI-created projects including business analysis, creative design, games and helpful assistants">
                 <div class="as-d-stage__halo" aria-hidden="true"></div>
                 <div class="as-d-window as-d-window--chart">
                     <span class="as-d-window__label">BUSINESS INSIGHTS / SAMPLE</span>
