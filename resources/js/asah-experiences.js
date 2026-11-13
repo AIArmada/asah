@@ -48,43 +48,55 @@ const stories = {
     },
 };
 
+let ideaStudioDelegationReady = false;
+
+// Event delegation survives Livewire's catalogue morphs without duplicate listeners.
 export function initialiseIdeaStudios() {
-    document.querySelectorAll('[data-asah-idea-studio]').forEach((root) => {
-        if (root.dataset.asahIdeaReady === 'true') return;
+    if (ideaStudioDelegationReady) return;
+    ideaStudioDelegationReady = true;
 
-        root.dataset.asahIdeaReady = 'true';
+    document.addEventListener('click', (event) => {
+        const tab = event.target.closest('[data-asah-idea-choice]');
+        if (!tab) return;
 
-        const tabs = [...root.querySelectorAll('[data-asah-idea-choice]')];
+        const root = tab.closest('[data-asah-idea-studio]');
+        if (!root) return;
+
+        const story = stories[tab.dataset.asahIdeaChoice];
+        if (!story) return;
+
         const result = root.querySelector('[data-asah-idea-result]');
         const title = root.querySelector('[data-asah-idea-title]');
         const description = root.querySelector('[data-asah-idea-description]');
         const image = root.querySelector('[data-asah-idea-image]');
         const label = root.querySelector('[data-asah-idea-label]');
         const action = root.querySelector('[data-asah-idea-link]');
+        const actionLabel = action?.querySelector('[data-asah-idea-action-label]');
+        const imagePath = root.dataset['asahImg' + story.image[0].toUpperCase() + story.image.slice(1)];
+        const destination = root.dataset['asahUrl' + story.destination[0].toUpperCase() + story.destination.slice(1)];
+        if (!result || !title || !description || !image || !label || !action || !actionLabel || !imagePath || !destination) return;
 
-        if (!result || !title || !description || !image || !label || !action) return;
+        root.querySelectorAll('[data-asah-idea-choice]').forEach((button) => {
+            const active = button === tab;
+            button.classList.toggle('is-current', active);
+            button.setAttribute('aria-pressed', String(active));
+        });
 
-        const choose = (key) => {
-            const story = stories[key];
-            if (!story) return;
+        result.dataset.asahMode = tab.dataset.asahIdeaChoice;
+        title.textContent = story.title;
+        description.textContent = story.description;
+        label.textContent = story.label;
+        image.src = imagePath;
+        image.alt = story.alt;
+        action.href = destination;
+        actionLabel.textContent = story.action;
 
-            tabs.forEach((tab) => {
-                const active = tab.dataset.asahIdeaChoice === key;
-                tab.classList.toggle('is-current', active);
-                tab.setAttribute('aria-pressed', String(active));
-            });
-
-            result.dataset.asahMode = key;
-            title.textContent = story.title;
-            description.textContent = story.description;
-            label.textContent = story.label;
-            image.src = root.dataset['asahImg' + story.image[0].toUpperCase() + story.image.slice(1)];
-            image.alt = story.alt;
-            action.href = root.dataset['asahUrl' + story.destination[0].toUpperCase() + story.destination.slice(1)];
-            action.querySelector('[data-asah-idea-action-label]').textContent = story.action;
-        };
-
-        tabs.forEach((tab) => tab.addEventListener('click', () => choose(tab.dataset.asahIdeaChoice)));
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            result.animate?.([
+                { opacity: 0.72, transform: 'translateY(5px)' },
+                { opacity: 1, transform: 'translateY(0)' },
+            ], { duration: 220, easing: 'ease-out' });
+        }
     });
 }
 
