@@ -5,13 +5,15 @@
                 <a href="{{ route('home') }}" @unless(request()->routeIs('play-lab*')) wire:navigate @endunless aria-label="Asah home">
                     <x-brand.logo variant="reverse" width="190" />
                 </a>
-                <p class="as-footer__copy">Practical AI learning for people and organisations who want to make better work possible.</p>
+                <p class="as-footer__copy">Come curious. Leave more capable. Discover what you can create, change and solve with practical AI learning.</p>
             </div>
 
             <div>
-                <p class="as-footer__label">Training</p>
+                <p class="as-footer__label">Explore</p>
                 <div class="as-footer__links">
-                    <a href="{{ route('courses.index') }}" @unless(request()->routeIs('play-lab*')) wire:navigate @endunless>AI Training</a>
+                    <a href="{{ route('home') }}#possibilities">Possibilities</a>
+                    <a href="{{ route('home') }}#idea-studio">Idea Studio</a>
+                    <a href="{{ route('courses.index') }}" @unless(request()->routeIs('play-lab*')) wire:navigate @endunless>Learning Paths</a>
                     <a href="{{ route('for-teams') }}" @unless(request()->routeIs('play-lab*')) wire:navigate @endunless>For Teams</a>
                     <a href="{{ route('home') }}#sessions">Upcoming sessions</a>
                 </div>
@@ -29,7 +31,7 @@
 
             <div>
                 <p class="as-footer__label">Contact</p>
-                <p class="as-footer__copy" style="margin-top: 0;">Tell us what you want to make better. We will help you find a sensible next step.</p>
+                <p class="as-footer__copy" style="margin-top: 0;">Have a big idea, a curious question or a challenge your team wants to tackle? Start the conversation here.</p>
                 <a href="mailto:{{ config('services.asah.contact_email') }}" class="as-footer__email"><x-ui.icon name="mail" :size="15" /> {{ config('services.asah.contact_email') }}</a>
             </div>
         </div>
