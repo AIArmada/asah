@@ -35,18 +35,18 @@
             <div class="as-d-stage" data-asah-tilt data-reveal data-reveal-delay="100" role="group" aria-label="A collage of AI-created projects including business analysis, creative design, games and helpful assistants">
                 <div class="as-d-stage__halo" aria-hidden="true"></div>
                 <div class="as-universe-layer" data-asah-universe aria-hidden="true"></div>
-                <img class="as-d-stage__prism" src="{{ asset('images/asah-v2/hero-possibility-mountain.jpg') }}" alt="" aria-hidden="true" width="1440" height="810" fetchpriority="high">
+                <img class="as-d-stage__prism" src="{{ asset('images/asah-v2/hero-possibility-mountain.jpg') }}" alt="" aria-hidden="true" width="1440" height="810">
                 <div class="as-d-window as-d-window--chart">
                     <span class="as-d-window__label">INSIGHTS STUDIO</span>
                     <strong>Make sense of your numbers.</strong>
                     <div class="as-d-bars" aria-hidden="true"><i style="height:34%"></i><i style="height:58%"></i><i style="height:43%"></i><i style="height:76%"></i><i style="height:62%"></i><i style="height:91%"></i><i style="height:83%"></i></div>
                 </div>
                 <figure class="as-d-window as-d-window--art">
-                    <img src="{{ asset('images/asah-v2/project-illustration.jpg') }}" alt="Colourful illustrative creative concept" width="700" height="525" fetchpriority="high">
+                    <img src="{{ asset('images/asah-v2/project-illustration.jpg') }}" alt="Colourful illustrative creative concept" width="700" height="525">
                     <figcaption>Imagination, meet possibility ✳</figcaption>
                 </figure>
                 <a href="{{ route('play-lab') }}" class="as-d-window as-d-window--game">
-                    <img src="{{ asset('images/asah-v2/project-games.jpg') }}" alt="Illustration of a colourful floating video-game world" width="600" height="450" fetchpriority="high">
+                    <img src="{{ asset('images/asah-v2/project-games.jpg') }}" alt="Illustration of a colourful floating video-game world" width="600" height="450">
                     <span>Discover something playable <span aria-hidden="true">↗</span></span>
                 </a>
                 <div class="as-d-window as-d-window--agent">
