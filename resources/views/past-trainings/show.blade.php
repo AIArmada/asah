@@ -6,7 +6,7 @@
         $isIllustration = $heroMedia === null;
         $coverImage = $heroMedia
             ? route('past-trainings.media', [$event, $heroMedia])
-            : (config('asah.story_covers.'.$event->slug) ? asset(config('asah.story_covers.'.$event->slug)) : null);
+            : (config('asah.story_covers.'.$event->slug) ? asset(config('asah.story_covers.'.$event->slug)) : asset('images/asah-v2/scene-team-learning.jpg'));
         $outcomes = is_array($event->outcomes) ? $event->outcomes : [];
         $gallery = $event->media->where('media_type', 'image')->take(9);
         $videos = $event->media->where('media_type', 'video')->filter(fn ($media): bool => $media->safe_external_url !== null);
@@ -64,7 +64,7 @@
 
                 <div class="as-story-detail__media" data-reveal data-reveal-delay="80">
                     @if ($coverImage)
-                        <img src="{{ $coverImage }}" alt="{{ $heroMedia ? ($heroMedia->alt_text ?: $event->title) : 'Editorial illustration for '.$event->title }}" fetchpriority="high">
+                        <img src="{{ $coverImage }}" alt="{{ $heroMedia ? ($heroMedia->alt_text ?: $event->title) : 'Editorial illustration of a learning workshop' }}" fetchpriority="high">
                         @if ($isIllustration)
                             <span class="as-story-detail__caption">Editorial illustration</span>
                         @endif
