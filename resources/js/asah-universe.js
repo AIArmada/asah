@@ -206,6 +206,7 @@ export function mountUniverse() {
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (navigator.connection?.saveData) return;
+    if (window.matchMedia('(max-width: 680px)').matches) return;
     if (!('IntersectionObserver' in window) || !('ResizeObserver' in window)) return;
 
     document.querySelectorAll('[data-asah-universe]').forEach((host) => {
