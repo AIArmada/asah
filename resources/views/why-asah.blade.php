@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
 @section('content')
-    <section class="as-page-hero" aria-labelledby="why-title">
+    <section class="as-page-hero as-page-hero--why" aria-labelledby="why-title">
         <div class="as-container as-manifesto">
             <div data-reveal>
                 <p class="as-eyebrow">Why ASAH exists</p>
-                <h1 id="why-title">The advantage is not access to AI. It is knowing what to do with it.</h1>
-                <p class="as-lead as-mt-5">Almost everyone can open the same tools. The difference is the quality of the question, the judgement behind the decision and the confidence to keep improving.</p>
-                <p class="as-prose as-mt-5">ASAH is a practical AI learning brand for people and organisations doing real work. We create space to understand, experiment and apply, without pretending that a new tool is the same thing as new capability.</p>
+                <h1 id="why-title">The next version of what you can do is worth discovering.</h1>
+                <p class="as-lead as-mt-5">Technology opens doors. Curiosity makes us walk through them. ASAH exists to help people turn the things they wonder about into skills they can use, share and keep sharpening.</p>
+                <p class="as-prose as-mt-5">We bring together practical AI learning, playful exploration and the human judgement to know what is worth making. New tools matter; your ability to make something meaningful with them matters more.</p>
                 <div class="as-page-hero__actions">
                     <a href="{{ route('courses.index') }}" wire:navigate class="as-btn as-btn--primary as-btn--lg">Find where to start <x-ui.icon name="arrow-right" :size="16" /></a>
                     <a href="#beliefs" class="as-btn as-btn--secondary as-btn--lg">What we believe <span aria-hidden="true">↓</span></a>
@@ -33,6 +33,15 @@
             </figure>
         </div>
     </section>
+
+    @include('partials.vision-ribbon', [
+        'ribbonEyebrow' => 'The ASAH belief',
+        'ribbonLead' => 'The future does not come with instructions.',
+        'ribbonAccent' => 'You learn to create your own.',
+        'ribbonCopy' => 'We believe practice should feel alive: try something, question it, change it, and discover what you can do next.',
+        'ribbonHref' => route('play-lab'),
+        'ribbonAction' => 'Try the Play Lab',
+    ])
 
     <section class="as-section" aria-labelledby="name-title">
         <div class="as-container as-name-section">
