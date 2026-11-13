@@ -6,14 +6,14 @@
         : null;
 
     $possibilities = [
-        ['number' => '01', 'category' => 'work', 'kind' => 'finance', 'label' => 'Finance & insights', 'title' => 'See the story hiding in your numbers.', 'copy' => 'Explore the patterns in your reports and turn complicated information into clearer decisions.', 'skill' => 'Data analysis, visualisation and checking AI-generated insights.'],
-        ['number' => '02', 'category' => 'create', 'kind' => 'creative', 'label' => 'Art, design & film', 'title' => 'Give your imagination somewhere to go.', 'copy' => 'Turn a spark of an idea into visual concepts, campaigns, images and stories for the screen.', 'skill' => 'Creative direction, image generation, editing and storytelling.', 'image' => 'images/generated/asah-brand-makeover-hero-v4.webp'],
-        ['number' => '03', 'category' => 'work', 'kind' => 'productivity', 'label' => 'Everyday productivity', 'title' => 'Make room for work that matters.', 'copy' => 'Organise information, get your first drafts moving and spend less time on repetitive tasks.', 'skill' => 'Research, writing, meeting summaries and repeatable workflows.'],
-        ['number' => '04', 'category' => 'create', 'kind' => 'music', 'label' => 'Music & sound', 'title' => 'What if your idea had a soundtrack?', 'copy' => 'Experiment with original songs, jingles, voice and ideas that deserve to be heard.', 'skill' => 'Lyrics, audio concepts, music direction and creative iteration.'],
-        ['number' => '05', 'category' => 'create build', 'kind' => 'games', 'label' => 'Games & interactive', 'title' => 'Make something people can play.', 'copy' => 'Create a quiz, a little game or an interactive learning experience. Try our own games first.', 'skill' => 'Game mechanics, creative coding and iterative testing.', 'image' => 'images/visuals/game-cube.webp', 'link' => route('play-lab')],
-        ['number' => '06', 'category' => 'create build', 'kind' => 'three-d', 'label' => '3D & visualisation', 'title' => 'See ideas from another angle.', 'copy' => 'Explore spatial experiences, 3D forms and new ways to visualise a concept.', 'skill' => '3D basics, visual prototyping and interactive scenes.', 'image' => 'images/visuals/game-fold.webp', 'link' => route('play-lab.fold')],
-        ['number' => '07', 'category' => 'build', 'kind' => 'website', 'label' => 'Websites & apps', 'title' => 'Build the thing you have been imagining.', 'copy' => 'Go from “what if?” to a webpage, a useful tool or a working app prototype.', 'skill' => 'AI-assisted coding, prototypes, debugging and publishing.'],
-        ['number' => '08', 'category' => 'work build', 'kind' => 'agent', 'label' => 'Agents & automation', 'title' => 'Go beyond asking. Make things happen.', 'copy' => 'Bring information, tools and steps together into workflows that you can supervise.', 'skill' => 'Agents, APIs, MCP, reusable skills and human approval steps.'],
+        ['number' => '01', 'category' => 'work', 'kind' => 'finance', 'label' => 'Finance & insights', 'title' => 'See the story hiding in your numbers.', 'copy' => 'Explore the patterns in your reports and turn complicated information into clearer decisions.', 'skill' => 'Data analysis, visualisation and checking AI-generated insights.', 'image' => 'images/asah-v2/project-finance.jpg'],
+        ['number' => '02', 'category' => 'create', 'kind' => 'creative', 'label' => 'Art, design & film', 'title' => 'Give your imagination somewhere to go.', 'copy' => 'Turn a spark of an idea into visual concepts, campaigns, images and stories for the screen.', 'skill' => 'Creative direction, image generation, editing and storytelling.', 'image' => 'images/asah-v2/project-illustration.jpg'],
+        ['number' => '03', 'category' => 'work', 'kind' => 'productivity', 'label' => 'Everyday productivity', 'title' => 'Make room for work that matters.', 'copy' => 'Organise information, get your first drafts moving and spend less time on repetitive tasks.', 'skill' => 'Research, writing, meeting summaries and repeatable workflows.', 'image' => 'images/asah-v2/project-productivity.jpg'],
+        ['number' => '04', 'category' => 'create', 'kind' => 'music', 'label' => 'Music & sound', 'title' => 'What if your idea had a soundtrack?', 'copy' => 'Experiment with original songs, jingles, voice and ideas that deserve to be heard.', 'skill' => 'Lyrics, audio concepts, music direction and creative iteration.', 'image' => 'images/asah-v2/project-music.jpg'],
+        ['number' => '05', 'category' => 'create build', 'kind' => 'games', 'label' => 'Games & interactive', 'title' => 'Make something people can play.', 'copy' => 'Create a quiz, a little game or an interactive learning experience. Try our own games first.', 'skill' => 'Game mechanics, creative coding and iterative testing.', 'link' => route('play-lab'), 'image' => 'images/asah-v2/project-games.jpg'],
+        ['number' => '06', 'category' => 'create build', 'kind' => 'three-d', 'label' => '3D & visualisation', 'title' => 'See ideas from another angle.', 'copy' => 'Explore spatial experiences, 3D forms and new ways to visualise a concept.', 'skill' => '3D basics, visual prototyping and interactive scenes.', 'link' => route('play-lab.fold'), 'image' => 'images/asah-v2/project-3d.jpg'],
+        ['number' => '07', 'category' => 'build', 'kind' => 'website', 'label' => 'Websites & apps', 'title' => 'Build the thing you have been imagining.', 'copy' => 'Go from “what if?” to a webpage, a useful tool or a working app prototype.', 'skill' => 'AI-assisted coding, prototypes, debugging and publishing.', 'image' => 'images/asah-v2/project-websites.jpg'],
+        ['number' => '08', 'category' => 'work build', 'kind' => 'agent', 'label' => 'Agents & automation', 'title' => 'Go beyond asking. Make things happen.', 'copy' => 'Bring information, tools and steps together into workflows that you can supervise.', 'skill' => 'Agents, APIs, MCP, reusable skills and human approval steps.', 'image' => 'images/asah-v2/project-ai-integrations.jpg'],
     ];
 @endphp
 
@@ -35,18 +35,18 @@
             <div class="as-d-stage" data-asah-tilt data-reveal data-reveal-delay="100" role="group" aria-label="A collage of AI-created projects including business analysis, creative design, games and helpful assistants">
                 <div class="as-d-stage__halo" aria-hidden="true"></div>
                 <div class="as-universe-layer" data-asah-universe aria-hidden="true"></div>
-                <img class="as-d-stage__prism" src="{{ asset('images/visuals/hero-precision.webp') }}" alt="" aria-hidden="true" width="1440" height="810" fetchpriority="high">
+                <img class="as-d-stage__prism" src="{{ asset('images/asah-v2/hero-possibility-mountain.jpg') }}" alt="" aria-hidden="true" width="1440" height="810" fetchpriority="high">
                 <div class="as-d-window as-d-window--chart">
                     <span class="as-d-window__label">INSIGHTS STUDIO</span>
                     <strong>Make sense of your numbers.</strong>
                     <div class="as-d-bars" aria-hidden="true"><i style="height:34%"></i><i style="height:58%"></i><i style="height:43%"></i><i style="height:76%"></i><i style="height:62%"></i><i style="height:91%"></i><i style="height:83%"></i></div>
                 </div>
                 <figure class="as-d-window as-d-window--art">
-                    <img src="{{ asset('images/generated/asah-brand-makeover-hero-v4.webp') }}" alt="Colourful illustrative creative concept" width="700" height="525" fetchpriority="high">
+                    <img src="{{ asset('images/asah-v2/project-illustration.jpg') }}" alt="Colourful illustrative creative concept" width="700" height="525" fetchpriority="high">
                     <figcaption>Imagination, meet possibility ✳</figcaption>
                 </figure>
                 <a href="{{ route('play-lab.cube') }}" class="as-d-window as-d-window--game">
-                    <img src="{{ asset('images/visuals/game-cube.webp') }}" alt="Play the Cube Shift game in ASAH Play Lab" width="600" height="450" fetchpriority="high">
+                    <img src="{{ asset('images/asah-v2/project-games.jpg') }}" alt="Play the Cube Shift game in ASAH Play Lab" width="600" height="450" fetchpriority="high">
                     <span>Try something playable <span aria-hidden="true">↗</span></span>
                 </a>
                 <div class="as-d-window as-d-window--agent">
@@ -56,7 +56,7 @@
                 </div>
                 <div class="as-d-window as-d-window--web">
                     <div class="as-d-browser"><i></i><i></i><i></i><span>your-next-idea.test</span></div>
-                    <img src="{{ asset('images/generated/asah-cta-landscape-v4.webp') }}" alt="" width="600" height="270">
+                    <img src="{{ asset('images/asah-v2/project-ecommerce.jpg') }}" alt="" width="600" height="270">
                     <strong>Imagine your first website.</strong>
                 </div>
                 <span class="as-d-stage__spark as-d-stage__spark--one" aria-hidden="true">✳</span>
@@ -139,9 +139,9 @@
                 <a href="{{ route('courses.index') }}" wire:navigate class="as-d-text-link">Follow your curiosity ↗</a>
             </div>
             <div class="as-d-lane__collage" data-reveal aria-label="More examples to spark your curiosity">
-                <figure class="as-d-lane__tile as-d-lane__tile--one"><img src="{{ asset('images/visuals/game-prism.webp') }}" alt="A colourful light puzzle" loading="lazy"><figcaption>Play & experiment</figcaption></figure>
+                <figure class="as-d-lane__tile as-d-lane__tile--one"><img src="{{ asset('images/asah-v2/project-games.jpg') }}" alt="A colourful light puzzle" loading="lazy"><figcaption>Play & experiment</figcaption></figure>
                 <figure class="as-d-lane__tile as-d-lane__tile--two"><img src="{{ asset('images/generated/asah-brand-makeover-hero-v4.webp') }}" alt="Creative concept artwork" loading="lazy"><figcaption>Create & imagine</figcaption></figure>
-                <figure class="as-d-lane__tile as-d-lane__tile--three"><img src="{{ asset('images/generated/asah-data-decisions-hero-v4.webp') }}" alt="An AI analysis concept" loading="lazy"><figcaption>Discover & understand</figcaption></figure>
+                <figure class="as-d-lane__tile as-d-lane__tile--three"><img src="{{ asset('images/asah-v2/project-finance.jpg') }}" alt="An AI analysis concept" loading="lazy"><figcaption>Discover & understand</figcaption></figure>
             </div>
         </div>
     </section>
@@ -188,8 +188,8 @@
         <div class="as-container">
             <div class="as-d-heading" data-reveal><div><p class="as-d-eyebrow">Find your next move</p><h2 id="paths-title">However you begin, <em>there's room to grow.</em></h2></div><p>Starting for yourself or bringing a whole team? Find the learning experience that fits.</p></div>
             <div class="as-d-paths__grid">
-                <a href="{{ route('courses.index') }}" wire:navigate class="as-d-path as-d-path--individual" data-reveal><img src="{{ asset('images/generated/asah-path-individual-v5.webp') }}" alt="" loading="lazy"><span class="as-d-path__copy"><small>FOR YOU</small><strong>There's more you could do.</strong><span>Explore hands-on learning for your work, ideas and ambitions.</span><b>Explore AI training ↗</b></span></a>
-                <a href="{{ route('for-teams') }}" wire:navigate class="as-d-path as-d-path--team" data-reveal data-reveal-delay="80"><img src="{{ asset('images/generated/asah-path-team-v5.webp') }}" alt="" loading="lazy"><span class="as-d-path__copy"><small>FOR YOUR TEAM</small><strong>Imagine what you could do together.</strong><span>Build practical capability across your organisation.</span><b>Discuss team training ↗</b></span></a>
+                <a href="{{ route('courses.index') }}" wire:navigate class="as-d-path as-d-path--individual" data-reveal><img src="{{ asset('images/asah-v2/hero-exploration.jpg') }}" alt="" loading="lazy"><span class="as-d-path__copy"><small>FOR YOU</small><strong>There's more you could do.</strong><span>Explore hands-on learning for your work, ideas and ambitions.</span><b>Explore AI training ↗</b></span></a>
+                <a href="{{ route('for-teams') }}" wire:navigate class="as-d-path as-d-path--team" data-reveal data-reveal-delay="80"><img src="{{ asset('images/asah-v2/hero-teams.jpg') }}" alt="" loading="lazy"><span class="as-d-path__copy"><small>FOR YOUR TEAM</small><strong>Imagine what you could do together.</strong><span>Build practical capability across your organisation.</span><b>Discuss team training ↗</b></span></a>
             </div>
         </div>
     </section>
@@ -229,7 +229,7 @@
             <div data-reveal><p class="as-d-eyebrow">Real people. Real learning.</p><h2 id="stories-title">The best part is what happens <em>after the workshop.</em></h2><p>Curiosity is just the beginning. See what happens when people learn, experiment and take skills back into the world.</p><a href="{{ route('past-trainings.index') }}" wire:navigate class="as-d-text-link">Explore real AI stories ↗</a></div>
             @if ($featuredStory)
                 <a href="{{ route('past-trainings.show', $featuredStory) }}" wire:navigate class="as-d-stories__feature" data-reveal>
-                    <img src="{{ $featuredStoryImage ?: asset('images/generated/asah-live-session-v4.webp') }}" alt="ASAH training session" loading="lazy">
+                    <img src="{{ $featuredStoryImage ?: asset('images/asah-v2/scene-mentor.jpg') }}" alt="ASAH training session" loading="lazy">
                     <span><small>FROM A REAL ASAH SESSION</small><strong>{{ $featuredStory->title }}</strong><span>Read the story ↗</span></span>
                 </a>
             @else
