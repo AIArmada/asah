@@ -1,5 +1,13 @@
 {{-- A small, explorable idea studio. Examples are illustrative; all destinations are existing routes. --}}
-<section class="as-idea-studio" id="idea-studio" aria-labelledby="idea-studio-title" data-asah-idea-studio>
+<section class="as-idea-studio" id="idea-studio" aria-labelledby="idea-studio-title" data-asah-idea-studio
+    data-asah-img-game="{{ asset('images/visuals/game-cube.webp') }}"
+    data-asah-img-brand="{{ asset('images/generated/asah-brand-makeover-hero-v4.webp') }}"
+    data-asah-img-data="{{ asset('images/generated/asah-data-decisions-hero-v4.webp') }}"
+    data-asah-img-create="{{ asset('images/generated/asah-ai-awakening-hero-v4.webp') }}"
+    data-asah-img-build="{{ asset('images/visuals/game-fold.webp') }}"
+    data-asah-url-play="{{ route('play-lab') }}"
+    data-asah-url-fold="{{ route('play-lab.fold') }}"
+    data-asah-url-training="{{ route('courses.index') }}">
     <div class="as-container">
         <div class="as-idea-studio__head" data-reveal>
             <div>
@@ -31,7 +39,7 @@
                     <h3 data-asah-idea-title>Tomorrow's lesson became a game?</h3>
                     <p data-asah-idea-description>Turn a topic into something learners can play, explore and remember. You bring the knowledge; AI helps you try a new way to share it.</p>
                     <div class="as-idea-studio__result-actions">
-                        <a data-asah-idea-link href="{{ route('play-lab') }}">Try an interactive example <span aria-hidden="true">↗</span></a>
+                        <a data-asah-idea-link href="{{ route('play-lab') }}"><span data-asah-idea-action-label>Try an interactive example</span> <span aria-hidden="true">↗</span></a>
                         <a href="{{ route('courses.index') }}" wire:navigate>Find my training <span aria-hidden="true">→</span></a>
                     </div>
                 </div>
