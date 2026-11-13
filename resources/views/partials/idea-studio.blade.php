@@ -1,10 +1,10 @@
 {{-- A small, explorable idea studio. Examples are illustrative; all destinations are existing routes. --}}
 <section class="as-idea-studio" id="idea-studio" aria-labelledby="idea-studio-title" data-asah-idea-studio
-    data-asah-img-game="{{ asset('images/visuals/game-cube.webp') }}"
-    data-asah-img-brand="{{ asset('images/generated/asah-brand-makeover-hero-v4.webp') }}"
-    data-asah-img-data="{{ asset('images/generated/asah-data-decisions-hero-v4.webp') }}"
-    data-asah-img-create="{{ asset('images/generated/asah-ai-awakening-hero-v4.webp') }}"
-    data-asah-img-build="{{ asset('images/visuals/game-fold.webp') }}"
+    data-asah-img-game="{{ asset('images/asah-v2/project-games.jpg') }}"
+    data-asah-img-brand="{{ asset('images/asah-v2/project-branding.jpg') }}"
+    data-asah-img-data="{{ asset('images/asah-v2/project-finance.jpg') }}"
+    data-asah-img-create="{{ asset('images/asah-v2/project-illustration.jpg') }}"
+    data-asah-img-build="{{ asset('images/asah-v2/project-3d.jpg') }}"
     data-asah-url-play="{{ route('play-lab') }}"
     data-asah-url-fold="{{ route('play-lab.fold') }}"
     data-asah-url-training="{{ route('courses.index') }}">
