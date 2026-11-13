@@ -269,7 +269,7 @@
  }
  .as-d-hero__copy{z-index:4;}
  .as-d-stage{top:285px;opacity:.6;filter:none;}
- .as-d-stage::before{inset:0;background-position:52% center;}
+ .as-d-stage::before{inset:0;background-image:url('/images/asah-v2/hero-mobile/hero-possibilities.jpg');background-position:42% center;}
  .as-d-hero__lead{color:#334e42;text-shadow:none;}
  .as-d-hero__footnote{color:#425b4c;text-shadow:none;}
  .as-d-hero h1{font-size:clamp(2.7rem,11vw,4.5rem);}
