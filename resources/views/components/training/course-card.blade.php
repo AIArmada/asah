@@ -18,7 +18,7 @@
             >
         @else
             <img
-                src="{{ asset(\\App\\Support\\AsahArtwork::course($course->category, $course->title)) }}"
+                src="{{ asset(\App\Support\AsahArtwork::course($course->category, $course->title)) }}"
                 alt=""
                 loading="lazy"
                 decoding="async"
