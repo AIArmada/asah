@@ -1,5 +1,6 @@
 import './asah-kinetic.js';
 import { initialiseIdeaStudios, initialiseSoundSketch, unmountSoundSketch } from './asah-experiences.js';
+import { initialiseAgentDemos, unmountAgentDemos } from './asah-agent-demo.js';
 import { initialiseDiscovery } from './asah-discovery.js';
 
 // GSAP is split into a separate Vite chunk and fetched only on pages that need it.
@@ -44,6 +45,7 @@ document.addEventListener('livewire:navigating', () => {
     ++universeRequest;
     universeModule?.then(({ unmountUniverse }) => unmountUniverse()).catch(() => {});
     unmountSoundSketch();
+    unmountAgentDemos();
     ++motionRequest;
     gsapMotionModule?.then(({ unmountMotion }) => unmountMotion()).catch(() => {});
 });
@@ -162,6 +164,7 @@ const initialiseSiteExperience = () => {
     initialiseDiscovery();
     initialiseIdeaStudios();
     initialiseSoundSketch();
+    initialiseAgentDemos();
     initialiseUniverse();
     initialiseMotion();
 };
