@@ -115,13 +115,98 @@ it('offers reflective prompts on the Why Asah page', function (): void {
         ->assertSee('What are you willing to try?');
 });
 
+it('renders interactive discovery experiences and graceful fallback assets', function (): void {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('What could you do')
+        ->assertSee('data-asah-universe')
+        ->assertSee('data-asah-idea-studio')
+        ->assertSee('data-asah-idea-choice="teach"', false)
+        ->assertSee('data-asah-idea-choice="business"', false)
+        ->assertSee('data-asah-idea-choice="build"', false)
+        ->assertSee('data-asah-sound')
+        ->assertSee('data-asah-agent-demo')
+        ->assertSee('data-asah-agent-start')
+        ->assertSee('An illustrated simulation.')
+        ->assertSee('images/visuals/game-cube.webp')
+        ->assertSee(route('courses.index'))
+        ->assertSee(route('play-lab'));
+
+    $this->get(route('courses.index'))
+        ->assertOk()
+        ->assertSee('data-asah-idea-studio');
+
+    $this->get(route('for-teams'))
+        ->assertOk()
+        ->assertSee('as-team-imagine')
+        ->assertSee('Everyone can contribute more.', false)
+        ->assertSee('Imagine what your team could do together.')
+        ->assertSee('id="enquiry"', false);
+
+    $this->get(route('why-asah'))
+        ->assertOk()
+        ->assertSee('The next version of what you can do')
+        ->assertSee('You learn to create your own.')
+        ->assertSee('Asah means to sharpen.');
+
+    $this->get(route('past-trainings.index'))
+        ->assertOk()
+        ->assertSee('Real rooms. Real people. New possibilities.');
+
+    $this->get(route('play-lab'))
+        ->assertOk()
+        ->assertSee('Curiosity is a skill.')
+        ->assertSee(route('courses.index'));
+});
+
+it('keeps rich graphics optional and never makes interactive demos look like live AI calls', function (): void {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('No AI service runs, and nothing is submitted.')
+        ->assertSee('A tiny original melody made in your browser.');
+
+    $css = file_get_contents(resource_path('css/asah/experience.css'));
+    expect($css)
+        ->toContain('@media (max-width: 900px)')
+        ->toContain('@media (max-width: 600px)')
+        ->toContain('prefers-reduced-motion')
+        ->toContain('.as-universe-layer')
+        ->toContain('.as-agent-console')
+        ->toContain('.as-idea-studio__panel')
+        ->toContain('.as-team-imagine');
+
+    $app = file_get_contents(resource_path('js/app.js'));
+    expect($app)
+        ->toContain('initialiseIdeaStudios()')
+        ->toContain('initialiseSoundSketch()')
+        ->toContain('initialiseAgentDemos()')
+        ->toContain('initialiseUniverse()')
+        ->toContain('unmountAgentDemos()')
+        ->toContain('unmountSoundSketch()');
+
+    $universe = file_get_contents(resource_path('js/asah-universe.js'));
+    expect($universe)
+        ->toContain("from 'three'")
+        ->toContain('WebGLRenderer')
+        ->toContain('prefers-reduced-motion: reduce')
+        ->toContain('renderer.dispose()')
+        ->toContain('ResizeObserver');
+
+    $agent = file_get_contents(resource_path('js/asah-agent-demo.js'));
+    expect($agent)
+        ->toContain('No AI')
+        ->not->toContain('fetch(');
+});
+
 it('allows a visitor to browse the course catalog', function (): void {
     $this->createCourse(['category' => 'Prompting']);
 
     $this->get('/courses')
         ->assertOk()
         ->assertSee('Practical AI training')
-        ->assertSee('What do you want AI to help you do?')
+        ->assertSee('Where do you want to go next?')
+        ->assertSee('data-asah-idea-studio')
+        ->assertSee('Find the skill that opens your next door.')
         ->assertSee('Prompting');
 });
 
