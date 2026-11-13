@@ -17,9 +17,13 @@
                 loading="lazy"
             >
         @else
-            <div class="as-card__facet-fallback">
-                <x-facets.six :labelled="false" />
-            </div>
+            <img
+                src="{{ asset(\\App\\Support\\AsahArtwork::course($course->category, $course->title)) }}"
+                alt=""
+                loading="lazy"
+                decoding="async"
+            >
+            <span class="as-card__art-note">Illustrative visual</span>
         @endif
         @if ($course->category)
             <span class="as-card__tag">{{ $course->category }}</span>
