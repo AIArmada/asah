@@ -30,6 +30,8 @@ const initialiseMotion = () => {
 const initialiseUniverse = () => {
     const request = ++universeRequest;
     if (!document.querySelector('[data-asah-universe]')) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 680px)').matches) return;
+    if (navigator.connection?.saveData) return;
 
     universeModule ||= import('./asah-universe.js');
     universeModule.then(({ mountUniverse }) => {
