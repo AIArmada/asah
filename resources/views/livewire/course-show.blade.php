@@ -80,7 +80,7 @@
                     @if ($image)
                         <img src="{{ $image }}" alt="" fetchpriority="high">
                     @else
-                        <img src="{{ asset(\\App\\Support\\AsahArtwork::course($course->category, $course->title)) }}" alt="" fetchpriority="high">
+                        <img src="{{ asset(\App\Support\AsahArtwork::course($course->category, $course->title)) }}" alt="" fetchpriority="high">
                         <span class="as-course-hero__art-note">Illustrative learning concept</span>
                     @endif
                 </div>
