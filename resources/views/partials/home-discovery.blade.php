@@ -166,6 +166,8 @@
         </div>
     </section>
 
+    @include('partials.agent-playground')
+
     @include('partials.facet-field')
 
     <section class="as-d-method" aria-labelledby="method-title">
