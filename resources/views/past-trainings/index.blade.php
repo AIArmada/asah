@@ -10,7 +10,7 @@
             ? route('past-trainings.media', [$featuredStory, $featuredMedia])
             : ($featuredStory && config('asah.story_covers.'.$featuredStory->slug)
                 ? asset(config('asah.story_covers.'.$featuredStory->slug))
-                : null);
+                : asset('images/asah-v2/scene-team-learning.jpg'));
 
         $heroMedia = $featuredStory?->media
             ?->where('media_type', 'image')
@@ -37,9 +37,11 @@
             </div>
             <div class="as-page-hero__art as-stories-hero-art" data-reveal data-reveal-delay="80" data-asah-motion="editorial-image">
                 @if ($heroImage)
-                    <img src="{{ $heroImage }}" alt="{{ $hasRealHeroPhoto ? ($heroMedia->alt_text ?: $featuredStory->title) : '' }}" fetchpriority="high">
+                    <img src="{{ $heroImage }}" alt="{{ $hasRealHeroPhoto ? ($heroMedia->alt_text ?: $featuredStory->title) : 'Editorial illustration of a trainer speaking to learners' }}" fetchpriority="high">
                     @if ($hasRealHeroPhoto)
                         <span class="as-stories-hero-art__stamp"><x-ui.icon name="shield-check" :size="15" /> Real session</span>
+                    @else
+                        <span class="as-stories-hero-art__stamp">Editorial illustration</span>
                     @endif
                 @else
                     <x-facets.six />
@@ -59,9 +61,8 @@
                         @elseif (config('asah.story_covers.'.$featuredStory->slug))
                             <img src="{{ asset(config('asah.story_covers.'.$featuredStory->slug)) }}" alt="" loading="lazy">
                         @else
-                            <div class="as-card__facet-fallback" style="height: 100%;">
-                                <x-facets.six :labelled="false" />
-                            </div>
+                            <img src="{{ asset('images/asah-v2/scene-team-learning.jpg') }}" alt="" loading="lazy">
+                            <span class="as-card__art-note">Editorial illustration</span>
                         @endif
                     </div>
                     <div class="as-stories-feature__body">
@@ -102,9 +103,8 @@
                                 @if ($cover)
                                     <img src="{{ $cover }}" alt="" loading="lazy">
                                 @else
-                                    <div class="as-card__facet-fallback">
-                                        <x-facets.six :labelled="false" />
-                                    </div>
+                                    <img src="{{ asset('images/asah-v2/scene-workshop-discussion.jpg') }}" alt="" loading="lazy">
+                                    <span class="as-card__art-note">Illustrative visual</span>
                                 @endif
                                 @if ($event->organization)
                                     <span class="as-card__tag">{{ $event->organization }}</span>
