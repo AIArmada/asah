@@ -76,11 +76,12 @@
                     </div>
                 </div>
 
-                <div class="as-course-hero__media {{ $image ? '' : 'as-course-hero__media--facets' }}" data-reveal data-reveal-delay="80">
+                <div class="as-course-hero__media {{ $image ? '' : 'as-course-hero__media--illustration' }}" data-reveal data-reveal-delay="80">
                     @if ($image)
                         <img src="{{ $image }}" alt="" fetchpriority="high">
                     @else
-                        <x-facets.six />
+                        <img src="{{ asset(\\App\\Support\\AsahArtwork::course($course->category, $course->title)) }}" alt="" fetchpriority="high">
+                        <span class="as-course-hero__art-note">Illustrative learning concept</span>
                     @endif
                 </div>
             </div>
