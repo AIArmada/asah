@@ -261,3 +261,17 @@
     .as-d-sound-sample button, .as-idea-studio__tabs button, .as-intent, .as-playlab-app--hub .card { transition: none !important; }
     .as-universe-layer { display: none; }
 }
+
+/* Mobile first impression keeps the project world visible behind the message,
+   rather than pushing all the excitement below the first fold. */
+@media (max-width: 650px) {
+    .as-d-hero { min-height: 745px; padding-top: 45px; padding-bottom: 65px; }
+    .as-d-hero__grid { display: block; position: relative; min-height: 620px; }
+    .as-d-hero__copy { z-index: 4; position: relative; }
+    .as-d-hero__copy::before { content: ''; position: absolute; inset: -12px -16px -40px; z-index: -1; pointer-events: none; background: linear-gradient(180deg,#0c1637ee 6%,#0b1738c7 52%,#0b173833 100%); border-radius: 16px; }
+    .as-d-stage { position: absolute; z-index: 1; inset: 260px -12% auto 11%; width: 110%; height: 390px; opacity: .55; pointer-events: none; filter: saturate(1.2); mask-image: linear-gradient(180deg,transparent 0%,#000 26%,#000 82%,transparent 100%); }
+    .as-d-stage__prism { opacity: .54; }
+    .as-d-hero__lead { text-shadow: 0 1px 10px #0b163a; }
+    .as-d-hero__footnote { color: #e4e8fa; text-shadow: 0 1px 8px #0b163a; }
+    .as-d-scroll { bottom: 18px; z-index: 4; }
+}
