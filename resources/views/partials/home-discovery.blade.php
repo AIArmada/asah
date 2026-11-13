@@ -34,6 +34,7 @@
             </div>
             <div class="as-d-stage" data-asah-tilt data-reveal data-reveal-delay="100" role="group" aria-label="A collage of AI-created projects including business analysis, creative design, games and helpful assistants">
                 <div class="as-d-stage__halo" aria-hidden="true"></div>
+                <div class="as-universe-layer" data-asah-universe aria-hidden="true"></div>
                 <img class="as-d-stage__prism" src="{{ asset('images/visuals/hero-precision.webp') }}" alt="" aria-hidden="true" width="1440" height="810" fetchpriority="high">
                 <div class="as-d-window as-d-window--chart">
                     <span class="as-d-window__label">INSIGHTS STUDIO</span>
@@ -64,6 +65,8 @@
         </div>
         <a href="#possibilities" class="as-d-scroll">Scroll to discover <span aria-hidden="true">↓</span></a>
     </section>
+
+    @include('partials.idea-studio')
 
     <section id="possibilities" class="as-d-possibilities" aria-labelledby="possibilities-title">
         <div class="as-container">
@@ -111,6 +114,9 @@
                             <span class="as-d-project__number">{{ $project['number'] }} / {{ $project['label'] }}</span>
                             <h3>{{ $project['title'] }}</h3>
                             <p>{{ $project['copy'] }}</p>
+                            @if ($project['kind'] === 'music')
+                                <div class="as-d-sound-sample"><button type="button" data-asah-sound><span aria-hidden="true">♪</span> Hear a sound sketch</button><span data-asah-sound-status role="status" aria-live="polite">A tiny original melody made in your browser.</span></div>
+                            @endif
                             <details class="as-d-project__more">
                                 <summary>What could I learn? <span aria-hidden="true">+</span></summary>
                                 <p>{{ $project['skill'] }}</p>
