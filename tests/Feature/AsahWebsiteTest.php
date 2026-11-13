@@ -13,6 +13,7 @@ use App\Models\TeamEnquiry;
 use App\Models\TrainingEvent;
 use App\Models\TrainingEventMedia;
 use App\Models\User;
+use App\Support\AsahArtwork;
 use Illuminate\Database\Eloquent\MassAssignmentException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -69,16 +70,64 @@ it('reuses actual branded artwork and working Play Lab routes for the discovery 
 
     $this->get('/')
         ->assertOk()
-        ->assertSee('images/generated/asah-brand-makeover-hero-v4.webp')
+        ->assertSee('images/asah-v2/project-illustration.jpg')
         ->assertSee('images/visuals/game-cube.webp')
         ->assertSee('images/visuals/game-fold.webp')
         ->assertSee(route('play-lab'))
         ->assertDontSee('PEOPLE × PRACTICE');
 
-    $this->get(route('why-asah'))->assertOk()->assertSee('images/visuals/hero-transformation.webp');
-    $this->get(route('for-teams'))->assertOk()->assertSee('images/visuals/hero-teams.webp');
+    $this->get(route('why-asah'))->assertOk()->assertSee('images/asah-v2/hero-possibility-mountain.jpg');
+    $this->get(route('for-teams'))->assertOk()->assertSee('images/asah-v2/hero-teams.jpg');
     $this->get(route('past-trainings.index'))->assertOk();
 });
+it('ships all sixty-five regenerated ASAH assets and presents actual illustrations across the public experience', function (): void {
+    $assets = glob(public_path('images/asah-v2/*.jpg')) ?: [];
+    $named = array_filter($assets, fn (string $path): bool => ! str_contains(basename($path), 'atlas-'));
+
+    expect(count($named))->toBe(65);
+
+    foreach ($named as $asset) {
+        expect(filesize($asset))->toBeGreaterThan(1000);
+    }
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('images/asah-v2/project-finance.jpg')
+        ->assertSee('images/asah-v2/project-productivity.jpg')
+        ->assertSee('images/asah-v2/project-music.jpg')
+        ->assertSee('images/asah-v2/project-3d.jpg')
+        ->assertSee('images/asah-v2/project-games.jpg')
+        ->assertSee('images/asah-v2/project-websites.jpg')
+        ->assertSee('images/asah-v2/project-ai-integrations.jpg')
+        ->assertSee('as-inspiration__rail')
+        ->assertSee('images/asah-v2/mini-explorer.jpg');
+
+    $this->get(route('for-teams'))->assertOk()->assertSee('images/asah-v2/hero-teams.jpg');
+    $this->get(route('courses.index'))->assertOk()->assertSee('images/asah-v2/hero-community.jpg');
+    $this->get(route('why-asah'))->assertOk()->assertSee('images/asah-v2/hero-possibility-mountain.jpg');
+
+    $css = file_get_contents(resource_path('css/app.css'));
+    expect($css)
+        ->toContain("@import './asah/chroma.css';")
+        ->toContain("@import './asah/inspiration.css';");
+
+    $chroma = file_get_contents(resource_path('css/asah/chroma.css'));
+    expect($chroma)->toContain('Prismatic variety')->not->toContain('all purple');
+});
+
+it('selects editorial course covers by subject instead of pretending they are learner results', function (): void {
+    expect(AsahArtwork::course('Finance', 'Practical reports'))
+        ->toBe('images/asah-v2/project-finance.jpg')
+        ->and(AsahArtwork::course('Music & sound', 'Create your soundtrack'))
+        ->toBe('images/asah-v2/project-music.jpg')
+        ->and(AsahArtwork::course('Agentic AI', 'Build your assistant'))
+        ->toBe('images/asah-v2/project-ai-integrations.jpg')
+        ->and(AsahArtwork::course('Visual Art', 'Brand Makeover'))
+        ->toBe('images/asah-v2/project-branding.jpg')
+        ->and(AsahArtwork::course('General', 'Introduction to AI'))
+        ->toBe('images/asah-v2/scene-hands-on-creative.jpg');
+});
+
 it('provides a responsive discovery hero with readable mobile copy and working calls to action', function (): void {
     $this->get('/')
         ->assertOk()
