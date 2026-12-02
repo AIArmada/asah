@@ -853,6 +853,7 @@ it('completes a checkout into an order and registrations', function (): void {
         ->set('email', 'aina@example.com')
         ->set('phone', '+60123456789')
         ->set('pax', 2)
+        ->set('notes', 'Please provide step-free access.')
         ->call('submit');
 
     $response
@@ -866,6 +867,16 @@ it('completes a checkout into an order and registrations', function (): void {
             ->where('external_order_id', $order?->getKey())
             ->where('external_order_type', Order::class)
             ->count())->toBe(2);
+
+    $participants = EventRegistration::query()
+        ->where('external_order_id', $order->getKey())
+        ->with('participants')
+        ->get()
+        ->flatMap(fn (EventRegistration $registration) => $registration->participants)
+        ->keyBy('name');
+
+    expect($participants->get('Aina Rahman')->notes)->toBe('Please provide step-free access.')
+        ->and($participants->get('Attendee 2')->notes)->toBeNull();
 });
 
 it('sends a paid checkout to the CHIP hosted payment page', function (): void {

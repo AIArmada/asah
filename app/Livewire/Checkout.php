@@ -149,8 +149,8 @@ class Checkout extends Component
     }
 
     /**
-     * @param  array{name: string, email: string, phone: string, company?: ?string}  $data
-     * @param  array<int, array{name: string, email: string, phone: string, company: ?string}>  $participants
+     * @param  array{name: string, email: string, phone: string, company?: ?string, notes?: ?string}  $data
+     * @param  array<int, array{name: string, email: string, phone: string, company: ?string, notes: ?string}>  $participants
      */
     private function processCheckout(TicketType $ticketType, array $data, array $participants): void
     {
@@ -247,8 +247,8 @@ class Checkout extends Component
     }
 
     /**
-     * @param  array{name: string, email: string, phone: string, company?: ?string}  $data
-     * @return array<int, array{name: string, email: string, phone: string, company: ?string}>
+     * @param  array{name: string, email: string, phone: string, company?: ?string, notes?: ?string}  $data
+     * @return array<int, array{name: string, email: string, phone: string, company: ?string, notes: ?string}>
      */
     private function buildParticipants(array $data, int $pax): array
     {
@@ -260,6 +260,7 @@ class Checkout extends Component
                 'email' => $data['email'],
                 'phone' => $data['phone'],
                 'company' => $data['company'] ?? null,
+                'notes' => $i === 0 ? ($data['notes'] ?? null) : null,
             ];
         }
 
