@@ -162,7 +162,7 @@
             @if ($courses->isNotEmpty())
                 <div class="as-grid as-grid--3">
                     @foreach ($courses as $course)
-                        <div wire:key="course-{{ $course->slug }}" data-reveal data-reveal-delay="{{ $loop->index * 40 }}">
+                        <div wire:key="course-{{ $course->slug() }}" data-reveal data-reveal-delay="{{ $loop->index * 40 }}">
                             <x-training.course-card :course="$course" />
                         </div>
                     @endforeach

@@ -2,14 +2,14 @@
     $image = $course->imageUrl();
     $nextSession = $sessions->first();
     $modes = $sessions->map(fn ($session): string => \App\Support\OccurrenceBooking::modeLabel($session))->unique();
-    $outcomes = $course->outcomes;
-    $modules = $course->modules;
+    $outcomes = $course->outcomes();
+    $modules = $course->modules();
     $structuredData = $sessions->isNotEmpty() ? [
         '@'.'context' => 'https://schema.org',
         '@type' => 'Course',
-        'name' => $course->title,
+        'name' => $course->title(),
         'description' => $course->shortDescription(),
-        'url' => route('courses.show', $course->slug),
+        'url' => route('courses.show', $course->slug()),
         'provider' => [
             '@type' => 'Organization',
             'name' => 'Asah',
@@ -19,7 +19,7 @@
             '@type' => 'Offer',
             'price' => number_format((\App\Support\OccurrenceBooking::priceCents($session) ?? 0) / 100, 2, '.', ''),
             'priceCurrency' => 'MYR',
-            'availability' => \App\Support\OccurrenceBooking::remainingSlots($session) > 0
+            'availability' => \App\Support\OccurrenceBooking::displayRemainingSlots($session) > 0
                 ? 'https://schema.org/InStock'
                 : 'https://schema.org/SoldOut',
             'url' => route('checkout', $session->getKey()),
@@ -41,20 +41,20 @@
                 <span aria-hidden="true">/</span>
                 <a href="{{ route('courses.index') }}" wire:navigate>AI Training</a>
                 <span aria-hidden="true">/</span>
-                <span aria-current="page">{{ $course->title }}</span>
+                <span aria-current="page">{{ $course->title() }}</span>
             </nav>
 
             <div class="as-course-hero__inner">
                 <div class="as-course-hero__copy" data-reveal>
-                    <p class="as-eyebrow">{{ $course->category ?: 'AI training' }}</p>
-                    <h1>{{ $course->title }}</h1>
+                    <p class="as-eyebrow">{{ $course->category() ?: 'AI training' }}</p>
+                    <h1>{{ $course->title() }}</h1>
                     @if ($course->shortDescription())
                         <p class="as-course-hero__summary">{{ $course->shortDescription() }}</p>
                     @endif
 
                     <div class="as-course-hero__facts">
-                        @if ($course->duration_label)
-                            <div class="as-course-hero__fact"><small><x-ui.icon name="clock" :size="13" /> Duration</small><strong>{{ $course->duration_label }}</strong></div>
+                        @if ($course->durationLabel())
+                            <div class="as-course-hero__fact"><small><x-ui.icon name="clock" :size="13" /> Duration</small><strong>{{ $course->durationLabel() }}</strong></div>
                         @endif
                         @if ($course->levelLabel())
                             <div class="as-course-hero__fact"><small><x-ui.icon name="layers" :size="13" /> Level</small><strong>{{ $course->levelLabel() }}</strong></div>
@@ -69,7 +69,7 @@
                         @if ($sessions->isNotEmpty())
                             <a href="#sessions" class="as-btn as-btn--primary as-btn--lg">Choose your session <span aria-hidden="true">↓</span></a>
                         @else
-                            <a href="mailto:{{ config('services.asah.contact_email') }}?subject={{ rawurlencode($course->title.' interest') }}" class="as-btn as-btn--primary as-btn--lg">Register your interest <x-ui.icon name="arrow-right" :size="16" /></a>
+                            <a href="mailto:{{ config('services.asah.contact_email') }}?subject={{ rawurlencode($course->title().' interest') }}" class="as-btn as-btn--primary as-btn--lg">Register your interest <x-ui.icon name="arrow-right" :size="16" /></a>
                         @endif
                         <a href="{{ route('for-teams') }}" wire:navigate class="as-btn as-btn--secondary as-btn--lg">Ask about team training</a>
                     </div>
@@ -89,12 +89,12 @@
     <section class="as-section">
         <div class="as-container as-course-layout">
             <div>
-                @if ($course->description)
+                @if ($course->description())
                     <div data-reveal>
                         <p class="as-eyebrow">The work this addresses</p>
                         <h2>Practical learning for the work in front of you.</h2>
                         <div class="as-prose as-mt-5">
-                            <p>{{ $course->description }}</p>
+                            <p>{{ $course->description() }}</p>
                         </div>
                     </div>
                 @endif
@@ -150,8 +150,8 @@
                                         <span class="as-session__meta"><x-ui.icon name="map-pin" :size="14" /> {{ \App\Support\OccurrenceBooking::modeLabel($session) }} · {{ \App\Support\OccurrenceBooking::location($session) }}</span>
                                     </span>
                                     <span class="as-session__price">
-                                        <strong>{{ $course->price_label }}</strong>
-                                        <span>{{ \App\Support\OccurrenceBooking::remainingSlots($session) }} places left</span>
+                                        <strong>{{ \App\Support\OccurrenceBooking::priceLabel($session) }}</strong>
+                                        <span>{{ \App\Support\OccurrenceBooking::displayRemainingSlots($session) }} places left</span>
                                     </span>
                                     <span class="as-session__action">Reserve <x-ui.icon name="arrow-right" :size="16" /></span>
                                 </a>
@@ -162,7 +162,7 @@
                             <h3>The next public session is being prepared.</h3>
                             <p>You can register your interest or ask about bringing this programme to your team.</p>
                             <div class="as-empty__actions">
-                                <a href="mailto:{{ config('services.asah.contact_email') }}?subject={{ rawurlencode($course->title.' interest') }}" class="as-btn as-btn--primary">Register your interest</a>
+                                <a href="mailto:{{ config('services.asah.contact_email') }}?subject={{ rawurlencode($course->title().' interest') }}" class="as-btn as-btn--primary">Register your interest</a>
                                 <a href="{{ route('for-teams') }}" wire:navigate class="as-btn as-btn--secondary">Ask about team training</a>
                             </div>
                         </div>
@@ -208,16 +208,16 @@
 
             <aside class="as-course-aside" data-reveal data-reveal-delay="60">
                 <div class="as-course-aside__card">
-                    <p class="as-course-aside__price">{{ $course->price_label }} <small>per participant</small></p>
+                    <p class="as-course-aside__price">{{ $course->priceLabel() }} <small>per participant</small></p>
                     <div class="as-course-aside__meta">
-                        @if ($course->duration_label)<div><span><x-ui.icon name="clock" :size="14" /> Duration</span><strong>{{ $course->duration_label }}</strong></div>@endif
+                        @if ($course->durationLabel())<div><span><x-ui.icon name="clock" :size="14" /> Duration</span><strong>{{ $course->durationLabel() }}</strong></div>@endif
                         @if ($course->levelLabel())<div><span><x-ui.icon name="layers" :size="14" /> Level</span><strong>{{ $course->levelLabel() }}</strong></div>@endif
                         <div><span><x-ui.icon name="calendar" :size="14" /> Next session</span><strong>{{ $nextSession?->starts_at?->format('d M Y') ?? 'To be announced' }}</strong></div>
                     </div>
                     @if ($nextSession)
                         <a href="#sessions" class="as-btn as-btn--primary as-btn--block">Choose your session <x-ui.icon name="arrow-right" :size="16" /></a>
                     @else
-                        <a href="mailto:{{ config('services.asah.contact_email') }}?subject={{ rawurlencode($course->title.' interest') }}" class="as-btn as-btn--primary as-btn--block">Register your interest <x-ui.icon name="arrow-right" :size="16" /></a>
+                        <a href="mailto:{{ config('services.asah.contact_email') }}?subject={{ rawurlencode($course->title().' interest') }}" class="as-btn as-btn--primary as-btn--block">Register your interest <x-ui.icon name="arrow-right" :size="16" /></a>
                     @endif
                     <p class="as-summary__secure as-mt-4">Secure registration. If you have a question before booking, email <a href="mailto:{{ config('services.asah.contact_email') }}">{{ config('services.asah.contact_email') }}</a>.</p>
                 </div>

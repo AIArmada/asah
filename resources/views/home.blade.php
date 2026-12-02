@@ -283,8 +283,8 @@
                                     <span class="as-session__meta"><x-ui.icon name="map-pin" :size="14" /> {{ \App\Support\OccurrenceBooking::modeLabel($session) }} · {{ \App\Support\OccurrenceBooking::location($session) }}</span>
                                 </span>
                                 <span class="as-session__price">
-                                    <strong>{{ $sessionCourse->priceLabel() }}</strong>
-                                    <span>{{ \App\Support\OccurrenceBooking::remainingSlots($session) }} places left</span>
+                                    <strong>{{ \App\Support\OccurrenceBooking::priceLabel($session) }}</strong>
+                                    <span>{{ \App\Support\OccurrenceBooking::displayRemainingSlots($session) }} places left</span>
                                 </span>
                                 <span class="as-session__action">Reserve <x-ui.icon name="arrow-right" :size="16" /></span>
                             </a>

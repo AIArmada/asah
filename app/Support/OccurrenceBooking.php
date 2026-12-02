@@ -41,6 +41,18 @@ final class OccurrenceBooking
         return max(0, $occurrence->capacityRemaining() ?? 0);
     }
 
+    public static function displayRemainingSlots(EventOccurrence $occurrence): int
+    {
+        return max(0, ($occurrence->capacity ?? 0) - (int) $occurrence->getAttribute('blocking_participant_count'));
+    }
+
+    public static function priceLabel(EventOccurrence $occurrence): string
+    {
+        $price = self::priceCents($occurrence);
+
+        return $price === null ? 'Price to be announced' : 'RM '.number_format($price / 100, 0);
+    }
+
     public static function isBookable(EventOccurrence $occurrence, int $requestedSeats = 1): bool
     {
         if ($requestedSeats < 1) {

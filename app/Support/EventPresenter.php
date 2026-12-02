@@ -179,7 +179,7 @@ final readonly class EventPresenter
 
     public function priceCents(): ?int
     {
-        foreach ($this->upcomingOccurrences() as $occurrence) {
+        foreach ($this->sessions() as $occurrence) {
             $cents = OccurrenceBooking::priceCents($occurrence);
 
             if ($cents !== null) {
@@ -204,40 +204,6 @@ final readonly class EventPresenter
         return (bool) ($this->meta('is_featured') ?? false);
     }
 
-    /**
-     * Blade compatibility: lets existing templates keep using
-     * $course->title, $course->price_label, $course->sessions, ...
-     */
-    public function __get(string $name): mixed
-    {
-        return match ($name) {
-            'title' => $this->title(),
-            'slug' => $this->slug(),
-            'category' => $this->category(),
-            'level' => $this->level(),
-            'level_label' => $this->levelLabel(),
-            'image_url' => $this->imageUrl(),
-            'short_description' => $this->shortDescription(),
-            'description' => $this->description(),
-            'modules' => $this->modules(),
-            'outcomes' => $this->outcomes(),
-            'gallery' => $this->gallery(),
-            'hero_image_url' => $this->heroImageUrl(),
-            'duration_hours' => $this->durationHours(),
-            'duration_label' => $this->durationLabel(),
-            'price_per_pax' => $this->pricePerPax(),
-            'price_label' => $this->priceLabel(),
-            'is_featured' => $this->isFeatured(),
-            'sessions' => $this->event->occurrences,
-            default => null,
-        };
-    }
-
-    public function __isset(string $name): bool
-    {
-        return $this->__get($name) !== null;
-    }
-
     private function meta(string $key): mixed
     {
         $metadata = $this->event->metadata;
@@ -248,17 +214,18 @@ final readonly class EventPresenter
     /**
      * @return Collection<int, EventOccurrence>
      */
-    private function upcomingOccurrences(): Collection
+    public function sessions(): Collection
     {
         if ($this->event->relationLoaded('occurrences')) {
             return $this->event->occurrences;
         }
 
-        return $this->event->occurrences()
+        $this->event->load(['occurrences' => fn ($query) => $query
             ->where('status', 'scheduled')
             ->where('starts_at', '>', now())
             ->with('ticketTypes')
-            ->orderBy('starts_at')
-            ->get();
+            ->orderBy('starts_at')]);
+
+        return $this->event->occurrences;
     }
 }

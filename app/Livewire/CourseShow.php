@@ -9,6 +9,7 @@ use AIArmada\Events\Features\Catalog\Models\EventOccurrence;
 use App\Support\EventPresenter;
 use App\Support\OccurrenceBooking;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Livewire\Component;
 
@@ -39,16 +40,9 @@ class CourseShow extends Component
             return collect();
         }
 
-        $occurrences = $course->event->relationLoaded('occurrences')
-            ? $course->event->occurrences
-            : $course->event->occurrences()
-                ->where('status', 'scheduled')
-                ->where('starts_at', '>', now())
-                ->with('ticketTypes')
-                ->orderBy('starts_at')
-                ->get();
+        $course->event->occurrences->loadSum(['registrations as blocking_participant_count' => fn (Builder $query) => $query->whereIn('status', config('events.lifecycle.registration.capacity_blocking_statuses'))], 'total_participants');
 
-        return $occurrences
+        return $course->sessions()
             ->filter(fn (EventOccurrence $occurrence): bool => OccurrenceBooking::priceCents($occurrence) !== null)
             ->values();
     }

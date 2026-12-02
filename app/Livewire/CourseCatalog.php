@@ -28,11 +28,6 @@ class CourseCatalog extends Component
     public function render(): View
     {
         $allCourses = EventPresenter::activeQuery()
-            ->with(['occurrences' => fn ($query) => $query
-                ->where('status', 'scheduled')
-                ->where('starts_at', '>', now())
-                ->with('ticketTypes')
-                ->orderBy('starts_at')])
             ->orderBy('title')
             ->get()
             ->map(fn (Event $event): EventPresenter => new EventPresenter($event));
@@ -63,6 +58,15 @@ class CourseCatalog extends Component
                 fn (EventPresenter $course): bool => $course->levelLabel() === $this->level,
             ))
             ->values();
+
+        $events = new \Illuminate\Database\Eloquent\Collection(
+            $courses->map(fn (EventPresenter $course): Event => $course->event)->all(),
+        );
+        $events->load(['occurrences' => fn ($query) => $query
+            ->where('status', 'scheduled')
+            ->where('starts_at', '>', now())
+            ->with('ticketTypes')
+            ->orderBy('starts_at')]);
 
         return view('livewire.course-catalog', compact(
             'courses',

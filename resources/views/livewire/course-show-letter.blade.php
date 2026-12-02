@@ -1,8 +1,8 @@
 @php
     $heroImage = $course->imageUrl() ?? asset('images/generated/asah-course-data-decisions-v1.webp');
     $contactEmail = config('services.asah.contact_email');
-    $nextSession = $sessions->first(fn ($session): bool => \App\Support\OccurrenceBooking::remainingSlots($session) > 0) ?? $sessions->first();
-    $nextSessionPlaces = $nextSession ? \App\Support\OccurrenceBooking::remainingSlots($nextSession) : 0;
+    $nextSession = $sessions->first(fn ($session): bool => \App\Support\OccurrenceBooking::displayRemainingSlots($session) > 0) ?? $sessions->first();
+    $nextSessionPlaces = $nextSession ? \App\Support\OccurrenceBooking::displayRemainingSlots($nextSession) : 0;
     $challengeItems = [
         ['It is everywhere', 'Your information sits in different systems, spreadsheets and inboxes, and a clear picture is hard to find.'],
         ['Answers take too long', 'You know there is something useful in the data, but getting to it takes time and technical skill.'],
@@ -16,7 +16,7 @@
         ['Useful action', 'Decide what to do next and what is worth repeating.'],
     ];
     $includedItems = [
-        $course->duration_label ? $course->duration_label.' hands-on workshop' : 'Hands-on workshop',
+        $course->durationLabel() ? $course->durationLabel().' hands-on workshop' : 'Hands-on workshop',
         'A practical framework you can use again',
         'Work with a sample or your own non-sensitive data',
         'Time for real questions and guided practice',
@@ -33,9 +33,9 @@
     $structuredData = [
         '@'.'context' => 'https://schema.org',
         '@type' => 'Course',
-        'name' => $course->title,
+        'name' => $course->title(),
         'description' => $course->shortDescription(),
-        'url' => route('courses.letter', $course->slug),
+        'url' => route('courses.letter', $course->slug()),
         'image' => $heroImage,
         'provider' => [
             '@type' => 'Organization',
@@ -46,7 +46,7 @@
             '@type' => 'Offer',
             'price' => number_format((\App\Support\OccurrenceBooking::priceCents($session) ?? 0) / 100, 2, '.', ''),
             'priceCurrency' => 'MYR',
-            'availability' => \App\Support\OccurrenceBooking::remainingSlots($session) > 0
+            'availability' => \App\Support\OccurrenceBooking::displayRemainingSlots($session) > 0
                 ? 'https://schema.org/InStock'
                 : 'https://schema.org/SoldOut',
             'url' => route('checkout', $session->getKey()),
@@ -127,9 +127,9 @@
                 </div>
                 <p class="as-section-head__intro">These outcomes come from the published programme. We do not promise results we cannot support.</p>
             </div>
-            @if ($course->outcomes !== [])
+            @if ($course->outcomes() !== [])
                 <ul class="as-check-list" data-reveal>
-                    @foreach ($course->outcomes as $outcome)
+                    @foreach ($course->outcomes() as $outcome)
                         <li><span class="as-check" aria-hidden="true">✓</span><span>{{ is_array($outcome) ? ($outcome['outcome'] ?? '') : $outcome }}</span></li>
                     @endforeach
                 </ul>
@@ -144,13 +144,13 @@
             <div class="as-section-head" data-reveal>
                 <div>
                     <p class="as-eyebrow">What you will learn</p>
-                    <h2>{{ $course->modules !== [] ? count($course->modules).' practical '.(count($course->modules) === 1 ? 'module' : 'modules').'. One useful day.' : 'A practical day of guided work.' }}</h2>
+                    <h2>{{ $course->modules() !== [] ? count($course->modules()).' practical '.(count($course->modules()) === 1 ? 'module' : 'modules').'. One useful day.' : 'A practical day of guided work.' }}</h2>
                 </div>
                 <p class="as-section-head__intro">Real examples, simple explanations and time to try the work yourself.</p>
             </div>
-            @if ($course->modules !== [])
+            @if ($course->modules() !== [])
                 <div class="as-letter-modules" data-reveal>
-                    @foreach ($course->modules as $module)
+                    @foreach ($course->modules() as $module)
                         <article class="as-letter-module">
                             <span class="as-letter-module__num">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                             <div>
@@ -187,8 +187,8 @@
                     </ul>
                 </div>
                 <div class="as-course-aside__card" data-reveal data-reveal-delay="60">
-                    <p class="as-summary__label">{{ $course->title }}</p>
-                    <p class="as-course-aside__price as-mt-2">{{ $course->price_label }} <small>per participant</small></p>
+                    <p class="as-summary__label">{{ $course->title() }}</p>
+                    <p class="as-course-aside__price as-mt-2">{{ $course->priceLabel() }} <small>per participant</small></p>
                     @if ($nextSession)
                         <p class="as-prose as-mt-3" style="font-size: 0.92rem;">Next session: {{ $nextSession->starts_at->format('l, d M Y') }} · {{ \App\Support\OccurrenceBooking::modeLabel($nextSession) }} · {{ \App\Support\OccurrenceBooking::location($nextSession) }}</p>
                     @endif
@@ -214,7 +214,7 @@
                                     <span class="as-session__title">{{ $session->starts_at->format('l, d M Y') }}</span>
                                     <span class="as-session__meta">{{ \App\Support\OccurrenceBooking::modeLabel($session) }} · {{ \App\Support\OccurrenceBooking::location($session) }}</span>
                                 </span>
-                                <span class="as-session__price"><strong>{{ $course->price_label }}</strong><span>{{ \App\Support\OccurrenceBooking::remainingSlots($session) }} places left</span></span>
+                                <span class="as-session__price"><strong>{{ \App\Support\OccurrenceBooking::priceLabel($session) }}</strong><span>{{ \App\Support\OccurrenceBooking::displayRemainingSlots($session) }} places left</span></span>
                                 <span class="as-session__action">Reserve <x-ui.icon name="arrow-right" :size="16" /></span>
                             </a>
                         @endforeach

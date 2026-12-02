@@ -43,28 +43,31 @@ class TrainingController extends Controller
 
     public function home(): View
     {
-        $activeCourses = EventPresenter::activeQuery()
-            ->with(['occurrences' => fn ($query) => $query
-                ->where('status', 'scheduled')
-                ->where('starts_at', '>', now())
-                ->with('ticketTypes')
-                ->orderBy('starts_at')])
+        $featuredCourses = EventPresenter::activeQuery()
+            ->where('metadata->is_featured', true)
             ->orderBy('title')
+            ->take(3)
             ->get();
 
-        $featuredCourses = $activeCourses
-            ->filter(fn ($event): bool => (bool) data_get($event->metadata, 'is_featured', false))
-            ->take(3);
-
         if ($featuredCourses->isEmpty()) {
-            $featuredCourses = $activeCourses->take(3);
+            $featuredCourses = EventPresenter::activeQuery()
+                ->orderBy('title')
+                ->take(3)
+                ->get();
         }
+
+        $featuredCourses->load(['occurrences' => fn ($query) => $query
+            ->where('status', 'scheduled')
+            ->where('starts_at', '>', now())
+            ->with('ticketTypes')
+            ->orderBy('starts_at')]);
 
         $featuredCourses = $featuredCourses
             ->map(fn ($event): EventPresenter => new EventPresenter($event));
 
         $upcomingSessions = EventOccurrence::query()
             ->with(['event', 'ticketTypes'])
+            ->withSum(['registrations as blocking_participant_count' => fn (Builder $query) => $query->whereIn('status', config('events.lifecycle.registration.capacity_blocking_statuses'))], 'total_participants')
             ->where('status', 'scheduled')
             ->where('starts_at', '>', now())
             ->whereHas('event', fn (Builder $query) => $query->where('status', 'published')->public())
@@ -80,7 +83,7 @@ class TrainingController extends Controller
             ->where('is_featured', true)
             ->with(['media' => fn ($query) => $query->where('is_published', true)])
             ->orderByDesc('event_date')
-            ->take(3)
+            ->take(1)
             ->get();
 
         return view('home', compact('featuredCourses', 'upcomingSessions', 'featuredPastTrainings'))
