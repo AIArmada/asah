@@ -62,3 +62,94 @@ test('a detached node is not measured or mutated', () => {
     assert.equal(reads(), 0);
     assert.equal(values.size, 0);
 });
+
+const appSource = readFileSync(new URL('../../resources/js/app.js', import.meta.url), 'utf8')
+    .replace("import './asah-kinetic.js';", '');
+
+function setupSite({ reduced = false, hasMotion = false, readyState = 'loading' } = {}) {
+    const listeners = new Map();
+    const classes = new Set();
+    const motionListeners = new Map();
+    let root = {};
+    let reads = 0;
+    let motionChecks = 0;
+    let observers = 0;
+    let disconnects = 0;
+    const element = {
+        dataset: {},
+        classList: {
+            add: value => classes.add(value),
+            remove: value => classes.delete(value),
+            contains: value => classes.has(value),
+        },
+        style: { setProperty() {} },
+        getBoundingClientRect() {
+            reads++;
+            return { top: 1000 };
+        },
+    };
+    const preference = {
+        matches: reduced,
+        addEventListener: (type, callback) => motionListeners.set(type, callback),
+    };
+    class IntersectionObserver {
+        constructor() { observers++; }
+        observe() {}
+        disconnect() { disconnects++; }
+    }
+    runInNewContext(appSource, {
+        document: {
+            readyState,
+            getElementById: () => root,
+            querySelector: selector => {
+                if (selector.includes('data-asah-motion')) {
+                    motionChecks++;
+                    return hasMotion ? {} : null;
+                }
+                return null;
+            },
+            querySelectorAll: () => [element],
+            documentElement: { classList: { add() {} } },
+            addEventListener: (type, callback) => listeners.set(type, callback),
+        },
+        window: { matchMedia: () => preference, innerHeight: 800, IntersectionObserver },
+        IntersectionObserver,
+    });
+    return {
+        listeners, classes, preference, motionListeners,
+        replaceRoot: () => { root = {}; },
+        counts: () => ({ reads, observers, disconnects, motionChecks }),
+    };
+}
+
+test('site initialisation runs once per navigation even when both startup events fire', () => {
+    const site = setupSite();
+    site.listeners.get('DOMContentLoaded')();
+    site.listeners.get('livewire:navigated')();
+    assert.equal(site.counts().reads, 1);
+    assert.equal(site.counts().observers, 1);
+    site.listeners.get('livewire:navigating')();
+    site.replaceRoot();
+    site.listeners.get('livewire:navigated')();
+    assert.equal(site.counts().reads, 2);
+    assert.equal(site.counts().observers, 2);
+    assert.equal(site.counts().disconnects, 1);
+});
+
+test('reduced motion avoids importing the optional animation chunk', () => {
+    const site = setupSite({ reduced: true, hasMotion: true, readyState: 'complete' });
+    assert.equal(site.counts().motionChecks, 0);
+    assert.equal(site.counts().observers, 0);
+    assert.equal(site.counts().reads, 0);
+    assert.equal(site.classes.has('is-visible'), true);
+});
+
+test('changing to reduced motion disconnects the reveal observer and clears pending styles', () => {
+    const site = setupSite({ readyState: 'complete' });
+    assert.equal(site.classes.has('is-reveal-pending'), true);
+    site.preference.matches = true;
+    site.motionListeners.get('change')();
+    assert.equal(site.counts().disconnects, 1);
+    assert.equal(site.classes.has('is-reveal-pending'), false);
+    assert.equal(site.classes.has('is-visible'), true);
+});

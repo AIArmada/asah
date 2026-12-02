@@ -7,16 +7,18 @@ let motionRequest = 0;
 let revealObserver;
 let menuController;
 let menuToggle;
+let activeRoot;
+const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 const motionSelector = '[data-asah-motion], [data-asah-forge], [data-asah-playlab]';
 
 const initialiseMotion = () => {
     const request = ++motionRequest;
-    if (!document.querySelector(motionSelector)) return;
+    if (reducedMotionQuery.matches || !document.querySelector(motionSelector)) return;
 
     gsapMotionModule ||= import('./asah-motion.js');
 
     gsapMotionModule.then(({ mountMotion }) => {
-        if (request !== motionRequest || !document.querySelector(motionSelector)) return;
+        if (request !== motionRequest || reducedMotionQuery.matches || !document.querySelector(motionSelector)) return;
         mountMotion();
     }).catch((error) => {
         // The main page and all puzzle mechanics remain usable on a failed chunk.
@@ -27,6 +29,7 @@ const initialiseMotion = () => {
 
 document.addEventListener('livewire:navigating', () => {
     ++motionRequest;
+    activeRoot = null;
     revealObserver?.disconnect();
     revealObserver = null;
     menuController?.abort();
@@ -36,15 +39,17 @@ document.addEventListener('livewire:navigating', () => {
 });
 
 
-const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-
 const initialiseReveal = () => {
     revealObserver?.disconnect();
     revealObserver = null;
     const revealElements = document.querySelectorAll('[data-reveal]');
+    if (!revealElements.length) return;
 
     if (reducedMotionQuery.matches || !('IntersectionObserver' in window)) {
-        revealElements.forEach((element) => element.classList.add('is-visible'));
+        revealElements.forEach((element) => {
+            element.classList.remove('is-reveal-pending');
+            element.classList.add('is-visible');
+        });
         return;
     }
 
@@ -66,7 +71,7 @@ const initialiseReveal = () => {
     revealElements.forEach((element, index) => {
         element.style.setProperty('--reveal-delay', `${Number(element.dataset.revealDelay) || 0}ms`);
 
-        if (visibleElements[index]) {
+        if (visibleElements[index] || element.classList.contains('is-visible')) {
             element.classList.add('is-visible');
             return;
         }
@@ -151,11 +156,25 @@ const initialiseMenu = () => {
 };
 
 const initialiseSiteExperience = () => {
+    const root = document.getElementById('main-content');
+    if (!root || root === activeRoot) return;
+    activeRoot = root;
+
     document.documentElement.classList.add('js-ready');
     initialiseMenu();
     initialiseReveal();
     initialiseMotion();
 };
 
-document.addEventListener('DOMContentLoaded', initialiseSiteExperience);
+reducedMotionQuery.addEventListener('change', () => {
+    if (!activeRoot) return;
+    initialiseReveal();
+    initialiseMotion();
+});
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initialiseSiteExperience, { once: true });
+} else {
+    initialiseSiteExperience();
+}
 document.addEventListener('livewire:navigated', initialiseSiteExperience);
