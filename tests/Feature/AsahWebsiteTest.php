@@ -1534,6 +1534,33 @@ it('preserves standard ticket configuration and stock when course price or occur
         ->and($inventory->getTotalOnHand($standard->fresh()))->toBe(10);
 });
 
+it('keeps existing tickets synchronized during a postponement without creating draft tickets', function (): void {
+    $event = $this->createCourse();
+    $session = $this->createSession($event, ['capacity' => 10]);
+    $ticket = $session->ticketTypes()->where('code', $session->getKey())->firstOrFail();
+    $draft = \AIArmada\Events\Features\Catalog\Models\EventOccurrence::factory()
+        ->for($event)
+        ->create(['status' => 'draft', 'capacity' => 8, 'pricing_mode' => 'paid']);
+    $inventory = app(\AIArmada\Inventory\Features\Stock\Services\InventoryService::class);
+    $inventory->shipFromDefault($ticket, 3, reason: 'test-sold');
+
+    $session->update(['status' => 'postponed']);
+    $session->update(['capacity' => 8]);
+    $event->update(['metadata' => array_merge($event->metadata, ['price_cents' => 77700])]);
+
+    expect($ticket->fresh()->price)->toBe(77700)
+        ->and($ticket->fresh()->max_quantity)->toBe(8)
+        ->and($inventory->getTotalOnHand($ticket))->toBe(5)
+        ->and($draft->ticketTypes()->exists())->toBeFalse();
+
+    $session->update(['status' => 'scheduled']);
+    $draft->update(['status' => 'scheduled']);
+
+    expect($ticket->fresh()->price)->toBe(77700)
+        ->and($inventory->getTotalOnHand($ticket))->toBe(5)
+        ->and($draft->ticketTypes()->firstOrFail()->price)->toBe(77700);
+});
+
 it('syncs the public ticket price when an event price changes', function (): void {
     $event = $this->createCourse();
     $session = $this->createSession($event);

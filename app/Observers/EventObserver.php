@@ -23,7 +23,7 @@ final class EventObserver
         }
 
         $occurrences = $event->occurrences()
-            ->whereIn('status', ['scheduled', 'published', 'live'])
+            ->whereIn('status', StandardOccurrenceTicket::SYNCHRONIZABLE_STATUSES)
             ->lazyById();
 
         $tickets = app(StandardOccurrenceTicket::class);

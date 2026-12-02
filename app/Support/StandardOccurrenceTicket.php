@@ -16,6 +16,8 @@ use AIArmada\Ticketing\Features\TicketTypes\Models\TicketType;
 
 final readonly class StandardOccurrenceTicket
 {
+    public const SYNCHRONIZABLE_STATUSES = ['draft', 'scheduled', 'published', 'live', 'delayed', 'postponed', 'rescheduled'];
+
     public function __construct(
         private EnsureTicketTypeForOccurrenceAction $create,
         private EnsureTicketTypeAction $ensure,
@@ -29,7 +31,7 @@ final readonly class StandardOccurrenceTicket
             $ticket = $this->find($occurrence);
 
             if ($ticket === null) {
-                if ($priceCents !== null) {
+                if ($priceCents !== null && $occurrence->status->equals('scheduled', 'published', 'live')) {
                     $this->create($event, $occurrence, $priceCents);
                 }
 
@@ -57,7 +59,7 @@ final readonly class StandardOccurrenceTicket
             $ticket = $this->find($occurrence);
 
             if ($ticket === null) {
-                if ($priceCents !== null) {
+                if ($priceCents !== null && $occurrence->status->equals('scheduled', 'published', 'live')) {
                     $this->create($event, $occurrence, $priceCents);
                 }
 

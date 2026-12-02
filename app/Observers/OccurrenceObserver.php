@@ -23,7 +23,7 @@ final class OccurrenceObserver
 
     private function sync(EventOccurrence $occurrence): void
     {
-        if (! $occurrence->status->equals('scheduled', 'published', 'live')) {
+        if (! $occurrence->status->equals(...StandardOccurrenceTicket::SYNCHRONIZABLE_STATUSES)) {
             return;
         }
 
