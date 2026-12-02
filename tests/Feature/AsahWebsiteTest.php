@@ -2,8 +2,8 @@
 
 use AIArmada\Checkout\Models\CheckoutSession;
 use AIArmada\Chip\Testing\WebhookFactory;
-use AIArmada\Events\Models\Event;
-use AIArmada\Events\Models\EventRegistration;
+use AIArmada\Events\Features\Catalog\Models\Event;
+use AIArmada\Events\Features\Registrations\Models\EventRegistration;
 use AIArmada\Orders\Events\OrderFulfillmentRequired;
 use AIArmada\Orders\Models\Order;
 use App\Livewire\Checkout;

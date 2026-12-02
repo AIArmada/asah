@@ -2,11 +2,11 @@
 
 namespace Tests;
 
-use AIArmada\Events\Actions\EnsureTicketTypeForOccurrenceAction;
+use AIArmada\Events\Features\Commerce\Actions\EnsureTicketTypeForOccurrenceAction;
 use AIArmada\Events\Contracts\RegistrationServiceInterface;
-use AIArmada\Events\Models\Event;
-use AIArmada\Events\Models\EventOccurrence;
-use AIArmada\Events\Models\EventRegistration;
+use AIArmada\Events\Features\Catalog\Models\Event;
+use AIArmada\Events\Features\Catalog\Models\EventOccurrence;
+use AIArmada\Events\Features\Registrations\Models\EventRegistration;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Str;
 
@@ -57,7 +57,7 @@ abstract class TestCase extends BaseTestCase
                 'metadata' => ['mode' => 'online', 'location' => 'Online via Zoom'],
             ], $overrides));
 
-        app(EnsureTicketTypeForOccurrenceAction::class)->handle($occurrence, [
+        app(EnsureTicketTypeForOccurrenceAction::class)->handle('occurrence', (string) $occurrence->getKey(), [
             'name' => 'Standard',
             'price' => is_numeric($priceCents) ? (int) $priceCents : 59000,
             'currency' => 'MYR',
@@ -73,12 +73,14 @@ abstract class TestCase extends BaseTestCase
         $status = $attributes['status'] ?? 'pending';
         unset($attributes['status']);
 
-        return app(RegistrationServiceInterface::class)->register(array_merge([
+        $registrationId = app(RegistrationServiceInterface::class)->register(array_merge([
             'event_id' => $event->getKey(),
             'event_occurrence_id' => $occurrence->getKey(),
             'registration_type' => 'standard',
             'source' => 'website',
             'total_participants' => 1,
         ], $attributes, ['status' => $status]));
+
+        return EventRegistration::query()->findOrFail($registrationId);
     }
 }
