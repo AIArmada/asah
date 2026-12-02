@@ -272,11 +272,10 @@
                 @if ($upcomingSessions->isNotEmpty())
                     <div class="as-sessions">
                         @foreach ($upcomingSessions as $session)
-                            @php($sessionCourse = new \App\Support\EventPresenter($session->event))
                             <a href="{{ route('checkout', $session->getKey()) }}" wire:navigate class="as-session">
                                 <span class="as-session__date"><strong>{{ $session->starts_at->format('d') }}</strong><span>{{ $session->starts_at->format('M') }}</span></span>
                                 <span>
-                                    <span class="as-session__title">{{ $sessionCourse->title() }}</span>
+                                    <span class="as-session__title">{{ $session->event->title }}</span>
                                     <span class="as-session__meta"><x-ui.icon name="map-pin" :size="14" /> {{ \App\Support\OccurrenceBooking::modeLabel($session) }} · {{ \App\Support\OccurrenceBooking::location($session) }}</span>
                                 </span>
                                 <span class="as-session__price">
