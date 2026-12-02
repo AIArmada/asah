@@ -1186,7 +1186,42 @@ it('requires a matching checkout session for the hosted confirmation callback', 
 
     $this->withSession(['checkout_confirmation_session_id' => $checkoutSession->getKey()])
         ->get('/confirmation-session/'.$order->getKey())
-        ->assertOk();
+        ->assertOk()
+        ->assertSessionMissing('checkout_confirmation_session_id');
+});
+
+it('keeps a pending hosted confirmation available without claiming success', function (): void {
+    $event = $this->createCourse();
+    $occurrence = $this->createSession($event);
+    $order = Order::create(['order_number' => 'ORD-TEST-PENDING', 'currency' => 'MYR']);
+    $registration = $this->createRegistration($event, $occurrence, [
+        'status' => 'pending',
+        'external_order_id' => $order->getKey(),
+        'external_order_type' => Order::class,
+    ]);
+
+    $checkoutSession = CheckoutSession::create(['cart_id' => 'cart-pending']);
+    CheckoutSessionStore::persist($checkoutSession, ['order_id' => $order->getKey()]);
+
+    $url = route('checkout.confirmation.session', $order->getKey());
+
+    $response = $this->withSession(['checkout_confirmation_session_id' => $checkoutSession->getKey()])
+        ->get($url)
+        ->assertOk()
+        ->assertSee('Your registration is pending.')
+        ->assertDontSee('Your place in this AI session is confirmed.')
+        ->assertSessionHas('checkout_confirmation_session_id', $checkoutSession->getKey())
+        ->assertHeader('Referrer-Policy', 'no-referrer')
+        ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+
+    expect($response->headers->get('Cache-Control'))->toContain('private', 'no-store');
+
+    $registration->transitionStatus('confirmed');
+
+    $this->get($url)
+        ->assertOk()
+        ->assertSee('Your place in this AI session is confirmed.')
+        ->assertSessionMissing('checkout_confirmation_session_id');
 });
 
 it('syncs the public ticket price when an event price changes', function (): void {
