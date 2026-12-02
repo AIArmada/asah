@@ -18,7 +18,13 @@ use Illuminate\Database\Eloquent\Relations\Relation;
  */
 final readonly class EventPresenter
 {
-    public function __construct(public Event $event) {}
+    private array $metadata;
+
+    public function __construct(public Event $event)
+    {
+        $metadata = $event->metadata;
+        $this->metadata = is_array($metadata) ? $metadata : [];
+    }
 
     public static function activeBySlug(string $slug): ?self
     {
@@ -150,7 +156,7 @@ final readonly class EventPresenter
      */
     public function modules(): array
     {
-        $modules = $this->event->metadata['modules'] ?? [];
+        $modules = $this->metadata['modules'] ?? [];
 
         return is_array($modules) ? array_values($modules) : [];
     }
@@ -160,7 +166,7 @@ final readonly class EventPresenter
      */
     public function outcomes(): array
     {
-        $outcomes = $this->event->metadata['outcomes'] ?? [];
+        $outcomes = $this->metadata['outcomes'] ?? [];
 
         return is_array($outcomes) ? array_values($outcomes) : [];
     }
@@ -170,7 +176,7 @@ final readonly class EventPresenter
      */
     public function gallery(): array
     {
-        $gallery = $this->event->metadata['gallery'] ?? [];
+        $gallery = $this->metadata['gallery'] ?? [];
 
         return is_array($gallery) ? array_values($gallery) : [];
     }
@@ -236,9 +242,7 @@ final readonly class EventPresenter
 
     private function meta(string $key): mixed
     {
-        $metadata = $this->event->metadata;
-
-        return is_array($metadata) ? ($metadata[$key] ?? null) : null;
+        return $this->metadata[$key] ?? null;
     }
 
     /**

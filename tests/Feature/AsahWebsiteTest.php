@@ -377,6 +377,28 @@ it('filters the course catalogue by level', function (): void {
         ->assertDontSee('Beginner Course');
 });
 
+it('preserves catalogue facet counts and ordering independently of combined filters', function (): void {
+    $first = $this->createCourse(['category' => 'Leadership', 'level' => 'beginner']);
+    $first->update(['title' => 'A programme']);
+    $second = $this->createCourse(['category' => 'Leadership', 'level' => 'advanced']);
+    $second->update(['title' => 'B programme']);
+    $third = $this->createCourse(['category' => 'AI Foundations', 'level' => 'beginner']);
+    $third->update(['title' => 'C programme']);
+    $this->createCourse(['category' => null, 'level' => null]);
+    $this->createCourse(['category' => 'Private', 'level' => 'intermediate'], 'draft');
+
+    Livewire::test(CourseCatalog::class)
+        ->set('category', 'Leadership')
+        ->set('level', 'Beginner')
+        ->assertViewHas('totalCourses', 4)
+        ->assertViewHas('categoryCounts', fn ($counts): bool => $counts == ['Leadership' => 2, 'AI Foundations' => 1, 'Other' => 1])
+        ->assertViewHas('categories', fn ($categories): bool => $categories->all() === ['AI Foundations', 'Leadership'])
+        ->assertViewHas('levels', fn ($levels): bool => $levels->all() === ['Advanced', 'Beginner'])
+        ->assertViewHas('courses', fn ($courses): bool => $courses->sole()->event->getKey() === $first->getKey())
+        ->call('clearFilters')
+        ->assertViewHas('courses', fn ($courses): bool => $courses->count() === 4);
+});
+
 it('loads only the next eligible occurrence and selected ticket per catalogue card', function (): void {
     $course = $this->createCourse();
     $first = $this->createSession($course);
