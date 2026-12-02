@@ -13,20 +13,20 @@ return [
             'ticket_type_components' => env('TICKETING_TICKET_TYPE_COMPONENTS_TABLE', 'ticket_type_components'),
             'ticket_type_products' => env('TICKETING_TICKET_TYPE_PRODUCTS_TABLE', 'ticket_type_products'),
             'ticket_type_seating_options' => env('TICKETING_TICKET_TYPE_SEATING_OPTIONS_TABLE', 'ticket_type_seating_options'),
-            'passes' => env('TICKETING_PASSES_TABLE', $tablePrefix.'passes'),
-            'pass_holders' => env('TICKETING_PASS_HOLDERS_TABLE', $tablePrefix.'pass_holders'),
-            'pass_transfers' => env('TICKETING_PASS_TRANSFERS_TABLE', $tablePrefix.'pass_transfers'),
+            'passes' => env('TICKETING_PASSES_TABLE', $tablePrefix . 'passes'),
+            'pass_holders' => env('TICKETING_PASS_HOLDERS_TABLE', $tablePrefix . 'pass_holders'),
+            'pass_transfers' => env('TICKETING_PASS_TRANSFERS_TABLE', $tablePrefix . 'pass_transfers'),
         ],
     ],
     'defaults' => [
         'currency' => env('TICKETING_CURRENCY', env('COMMERCE_CURRENCY', 'MYR')),
         'pass_no_prefix' => env('TICKETING_PASS_NO_PREFIX', 'PASS-'),
     ],
-    'ticketable_types' => [],
-    'allowed_ticketable_types' => [],
     'models' => [
         'ticket_type' => null,
     ],
+    'ticketable_types' => [],
+    'allowed_ticketable_types' => [],
     'transfers' => [
         'bulk_max_size' => env('TICKETING_BULK_TRANSFER_MAX', 100),
     ],
@@ -52,8 +52,8 @@ return [
         'auto_revoke_passes_on_order_terminal' => env('TICKETING_AUTO_REVOKE_PASSES_ON_ORDER_TERMINAL', true),
     ],
     'owner' => [
-        'enabled' => env('TICKETING_OWNER_ENABLED', true),
-        'include_global' => false,
-        'auto_assign_on_create' => env('TICKETING_OWNER_AUTO_ASSIGN', true),
+        'enabled' => env('TICKETING_OWNER_ENABLED', false),
+        'include_global' => env('TICKETING_OWNER_INCLUDE_GLOBAL'),
+        'auto_assign_on_create' => env('TICKETING_OWNER_AUTO_ASSIGN'),
     ],
 ];

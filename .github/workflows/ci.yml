@@ -17,8 +17,25 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: asah_test
+          POSTGRES_USER: asah_test
+          POSTGRES_PASSWORD: asah_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U asah_test -d asah_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
+      COMMERCE_REF: 35ef0c65ac93aa59074ed67188a8ec9e0634ae8f
       APP_ENV: testing
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: error
       APP_KEY: 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
       CACHE_STORE: array
       SESSION_DRIVER: array
@@ -34,7 +51,11 @@ jobs:
           persist-credentials: false
 
       - name: Checkout Commerce packages
-        run: git clone --depth 1 --single-branch --branch main https://github.com/AIArmada/commerce.git ../commerce
+        run: |
+          git init ../commerce
+          git -C ../commerce remote add origin https://github.com/AIArmada/commerce.git
+          git -C ../commerce fetch --depth 1 origin "$COMMERCE_REF"
+          git -C ../commerce checkout --detach FETCH_HEAD
 
       - name: Set up PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
@@ -42,7 +63,7 @@ jobs:
           php-version: '8.5'
           tools: composer:2.11.3
           coverage: none
-          extensions: bcmath, exif, gd, intl, mbstring, pcntl, pdo_sqlite, sqlite3, zip
+          extensions: bcmath, exif, gd, intl, mbstring, pcntl, pdo_pgsql, pdo_sqlite, sqlite3, zip
 
       - name: Set up Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -68,6 +89,9 @@ jobs:
           mkdir -p bootstrap/cache storage/framework/{cache/data,sessions,views} storage/logs
           test -f .env || cp .env.example .env
 
+      - name: Validate Composer manifest and lock
+        run: composer validate --no-check-publish
+
       - name: Install Composer dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
@@ -79,5 +103,19 @@ jobs:
           npm run build
           test -f public/build/manifest.json
 
-      - name: Tests
+      - name: Frontend regression tests
+        run: node --test tests/js/*.test.mjs
+
+      - name: SQLite tests
+        run: composer test
+
+      - name: PostgreSQL tests
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: '5432'
+          DB_DATABASE: asah_test
+          DB_USERNAME: asah_test
+          DB_PASSWORD: asah_test
+          DB_URL: ''
         run: composer test

@@ -130,14 +130,14 @@
                 </div>
             </div>
 
-            @if ($allCourses->isNotEmpty())
+            @if ($totalCourses > 0)
                 <div class="as-filter-bar" data-reveal>
                     <span class="as-filter-bar__label">Filter</span>
                     <button type="button" class="as-chip {{ $category === '' ? 'is-active' : '' }}" wire:click="$set('category', '')">
-                        All <span class="as-chip__count">{{ $allCourses->count() }}</span>
+                        All <span class="as-chip__count">{{ $totalCourses }}</span>
                     </button>
                     @foreach ($categories as $categoryOption)
-                        <button type="button" class="as-chip {{ $category === $categoryOption ? 'is-active' : '' }}" wire:click="$set('category', '{{ $categoryOption }}')">
+                        <button type="button" class="as-chip {{ $category === $categoryOption ? 'is-active' : '' }}" wire:click="$set('category', @js($categoryOption))">
                             {{ $categoryOption }} <span class="as-chip__count">{{ $categoryCounts[$categoryOption] ?? 0 }}</span>
                         </button>
                     @endforeach
@@ -162,12 +162,12 @@
             @if ($courses->isNotEmpty())
                 <div class="as-grid as-grid--3">
                     @foreach ($courses as $course)
-                        <div wire:key="course-{{ $course->slug }}" data-reveal data-reveal-delay="{{ $loop->index * 40 }}">
+                        <div wire:key="course-{{ $course->slug() }}" data-reveal data-reveal-delay="{{ $loop->index * 40 }}">
                             <x-training.course-card :course="$course" />
                         </div>
                     @endforeach
                 </div>
-            @elseif ($allCourses->isEmpty())
+            @elseif ($totalCourses === 0)
                 <div class="as-empty as-empty--course-art" data-reveal>
                     <h3>Your next skill is worth exploring.</h3>
                     <p>We are preparing our next set of practical AI programmes. Tell us what kind of work you would like to improve and we will help you find a sensible starting point.</p>
@@ -186,7 +186,7 @@
                 </div>
             @endif
 
-            @if ($allCourses->count() > 6)
+            @if ($totalCourses > 6)
                 <p class="as-mt-6" data-reveal>Looking for something specific? <a href="mailto:{{ config('services.asah.contact_email') }}?subject=Course%20recommendation" class="as-text-link">Ask for a recommendation <x-ui.icon name="arrow-right" :size="16" /></a></p>
             @endif
         </div>

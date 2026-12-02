@@ -8,6 +8,7 @@ use AIArmada\Events\Features\Catalog\Models\Event;
 use AIArmada\Events\Features\Catalog\Models\EventOccurrence;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**
  * Read-only view model over an AIArmada Event exposing the course
@@ -17,20 +18,23 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class EventPresenter
 {
-    public function __construct(public Event $event) {}
+    private array $metadata;
+
+    public function __construct(public Event $event)
+    {
+        $metadata = $event->metadata;
+        $this->metadata = is_array($metadata) ? $metadata : [];
+    }
 
     public static function activeBySlug(string $slug): ?self
     {
-        $event = Event::query()
+        $event = self::activeQuery()
+            ->select(['id', 'slug', 'title', 'summary', 'description', 'metadata'])
             ->where('slug', $slug)
-            ->where('status', 'published')
-            ->public()
-            ->with(['occurrences' => function ($query): void {
-                $query
-                    ->where('status', 'scheduled')
-                    ->where('starts_at', '>', now())
-                    ->with('ticketTypes')
-                    ->orderBy('starts_at');
+            ->with(['occurrences' => function (Relation $query): void {
+                self::constrainUpcomingOccurrences($query);
+                $query->select(['id', 'event_id', 'starts_at', 'capacity', 'metadata'])
+                    ->withSum(['registrations as blocking_participant_count' => fn (Builder $registrationQuery) => $registrationQuery->whereIn('status', config('events.lifecycle.registration.capacity_blocking_statuses'))], 'total_participants');
             }])
             ->first();
 
@@ -43,11 +47,41 @@ final readonly class EventPresenter
         return Event::query()->where('status', 'published')->public();
     }
 
+    /** @return Builder<Event> */
+    public static function cardQuery(): Builder
+    {
+        return self::activeQuery()->select(['id', 'slug', 'title', 'summary', 'metadata']);
+    }
+
+    public static function constrainCardOccurrences(Relation $query): void
+    {
+        self::constrainUpcomingOccurrences($query);
+
+        $query->select(['id', 'event_id', 'starts_at'])
+            ->limit(1);
+    }
+
+    public static function constrainUpcomingOccurrences(Relation $query): void
+    {
+        $query->whereIn('status', ['scheduled', 'published', 'live'])
+            ->where('visibility', 'public')
+            ->where('starts_at', '>', now())
+            ->whereHas('ticketTypes', OccurrenceBooking::constrainEligibleTickets(...))
+            ->with(['ticketTypes' => self::constrainDisplayTicket(...)])
+            ->orderBy('starts_at')
+            ->orderBy('id');
+    }
+
+    public static function constrainDisplayTicket(Relation $query): void
+    {
+        $query->select(['id', 'ticketable_id', 'ticketable_type', 'price', 'status', 'visibility', 'sort_order', 'sales_starts_at', 'sales_ends_at', 'min_quantity', 'max_quantity']);
+
+        OccurrenceBooking::constrainSelectedTicket($query);
+    }
+
     public function title(): string
     {
-        return $this->slug() === 'ai-data-masterclass'
-            ? 'Data to Decisions with AI'
-            : $this->event->title;
+        return $this->event->title;
     }
 
     public function slug(): string
@@ -57,7 +91,9 @@ final readonly class EventPresenter
 
     public function category(): ?string
     {
-        return $this->meta('category');
+        $category = $this->meta('category');
+
+        return is_string($category) && $category !== '' ? $category : null;
     }
 
     public function level(): ?string
@@ -120,7 +156,7 @@ final readonly class EventPresenter
      */
     public function modules(): array
     {
-        $modules = $this->event->metadata['modules'] ?? [];
+        $modules = $this->metadata['modules'] ?? [];
 
         return is_array($modules) ? array_values($modules) : [];
     }
@@ -130,7 +166,7 @@ final readonly class EventPresenter
      */
     public function outcomes(): array
     {
-        $outcomes = $this->event->metadata['outcomes'] ?? [];
+        $outcomes = $this->metadata['outcomes'] ?? [];
 
         return is_array($outcomes) ? array_values($outcomes) : [];
     }
@@ -140,7 +176,7 @@ final readonly class EventPresenter
      */
     public function gallery(): array
     {
-        $gallery = $this->event->metadata['gallery'] ?? [];
+        $gallery = $this->metadata['gallery'] ?? [];
 
         return is_array($gallery) ? array_values($gallery) : [];
     }
@@ -179,7 +215,7 @@ final readonly class EventPresenter
 
     public function priceCents(): ?int
     {
-        foreach ($this->upcomingOccurrences() as $occurrence) {
+        foreach ($this->sessions() as $occurrence) {
             $cents = OccurrenceBooking::priceCents($occurrence);
 
             if ($cents !== null) {
@@ -192,11 +228,7 @@ final readonly class EventPresenter
 
     public function priceLabel(): string
     {
-        $price = $this->pricePerPax();
-
-        return $price === null
-            ? 'Price to be announced'
-            : 'RM '.number_format($price, 0);
+        return OccurrenceBooking::formatPrice($this->priceCents());
     }
 
     public function isFeatured(): bool
@@ -204,61 +236,22 @@ final readonly class EventPresenter
         return (bool) ($this->meta('is_featured') ?? false);
     }
 
-    /**
-     * Blade compatibility: lets existing templates keep using
-     * $course->title, $course->price_label, $course->sessions, ...
-     */
-    public function __get(string $name): mixed
-    {
-        return match ($name) {
-            'title' => $this->title(),
-            'slug' => $this->slug(),
-            'category' => $this->category(),
-            'level' => $this->level(),
-            'level_label' => $this->levelLabel(),
-            'image_url' => $this->imageUrl(),
-            'short_description' => $this->shortDescription(),
-            'description' => $this->description(),
-            'modules' => $this->modules(),
-            'outcomes' => $this->outcomes(),
-            'gallery' => $this->gallery(),
-            'hero_image_url' => $this->heroImageUrl(),
-            'duration_hours' => $this->durationHours(),
-            'duration_label' => $this->durationLabel(),
-            'price_per_pax' => $this->pricePerPax(),
-            'price_label' => $this->priceLabel(),
-            'is_featured' => $this->isFeatured(),
-            'sessions' => $this->event->occurrences,
-            default => null,
-        };
-    }
-
-    public function __isset(string $name): bool
-    {
-        return $this->__get($name) !== null;
-    }
-
     private function meta(string $key): mixed
     {
-        $metadata = $this->event->metadata;
-
-        return is_array($metadata) ? ($metadata[$key] ?? null) : null;
+        return $this->metadata[$key] ?? null;
     }
 
     /**
      * @return Collection<int, EventOccurrence>
      */
-    private function upcomingOccurrences(): Collection
+    public function sessions(): Collection
     {
         if ($this->event->relationLoaded('occurrences')) {
             return $this->event->occurrences;
         }
 
-        return $this->event->occurrences()
-            ->where('status', 'scheduled')
-            ->where('starts_at', '>', now())
-            ->with('ticketTypes')
-            ->orderBy('starts_at')
-            ->get();
+        $this->event->load(['occurrences' => self::constrainUpcomingOccurrences(...)]);
+
+        return $this->event->occurrences;
     }
 }

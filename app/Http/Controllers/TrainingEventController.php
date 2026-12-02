@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Models\TrainingEvent;
 use App\Models\TrainingEventMedia;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -16,12 +17,16 @@ class TrainingEventController extends Controller
     public function index(): View
     {
         $events = TrainingEvent::query()
+            ->select(['id', 'slug', 'title', 'organization', 'event_date', 'event_period', 'format', 'summary', 'testimonial_quote', 'testimonial_name', 'testimonial_role', 'testimonial_consent_at'])
             ->published()
-            ->with(['media' => fn ($query) => $query->where('is_published', true)])
+            ->with(['publishedImages' => fn ($query) => $query->forPublicDisplay()->limit(1)])
             ->orderByDesc('is_featured')
             ->orderByDesc('event_date')
             ->orderBy('sort_order')
+            ->orderBy('id')
             ->paginate(12);
+
+        $events->getCollection()->first()?->load(['publishedImages' => fn ($query) => $query->forPublicDisplay()->limit(2)]);
 
         return view('past-trainings.index', compact('events'))
             ->with('title', 'Real AI Stories | Asah');
@@ -32,19 +37,22 @@ class TrainingEventController extends Controller
         abort_unless($event->is_published, 404);
 
         $event->load([
-            'media' => fn ($query) => $query->where('is_published', true),
+            'publishedImages' => fn ($query) => $query->forPublicDisplay()->limit(9),
+            'publishedMedia' => fn ($query) => $query->forPublicDisplay()->where('media_type', 'video')->whereNotNull('external_url'),
         ]);
 
         return view('past-trainings.show', compact('event'))
             ->with('title', $event->title.' | Real AI Stories | Asah');
     }
 
-    public function media(TrainingEvent $event, TrainingEventMedia $media): BinaryFileResponse|RedirectResponse
+    public function media(Request $request, TrainingEvent $event, TrainingEventMedia $media): BinaryFileResponse|RedirectResponse
     {
         abort_unless($event->is_published && $media->is_published && $media->training_event_id === $event->getKey(), 404);
 
-        if ($media->safe_external_url !== null && ! $media->storage_path) {
-            return redirect()->away($media->safe_external_url);
+        $externalUrl = $media->safe_external_url;
+
+        if ($externalUrl !== null && ! $media->storage_path) {
+            return redirect()->away($externalUrl, 302, ['Cache-Control' => 'private, no-store']);
         }
 
         abort_unless(is_string($media->storage_path) && $media->storage_path !== '', 404);
@@ -76,11 +84,16 @@ class TrainingEventController extends Controller
             404,
         );
 
-        return response()->file($disk->path($media->storage_path), [
-            'Cache-Control' => 'public, max-age=31536000, immutable',
+        $response = response()->file($disk->path($media->storage_path), [
             'Content-Security-Policy' => "default-src 'none'; img-src 'self'; media-src 'self';",
             'Content-Type' => $mimeType,
             'X-Content-Type-Options' => 'nosniff',
         ]);
+
+        $response->headers->set('Cache-Control', 'private, no-cache, must-revalidate');
+        $response->setLastModified(max($response->getLastModified(), $media->updated_at, $event->updated_at));
+        $response->isNotModified($request);
+
+        return $response;
     }
 }

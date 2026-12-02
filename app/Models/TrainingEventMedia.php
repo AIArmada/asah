@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Support\ExternalVideoUrl;
 use Database\Factories\TrainingEventMediaFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -52,6 +53,11 @@ class TrainingEventMedia extends Model
             'is_published' => 'boolean',
             'sort_order' => 'integer',
         ];
+    }
+
+    public function scopeForPublicDisplay(Builder $query): void
+    {
+        $query->select(['id', 'training_event_id', 'media_type', 'alt_text', 'caption', 'external_url']);
     }
 
     public function trainingEvent(): BelongsTo

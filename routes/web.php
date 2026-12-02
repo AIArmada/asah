@@ -56,12 +56,15 @@ Route::get('/checkout/{occurrence}', Checkout::class)
     ->name('checkout');
 Route::get('/confirmation/{order}', [CheckoutController::class, 'confirmation'])
     ->middleware(['signed', 'throttle:confirmation'])
+    ->whereUuid('order')
     ->name('checkout.confirmation');
 Route::get('/confirmation-session/{order}', [CheckoutController::class, 'confirmationFromSession'])
     ->middleware('throttle:confirmation')
+    ->whereUuid('order')
     ->name('checkout.confirmation.session');
 Route::get('/past-trainings', [TrainingEventController::class, 'index'])->name('past-trainings.index');
 Route::get('/past-trainings/{event:slug}', [TrainingEventController::class, 'show'])->name('past-trainings.show');
 Route::get('/past-trainings/{event:slug}/media/{media}', [TrainingEventController::class, 'media'])
     ->middleware('throttle:media')
+    ->whereUuid('media')
     ->name('past-trainings.media');

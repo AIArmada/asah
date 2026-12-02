@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Livewire;
 
-use AIArmada\Events\Features\Catalog\Models\Event;
 use App\Support\EventPresenter;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
@@ -27,49 +26,53 @@ class CourseCatalog extends Component
 
     public function render(): View
     {
-        $allCourses = EventPresenter::activeQuery()
-            ->with(['occurrences' => fn ($query) => $query
-                ->where('status', 'scheduled')
-                ->where('starts_at', '>', now())
-                ->with('ticketTypes')
-                ->orderBy('starts_at')])
+        $events = EventPresenter::cardQuery()
             ->orderBy('title')
-            ->get()
-            ->map(fn (Event $event): EventPresenter => new EventPresenter($event));
+            ->orderBy('id')
+            ->get();
 
-        $categories = $allCourses
-            ->map(fn (EventPresenter $course): ?string => $course->category())
-            ->filter()
-            ->unique()
-            ->sort()
-            ->values();
+        $totalCourses = $events->count();
+        $courses = collect();
+        $categoryCounts = [];
+        $categories = [];
+        $levels = [];
 
-        $categoryCounts = $allCourses
-            ->groupBy(fn (EventPresenter $course): string => $course->category() ?: 'Other')
-            ->map(fn (Collection $group): int => $group->count());
+        foreach ($events as $event) {
+            $course = new EventPresenter($event);
+            $category = $course->category();
+            $level = $course->levelLabel();
+            $categoryKey = $category ?? 'Other';
 
-        $levels = $allCourses
-            ->map(fn (EventPresenter $course): string => $course->levelLabel())
-            ->filter()
-            ->unique()
-            ->sort()
-            ->values();
+            $categoryCounts[$categoryKey] = ($categoryCounts[$categoryKey] ?? 0) + 1;
 
-        $courses = $allCourses
-            ->when($this->category !== '', fn (Collection $collection): Collection => $collection->filter(
-                fn (EventPresenter $course): bool => $course->category() === $this->category,
-            ))
-            ->when($this->level !== '', fn (Collection $collection): Collection => $collection->filter(
-                fn (EventPresenter $course): bool => $course->levelLabel() === $this->level,
-            ))
-            ->values();
+            if ($category !== null) {
+                $categories[$category] = $category;
+            }
+
+            if ($level !== '') {
+                $levels[$level] = $level;
+            }
+
+            if (($this->category === '' || $this->category === $category)
+                && ($this->level === '' || $this->level === $level)) {
+                $courses->push($course);
+            }
+        }
+
+        $categories = collect(array_values($categories))->sort()->values();
+        $levels = collect(array_values($levels))->sort()->values();
+
+        $events = new EloquentCollection(
+            $courses->map(fn (EventPresenter $course) => $course->event)->all(),
+        );
+        $events->load(['occurrences' => EventPresenter::constrainCardOccurrences(...)]);
 
         return view('livewire.course-catalog', compact(
             'courses',
             'categories',
             'categoryCounts',
             'levels',
-            'allCourses',
+            'totalCourses',
         ))->layout('layouts.app', [
             'title' => 'AI Training | Asah',
             'metaDescription' => 'Practical AI training built around work worth improving. Explore ASAH programmes, choose a session or discuss training for your team.',

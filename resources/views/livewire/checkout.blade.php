@@ -8,13 +8,17 @@
             <span>03 Done</span>
         </div>
 
-        @php($courseImage = $course?->imageUrl())
+        @php
+            $courseImage = $course?->imageUrl();
+            $priceCents = \App\Support\OccurrenceBooking::priceCents($session);
+            $isFree = $priceCents === 0;
+        @endphp
 
         <div class="as-checkout__grid">
             <div data-reveal>
                 <p class="as-eyebrow">AI training / Almost there</p>
                 <h1>Turn an idea into action.</h1>
-                <p class="as-lead as-mt-4">Enter your details to confirm your place in the selected session. You will be taken to our secure payment page to complete your registration.</p>
+                <p class="as-lead as-mt-4">Enter your details to confirm your place in the selected session. {{ $isFree ? 'This session is free; no payment is required.' : 'You will be taken to our secure payment page to complete your registration.' }}</p>
 
                 <form id="checkout-form" wire:submit="submit" class="as-form as-mt-7">
                     <div class="as-team-form-panel">
@@ -48,8 +52,14 @@
 
                             <div class="as-field">
                                 <label for="checkout-pax" class="as-label">Number of participants</label>
-                                <input id="checkout-pax" type="number" min="1" max="{{ $this->remainingSlots }}" class="as-input @error('pax') is-invalid @enderror" wire:model="pax" @error('pax') aria-describedby="checkout-pax-error" aria-invalid="true" @enderror>
+                                <input id="checkout-pax" type="number" min="{{ $this->minimumParticipants }}" max="{{ $this->maximumParticipants }}" class="as-input @error('pax') is-invalid @enderror" wire:model="pax" @error('pax') aria-describedby="checkout-pax-error" aria-invalid="true" @enderror>
                                 <span class="as-help">{{ $this->remainingSlots }} places still available.</span>
+                                @if ($this->minimumParticipants > 1)
+                                    <span class="as-help">Minimum {{ $this->minimumParticipants }} participants per booking.</span>
+                                @endif
+                                @if ($this->maximumParticipants < $this->remainingSlots)
+                                    <span class="as-help">Maximum {{ $this->maximumParticipants }} participants per booking.</span>
+                                @endif
                                 @error('pax')<span class="as-error" id="checkout-pax-error">{{ $message }}</span>@enderror
                             </div>
 
@@ -67,8 +77,8 @@
 
                     <div>
                         <button type="submit" wire:loading.attr="disabled" wire:target="submit" class="as-btn as-btn--primary as-btn--lg as-btn--block">
-                            <span wire:loading.remove wire:target="submit">Pay and confirm your place</span>
-                            <span wire:loading wire:target="submit">Starting secure payment…</span>
+                            <span wire:loading.remove wire:target="submit">{{ $isFree ? 'Confirm your place' : 'Pay and confirm your place' }}</span>
+                            <span wire:loading wire:target="submit">{{ $isFree ? 'Confirming registration…' : 'Starting secure payment…' }}</span>
                             <x-ui.icon name="arrow-right" :size="16" />
                         </button>
                     </div>
@@ -90,15 +100,15 @@
                             <div><span><x-ui.icon name="map-pin" :size="14" /> Location</span><strong>{{ \App\Support\OccurrenceBooking::location($session) }}</strong></div>
                         </div>
                         <div class="as-summary__total">
-                            <span>RM {{ number_format((\App\Support\OccurrenceBooking::priceCents($session) ?? 0) / 100, 2) }} × {{ $pax }} {{ $pax === 1 ? 'participant' : 'participants' }}</span>
+                            <span>RM {{ number_format(($priceCents ?? 0) / 100, 2) }} × {{ $pax }} {{ $pax === 1 ? 'participant' : 'participants' }}</span>
                             <strong>RM {{ number_format($this->total, 2) }}</strong>
                         </div>
                         <button type="submit" form="checkout-form" wire:loading.attr="disabled" wire:target="submit" class="as-btn as-btn--primary as-btn--block">
-                            <span wire:loading.remove wire:target="submit">Pay and confirm your place</span>
-                            <span wire:loading wire:target="submit">Starting secure payment…</span>
+                            <span wire:loading.remove wire:target="submit">{{ $isFree ? 'Confirm your place' : 'Pay and confirm your place' }}</span>
+                            <span wire:loading wire:target="submit">{{ $isFree ? 'Confirming registration…' : 'Starting secure payment…' }}</span>
                             <x-ui.icon name="arrow-right" :size="16" />
                         </button>
-                        <p class="as-summary__secure">Secure payment via CHIP (FPX / card). Payment details are handled by CHIP. Your registration is confirmed after payment.</p>
+                        <p class="as-summary__secure">{{ $isFree ? 'No payment required. Your registration will be confirmed when you submit your details.' : 'Secure payment via CHIP (FPX / card). Payment details are handled by CHIP. Your registration is confirmed after payment.' }}</p>
                     </div>
                 </div>
                 <a href="{{ route('courses.show', $session->event->slug) }}" wire:navigate class="as-text-link as-mt-5">← Change AI session</a>

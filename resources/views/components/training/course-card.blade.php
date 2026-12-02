@@ -3,10 +3,12 @@
 @php
     $image = $course->imageUrl();
     $cardImage = $course->cardImageUrl();
-    $session = $course->sessions->first();
+    $session = $course->sessions()->first();
+    $categoryLabel = $course->category();
+    $levelLabel = $course->levelLabel();
 @endphp
 
-<a href="{{ route('courses.show', $course->slug) }}" wire:navigate class="as-card as-card--link">
+<a href="{{ route('courses.show', $course->slug()) }}" wire:navigate class="as-card as-card--link">
     <div class="as-card__media">
         @if ($image)
             <img
@@ -21,19 +23,19 @@
                 <x-facets.six :labelled="false" />
             </div>
         @endif
-        @if ($course->category)
-            <span class="as-card__tag">{{ $course->category }}</span>
+        @if ($categoryLabel)
+            <span class="as-card__tag">{{ $categoryLabel }}</span>
         @endif
     </div>
     <div class="as-card__body">
-        <h3 class="as-card__title">{{ $course->title }}</h3>
-        <p class="as-card__copy">{{ \Illuminate\Support\Str::limit($course->short_description, 148) }}</p>
+        <h3 class="as-card__title">{{ $course->title() }}</h3>
+        <p class="as-card__copy">{{ \Illuminate\Support\Str::limit($course->shortDescription(), 148) }}</p>
         <div class="as-card__meta">
-            <span><x-ui.icon name="clock" :size="15" /> {{ $course->duration_label ?: 'Practical programme' }}@if ($course->levelLabel()) · {{ $course->levelLabel() }}@endif</span>
+            <span><x-ui.icon name="clock" :size="15" /> {{ $course->durationLabel() ?: 'Practical programme' }}@if ($levelLabel) · {{ $levelLabel }}@endif</span>
             <span><x-ui.icon name="calendar" :size="15" /> {{ $session?->starts_at?->format('d M Y') ?? 'Next session to be announced' }}</span>
         </div>
         <div class="as-card__foot">
-            <strong>{{ $course->price_label }}</strong>
+            <strong>{{ $course->priceLabel() }}</strong>
             <span class="as-card__cta">View programme <x-ui.icon name="arrow-right" :size="16" /></span>
         </div>
     </div>

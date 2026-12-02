@@ -4,16 +4,21 @@ import './asah-kinetic.js';
 // The CSS/vanilla effects remain usable if that chunk cannot be loaded.
 let gsapMotionModule;
 let motionRequest = 0;
+let revealObserver;
+let menuController;
+let menuToggle;
+let activeRoot;
+const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 const motionSelector = '[data-asah-motion], [data-asah-forge], [data-asah-playlab]';
 
 const initialiseMotion = () => {
     const request = ++motionRequest;
-    if (!document.querySelector(motionSelector)) return;
+    if (reducedMotionQuery.matches || !document.querySelector(motionSelector)) return;
 
     gsapMotionModule ||= import('./asah-motion.js');
 
     gsapMotionModule.then(({ mountMotion }) => {
-        if (request !== motionRequest || !document.querySelector(motionSelector)) return;
+        if (request !== motionRequest || reducedMotionQuery.matches || !document.querySelector(motionSelector)) return;
         mountMotion();
     }).catch((error) => {
         // The main page and all puzzle mechanics remain usable on a failed chunk.
@@ -24,21 +29,31 @@ const initialiseMotion = () => {
 
 document.addEventListener('livewire:navigating', () => {
     ++motionRequest;
+    activeRoot = null;
+    revealObserver?.disconnect();
+    revealObserver = null;
+    menuController?.abort();
+    menuController = null;
+    menuToggle = null;
     gsapMotionModule?.then(({ unmountMotion }) => unmountMotion()).catch(() => {});
 });
 
 
-const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-
 const initialiseReveal = () => {
+    revealObserver?.disconnect();
+    revealObserver = null;
     const revealElements = document.querySelectorAll('[data-reveal]');
+    if (!revealElements.length) return;
 
     if (reducedMotionQuery.matches || !('IntersectionObserver' in window)) {
-        revealElements.forEach((element) => element.classList.add('is-visible'));
+        revealElements.forEach((element) => {
+            element.classList.remove('is-reveal-pending');
+            element.classList.add('is-visible');
+        });
         return;
     }
 
-    const observer = new IntersectionObserver((entries, currentObserver) => {
+    const observer = revealObserver = new IntersectionObserver((entries, currentObserver) => {
         entries.forEach((entry) => {
             if (!entry.isIntersecting) {
                 return;
@@ -50,10 +65,13 @@ const initialiseReveal = () => {
         });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
 
-    revealElements.forEach((element) => {
+    const viewportThreshold = window.innerHeight * 0.92;
+    const visibleElements = Array.from(revealElements, (element) => element.getBoundingClientRect().top < viewportThreshold);
+
+    revealElements.forEach((element, index) => {
         element.style.setProperty('--reveal-delay', `${Number(element.dataset.revealDelay) || 0}ms`);
 
-        if (element.getBoundingClientRect().top < window.innerHeight * 0.92) {
+        if (visibleElements[index] || element.classList.contains('is-visible')) {
             element.classList.add('is-visible');
             return;
         }
@@ -67,18 +85,29 @@ const initialiseMenu = () => {
     const toggle = document.querySelector('[data-menu-toggle]');
     const panel = document.querySelector('[data-menu-panel]');
 
-    if (!toggle || !panel || toggle.dataset.ready) {
+    if (!toggle || !panel || (toggle === menuToggle && menuController)) {
         return;
     }
 
-    toggle.dataset.ready = 'true';
+    menuController?.abort();
+    menuController = new AbortController();
+    menuToggle = toggle;
+    const { signal } = menuController;
+    const toggleLabel = toggle.querySelector('.sr-only');
+
+    signal.addEventListener('abort', () => {
+        toggle.setAttribute('aria-expanded', 'false');
+        toggleLabel.textContent = 'Open menu';
+        panel.hidden = true;
+        document.body.classList.remove('as-menu-open');
+    }, { once: true });
 
     const focusableSelector = 'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
     let previousFocus = null;
 
     const setOpen = (open) => {
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-        toggle.querySelector('.sr-only').textContent = open ? 'Close menu' : 'Open menu';
+        toggleLabel.textContent = open ? 'Close menu' : 'Open menu';
         panel.hidden = !open;
         document.body.classList.toggle('as-menu-open', open);
 
@@ -93,10 +122,10 @@ const initialiseMenu = () => {
 
     toggle.addEventListener('click', () => {
         setOpen(toggle.getAttribute('aria-expanded') !== 'true');
-    });
+    }, { signal });
 
     panel.querySelectorAll('[data-menu-link]').forEach((link) => {
-        link.addEventListener('click', () => setOpen(false));
+        link.addEventListener('click', () => setOpen(false), { signal });
     });
 
     panel.addEventListener('keydown', (event) => {
@@ -125,21 +154,35 @@ const initialiseMenu = () => {
             event.preventDefault();
             first.focus();
         }
-    });
+    }, { signal });
 
     window.addEventListener('resize', () => {
         if (window.innerWidth > 1080 && toggle.getAttribute('aria-expanded') === 'true') {
             setOpen(false);
         }
-    });
+    }, { signal });
 };
 
 const initialiseSiteExperience = () => {
+    const root = document.getElementById('main-content');
+    if (!root || root === activeRoot) return;
+    activeRoot = root;
+
     document.documentElement.classList.add('js-ready');
     initialiseMenu();
     initialiseReveal();
     initialiseMotion();
 };
 
-document.addEventListener('DOMContentLoaded', initialiseSiteExperience);
+reducedMotionQuery.addEventListener('change', () => {
+    if (!activeRoot) return;
+    initialiseReveal();
+    initialiseMotion();
+});
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initialiseSiteExperience, { once: true });
+} else {
+    initialiseSiteExperience();
+}
 document.addEventListener('livewire:navigated', initialiseSiteExperience);
