@@ -63,3 +63,7 @@ The public website is currently English-only. Set `ASAH_CONTACT_EMAIL` to the ad
 ## Tests
 
        php artisan test
+
+CI verifies the locked dependency installation, production frontend build, JavaScript regression tests, and the PHP suite on both SQLite and PostgreSQL 17. PostgreSQL uses an isolated ephemeral test database. To run locally against PostgreSQL, set `DB_CONNECTION=pgsql` and the connection variables for a dedicated disposable test database before running the suite. Never use the production database.
+
+Commerce packages are installed from the sibling `../commerce/packages/*` path repository. Check out the Commerce revision specified by `COMMERCE_REF` in `.github/workflows/ci.yml` to reproduce CI's integration baseline; the Composer lock alone does not pin the contents of the symlinked packages.
