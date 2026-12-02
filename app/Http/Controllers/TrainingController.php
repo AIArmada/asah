@@ -60,7 +60,17 @@ class TrainingController extends Controller
             ->map(fn ($event): EventPresenter => new EventPresenter($event));
 
         $upcomingSessions = EventOccurrence::query()
-            ->with(['event', 'ticketTypes' => fn ($query) => $query->public()->where('status', 'active')->orderBy('sort_order')->orderBy('id')])
+            ->select(['id', 'event_id', 'starts_at', 'capacity', 'metadata'])
+            ->with([
+                'event:id,title',
+                'ticketTypes' => fn ($query) => $query
+                    ->select(['id', 'ticketable_id', 'ticketable_type', 'price', 'status', 'visibility', 'sort_order'])
+                    ->public()
+                    ->where('status', 'active')
+                    ->orderBy('sort_order')
+                    ->orderBy('id')
+                    ->limit(1),
+            ])
             ->withSum(['registrations as blocking_participant_count' => fn (Builder $query) => $query->whereIn('status', config('events.lifecycle.registration.capacity_blocking_statuses'))], 'total_participants')
             ->whereIn('status', ['scheduled', 'published', 'live'])
             ->where('visibility', 'public')
@@ -68,6 +78,7 @@ class TrainingController extends Controller
             ->whereHas('event', fn (Builder $query) => $query->where('status', 'published')->public())
             ->whereHas('ticketTypes', fn (Builder $query) => $query->public()->where('status', 'active'))
             ->orderBy('starts_at')
+            ->orderBy('id')
             ->take(4)
             ->get()
             ->filter(fn (EventOccurrence $occurrence): bool => OccurrenceBooking::priceCents($occurrence) !== null)
