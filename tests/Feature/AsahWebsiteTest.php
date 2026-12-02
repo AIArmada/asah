@@ -1141,3 +1141,44 @@ it('does not expose checkout for unpublished courses', function (): void {
 
     $this->get(route('checkout', $occurrence->getKey()))->assertNotFound();
 });
+
+it('bounds public story previews while retaining published image order', function (): void {
+    $event = TrainingEvent::factory()->create(['is_published' => true, 'is_featured' => true]);
+
+    $first = TrainingEventMedia::factory()->image('events/first.jpg')->for($event, 'trainingEvent')->create([
+        'is_published' => true,
+        'is_featured' => true,
+        'sort_order' => 1,
+    ]);
+
+    $second = TrainingEventMedia::factory()->image('events/second.jpg')->for($event, 'trainingEvent')->create([
+        'is_published' => true,
+        'is_featured' => false,
+        'sort_order' => 2,
+    ]);
+
+    TrainingEventMedia::factory()->count(12)->image('events/other.jpg')->for($event, 'trainingEvent')->create([
+        'is_published' => true,
+        'is_featured' => false,
+        'sort_order' => 3,
+    ]);
+
+    TrainingEventMedia::factory()->image('events/private.jpg')->for($event, 'trainingEvent')->create([
+        'is_published' => false,
+        'is_featured' => true,
+        'sort_order' => 0,
+    ]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertViewHas('featuredPastTrainings', function ($stories) use ($first, $second): bool {
+            $story = $stories->first();
+
+            return $story->publishedMedia->modelKeys() === [$first->getKey()]
+                && $story->publishedImages->modelKeys() === [$first->getKey(), $second->getKey()];
+        });
+
+    $this->get(route('past-trainings.show', $event))
+        ->assertOk()
+        ->assertViewHas('event', fn ($story): bool => $story->publishedImages->count() === 9);
+});

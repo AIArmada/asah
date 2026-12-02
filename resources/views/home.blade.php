@@ -3,12 +3,11 @@
 @section('content')
     @php
         $featuredStory = $featuredPastTrainings->first();
-        $featuredStoryMedia = $featuredStory?->featuredMedia;
+        $featuredStoryMedia = $featuredStory?->publishedMedia->first();
         $featuredStoryImage = $featuredStoryMedia?->media_type === 'image'
             ? route('past-trainings.media', [$featuredStory, $featuredStoryMedia])
             : null;
-        $roomMedia = $featuredStory?->media
-            ?->where('media_type', 'image')
+        $roomMedia = $featuredStory?->publishedImages
             ->reject(fn ($media): bool => $media->is($featuredStoryMedia))
             ->first();
         $roomImage = $roomMedia

@@ -19,7 +19,7 @@ class TeamEnquiryController extends Controller
     {
         $stories = TrainingEvent::query()
             ->published()
-            ->with(['media' => fn ($query) => $query->where('is_published', true)->where('media_type', 'image')])
+            ->with(['publishedImages' => fn ($query) => $query->limit(1)])
             ->orderByDesc('is_featured')
             ->orderByDesc('event_date')
             ->take(2)

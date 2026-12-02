@@ -19,14 +19,11 @@ class TrainingController extends Controller
         $story = TrainingEvent::query()
             ->published()
             ->where('is_featured', true)
-            ->with(['media' => fn ($query) => $query->where('is_published', true)])
+            ->with(['publishedImages' => fn ($query) => $query->limit(3)])
             ->orderByDesc('event_date')
             ->first();
 
-        $media = $story?->media
-            ?->where('media_type', 'image')
-            ->values()
-            ->get(2);
+        $media = $story?->publishedImages->get(2);
 
         $storyPhoto = $media instanceof TrainingEventMedia
             ? route('past-trainings.media', [$story, $media])
@@ -64,7 +61,7 @@ class TrainingController extends Controller
         $upcomingSessions = EventOccurrence::query()
             ->with(['event', 'ticketTypes' => fn ($query) => $query->public()->where('status', 'active')->orderBy('sort_order')->orderBy('id')])
             ->withSum(['registrations as blocking_participant_count' => fn (Builder $query) => $query->whereIn('status', config('events.lifecycle.registration.capacity_blocking_statuses'))], 'total_participants')
-            ->where('status', 'scheduled')
+            ->whereIn('status', ['scheduled', 'published', 'live'])
             ->where('visibility', 'public')
             ->where('starts_at', '>', now())
             ->whereHas('event', fn (Builder $query) => $query->where('status', 'published')->public())
@@ -78,7 +75,7 @@ class TrainingController extends Controller
         $featuredPastTrainings = TrainingEvent::query()
             ->published()
             ->where('is_featured', true)
-            ->with(['media' => fn ($query) => $query->where('is_published', true)])
+            ->with(['publishedMedia' => fn ($query) => $query->limit(1), 'publishedImages' => fn ($query) => $query->limit(2)])
             ->orderByDesc('event_date')
             ->take(1)
             ->get();

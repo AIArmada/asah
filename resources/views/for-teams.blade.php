@@ -155,7 +155,7 @@
                 </div>
                 <div class="as-story-grid">
                     @foreach ($stories as $story)
-                        @php($media = $story->media->first())
+                        @php($media = $story->publishedImages->first())
                         @php($cover = $media
                             ? route('past-trainings.media', [$story, $media])
                             : (config('asah.story_covers.'.$story->slug) ? asset(config('asah.story_covers.'.$story->slug)) : null))

@@ -4,7 +4,7 @@
     @php
         $eventItems = collect($events->items());
         $featuredStory = $eventItems->first();
-        $featuredMedia = $featuredStory?->featuredMedia;
+        $featuredMedia = $featuredStory?->publishedMedia->first();
         $hasRealFeaturedPhoto = $featuredMedia?->media_type === 'image';
         $featuredImage = $hasRealFeaturedPhoto
             ? route('past-trainings.media', [$featuredStory, $featuredMedia])
@@ -12,8 +12,7 @@
                 ? asset(config('asah.story_covers.'.$featuredStory->slug))
                 : null);
 
-        $heroMedia = $featuredStory?->media
-            ?->where('media_type', 'image')
+        $heroMedia = $featuredStory?->publishedImages
             ->values()
             ->get(1) ?? $featuredMedia;
         $hasRealHeroPhoto = $heroMedia?->media_type === 'image';
@@ -93,7 +92,7 @@
 
                 <div class="as-story-grid">
                     @foreach ($remainingStories as $event)
-                        @php($media = $event->featuredMedia)
+                        @php($media = $event->publishedMedia->first())
                         @php($cover = $media?->media_type === 'image'
                             ? route('past-trainings.media', [$event, $media])
                             : (config('asah.story_covers.'.$event->slug) ? asset(config('asah.story_covers.'.$event->slug)) : null))

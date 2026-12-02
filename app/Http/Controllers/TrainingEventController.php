@@ -17,11 +17,13 @@ class TrainingEventController extends Controller
     {
         $events = TrainingEvent::query()
             ->published()
-            ->with(['media' => fn ($query) => $query->where('is_published', true)])
+            ->with(['publishedMedia' => fn ($query) => $query->limit(1)])
             ->orderByDesc('is_featured')
             ->orderByDesc('event_date')
             ->orderBy('sort_order')
             ->paginate(12);
+
+        $events->getCollection()->first()?->load(['publishedImages' => fn ($query) => $query->limit(2)]);
 
         return view('past-trainings.index', compact('events'))
             ->with('title', 'Real AI Stories | Asah');
@@ -32,7 +34,8 @@ class TrainingEventController extends Controller
         abort_unless($event->is_published, 404);
 
         $event->load([
-            'media' => fn ($query) => $query->where('is_published', true),
+            'publishedImages' => fn ($query) => $query->limit(9),
+            'publishedMedia' => fn ($query) => $query->where('media_type', 'video'),
         ]);
 
         return view('past-trainings.show', compact('event'))

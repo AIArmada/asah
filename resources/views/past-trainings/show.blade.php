@@ -2,14 +2,14 @@
 
 @section('content')
     @php
-        $heroMedia = $event->media->firstWhere('media_type', 'image');
+        $heroMedia = $event->publishedImages->first();
         $isIllustration = $heroMedia === null;
         $coverImage = $heroMedia
             ? route('past-trainings.media', [$event, $heroMedia])
             : (config('asah.story_covers.'.$event->slug) ? asset(config('asah.story_covers.'.$event->slug)) : null);
         $outcomes = is_array($event->outcomes) ? $event->outcomes : [];
-        $gallery = $event->media->where('media_type', 'image')->take(9);
-        $videos = $event->media->where('media_type', 'video')->filter(fn ($media): bool => $media->safe_external_url !== null);
+        $gallery = $event->publishedImages;
+        $videos = $event->publishedMedia->filter(fn ($media): bool => $media->safe_external_url !== null);
         $articleSchema = [
             '@'.'context' => 'https://schema.org',
             '@type' => 'Article',

@@ -41,7 +41,7 @@ final readonly class EventPresenter
 
     public static function constrainUpcomingOccurrences(Relation $query): void
     {
-        $query->where('status', 'scheduled')
+        $query->whereIn('status', ['scheduled', 'published', 'live'])
             ->where('visibility', 'public')
             ->where('starts_at', '>', now())
             ->with(['ticketTypes' => fn ($ticketQuery) => $ticketQuery->public()->where('status', 'active')->orderBy('sort_order')->orderBy('id')])
