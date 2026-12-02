@@ -681,6 +681,8 @@ it('loads only display fields and the selected ticket for every public course se
     $past = $this->createSession($course, ['starts_at' => now()->subDays(2), 'ends_at' => now()->subDays(2)->addHours(3)]);
     $withoutTicket = $this->createSession($course, ['starts_at' => now()->addDays(12), 'ends_at' => now()->addDays(12)->addHours(3)]);
     $withoutTicket->ticketTypes()->update(['visibility' => 'hidden']);
+    $expiredTicket = $this->createSession($course, ['starts_at' => now()->addDays(13), 'ends_at' => now()->addDays(13)->addHours(3)]);
+    $expiredTicket->ticketTypes()->update(['sales_ends_at' => now()->subHour()]);
 
     foreach ([$first, $second] as $occurrence) {
         $occurrence->ticketTypes()->update(['sort_order' => 10]);
@@ -698,7 +700,8 @@ it('loads only display fields and the selected ticket for every public course se
 
     Livewire::test(\App\Livewire\CourseShow::class, ['slug' => $course->slug])
         ->assertViewHas('course', fn ($presenter): bool => ! array_key_exists('type', $presenter->event->getAttributes())
-            && $presenter->description() === $course->description)
+            && $presenter->description() === $course->description
+            && $presenter->event->occurrences->modelKeys() === [$first->getKey(), $second->getKey()])
         ->assertViewHas('sessions', function ($sessions) use ($first, $second): bool {
             return $sessions->modelKeys() === [$first->getKey(), $second->getKey()]
                 && $sessions->every(fn ($session): bool => ! array_key_exists('ends_at', $session->getAttributes())
@@ -708,7 +711,8 @@ it('loads only display fields and the selected ticket for every public course se
         })
         ->assertSee('RM 590')
         ->assertDontSee(route('checkout', $past->getKey()))
-        ->assertDontSee(route('checkout', $withoutTicket->getKey()));
+        ->assertDontSee(route('checkout', $withoutTicket->getKey()))
+        ->assertDontSee(route('checkout', $expiredTicket->getKey()));
 });
 
 it('encodes structured data safely without losing its original content', function (): void {

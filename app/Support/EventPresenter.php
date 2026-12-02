@@ -58,7 +58,6 @@ final readonly class EventPresenter
         self::constrainUpcomingOccurrences($query);
 
         $query->select(['id', 'event_id', 'starts_at'])
-            ->whereHas('ticketTypes', OccurrenceBooking::constrainEligibleTickets(...))
             ->limit(1);
     }
 
@@ -67,6 +66,7 @@ final readonly class EventPresenter
         $query->whereIn('status', ['scheduled', 'published', 'live'])
             ->where('visibility', 'public')
             ->where('starts_at', '>', now())
+            ->whereHas('ticketTypes', OccurrenceBooking::constrainEligibleTickets(...))
             ->with(['ticketTypes' => self::constrainDisplayTicket(...)])
             ->orderBy('starts_at')
             ->orderBy('id');
