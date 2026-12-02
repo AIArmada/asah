@@ -1,16 +1,5 @@
 @extends('layouts.app')
 
-@php
-    $submitted = session('enquiry_submitted');
-
-    if (! $submitted && request('submitted') === '1' && request()->filled('enquiry') && request()->filled('token')) {
-        $submitted = hash_equals(
-            hash_hmac('sha256', (string) request('enquiry'), (string) config('app.key')),
-            (string) request('token'),
-        );
-    }
-@endphp
-
 @section('content')
     <section class="as-team-hero" aria-labelledby="teams-title">
         <div class="as-container as-team-hero__inner">
@@ -210,7 +199,7 @@
                     <div class="as-success" role="status">
                         <p class="as-eyebrow as-eyebrow--green">Enquiry received</p>
                         <h3>Thank you. We will be in touch.</h3>
-                        <p>Your enquiry has been recorded and sent to the ASAH team. We will reply to the email address you provided to understand the context and suggest a useful next step.</p>
+                        <p>Your enquiry has been recorded. We will reply to the email address you provided to understand the context and suggest a useful next step.</p>
                         <div class="as-empty__actions">
                             <a href="{{ route('courses.index') }}" wire:navigate class="as-btn as-btn--primary">Explore AI training</a>
                             <a href="{{ route('past-trainings.index') }}" wire:navigate class="as-btn as-btn--secondary">Read real stories</a>

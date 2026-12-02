@@ -9,13 +9,15 @@ use App\Mail\TeamEnquiryReceived;
 use App\Models\TeamEnquiry;
 use App\Models\TrainingEvent;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 use Throwable;
 
 class TeamEnquiryController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         $stories = TrainingEvent::query()
             ->select(['id', 'slug', 'title', 'organization', 'summary'])
@@ -27,7 +29,17 @@ class TeamEnquiryController extends Controller
             ->take(2)
             ->get();
 
-        return view('for-teams', compact('stories'))
+        $query = $request->query();
+        $enquiryId = $query['enquiry'] ?? null;
+        $token = $query['token'] ?? null;
+        $submitted = $request->session()->get('enquiry_submitted') === true
+            || (($query['submitted'] ?? null) === '1'
+                && is_string($enquiryId)
+                && Str::isUuid($enquiryId)
+                && is_string($token)
+                && hash_equals(hash_hmac('sha256', $enquiryId, (string) config('app.key')), $token));
+
+        return view('for-teams', compact('stories', 'submitted'))
             ->with('title', 'Team Training | Asah')
             ->with('metaDescription', 'Practical, role-aware AI training for teams. Discuss a session shaped around your organisation, your work and the questions your people are asking.');
     }

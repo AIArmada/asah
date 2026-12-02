@@ -580,6 +580,27 @@ it('stores and emails a team training enquiry', function (): void {
     Mail::assertSent(TeamEnquiryReceived::class);
 });
 
+it('validates enquiry confirmation parameters without trusting malformed query values', function (): void {
+    $enquiry = TeamEnquiry::factory()->create();
+    $token = hash_hmac('sha256', (string) $enquiry->getKey(), (string) config('app.key'));
+
+    $this->get(route('for-teams', ['submitted' => 1, 'enquiry' => $enquiry->getKey(), 'token' => $token]))
+        ->assertOk()
+        ->assertSee('Your enquiry has been recorded.');
+
+    foreach ([
+        ['submitted' => 1, 'enquiry' => [$enquiry->getKey()], 'token' => $token],
+        ['submitted' => 1, 'enquiry' => $enquiry->getKey(), 'token' => [$token]],
+        ['submitted' => [1], 'enquiry' => $enquiry->getKey(), 'token' => $token],
+        ['submitted' => 1, 'enquiry' => $enquiry->getKey(), 'token' => 'invalid'],
+    ] as $query) {
+        $this->get(route('for-teams', $query))
+            ->assertOk()
+            ->assertDontSee('Your enquiry has been recorded.')
+            ->assertSee('Send enquiry');
+    }
+});
+
 it('validates a team training enquiry before storing it', function (): void {
     $this->from('/for-teams')
         ->post('/for-teams', [
