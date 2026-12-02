@@ -142,7 +142,7 @@ class Checkout extends Component
         }
 
         try {
-            $this->processCheckout($session, $ticketType, $data, $participants);
+            $this->processCheckout($ticketType, $data, $participants);
         } finally {
             $lock->release();
         }
@@ -152,7 +152,7 @@ class Checkout extends Component
      * @param  array{name: string, email: string, phone: string, company?: ?string}  $data
      * @param  array<int, array{name: string, email: string, phone: string, company: ?string}>  $participants
      */
-    private function processCheckout(EventOccurrence $session, TicketType $ticketType, array $data, array $participants): void
+    private function processCheckout(TicketType $ticketType, array $data, array $participants): void
     {
         $cartManager = app(CartManagerInterface::class);
         $cart = $cartManager->getCartInstance(

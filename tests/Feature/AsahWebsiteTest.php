@@ -372,6 +372,20 @@ it('loads only card attributes and the first public active ticket per catalogue 
     $first = $this->createSession($course);
     $second = $this->createSession($course, ['starts_at' => now()->addDays(10), 'ends_at' => now()->addDays(10)->addHours(3)]);
 
+    foreach ([$first, $second] as $occurrence) {
+        $occurrence->ticketTypes()->update(['sort_order' => 10]);
+
+        foreach ([
+            ['sort_order' => 20, 'visibility' => 'public', 'status' => 'active'],
+            ['sort_order' => 0, 'visibility' => 'hidden', 'status' => 'active'],
+            ['sort_order' => 0, 'visibility' => 'public', 'status' => 'cancelled'],
+        ] as $attributes) {
+            \AIArmada\Ticketing\Features\TicketTypes\Models\TicketType::factory()
+                ->forHost($occurrence)
+                ->create(['price' => 100, ...$attributes]);
+        }
+    }
+
     Livewire::test(CourseCatalog::class)
         ->assertViewHas('courses', function ($courses) use ($first, $second): bool {
             $event = $courses->sole()->event;
