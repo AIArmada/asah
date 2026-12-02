@@ -1544,6 +1544,8 @@ it('keeps existing tickets synchronized during a postponement without creating d
     $inventory = app(\AIArmada\Inventory\Features\Stock\Services\InventoryService::class);
     $inventory->shipFromDefault($ticket, 3, reason: 'test-sold');
 
+    $draft->load('event');
+
     $session->update(['status' => 'postponed']);
     $session->update(['capacity' => 8]);
     $event->update(['metadata' => array_merge($event->metadata, ['price_cents' => 77700])]);

@@ -27,7 +27,7 @@ final class OccurrenceObserver
             return;
         }
 
-        $event = $occurrence->event;
+        $event = $occurrence->event()->first();
         $metadata = $event?->metadata;
         $priceCents = is_array($metadata) ? ($metadata['price_cents'] ?? null) : null;
 
