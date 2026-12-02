@@ -86,9 +86,19 @@ Run the following checks separately in staging and production before deploying a
       WHERE table_schema = current_schema() AND table_name = 'settings'
       ORDER BY ordinal_position;
 
-  The canonical migration is `../commerce/packages/commerce-support/database/migrations/1970_01_01_000001_create_settings_table.php`. It creates the table unconditionally. Fresh databases need no special handling. If a database already has the settings table from the removed application migration, do not rerun table creation or blindly add a migration record. Back up the database, stop writes, and verify the actual table matches the canonical migration (including ID, unique group/name constraint, payload type and timestamp types). The old PostgreSQL migration used JSON and timezone-less timestamps; the canonical migration defaults to JSONB and timezone-aware timestamps. If those types differ, obtain a separately approved schema conversion plan using the verified historical timestamp zone; do not assume UTC or Malaysia time. Once the schema is verified equivalent, and only if the ledger has exactly the old entry and no canonical entry, reconcile ownership in a transaction:
+  The canonical migration is `../commerce/packages/commerce-support/database/migrations/1970_01_01_000001_create_settings_table.php`. It creates the table unconditionally. Fresh databases need no special handling. If a database already has the settings table from the removed application migration, do not rerun table creation or blindly add a migration record. Back up the database, stop writes, and verify the actual table matches the canonical migration (including ID, unique group/name constraint, payload type and timestamp types). The old PostgreSQL migration used JSON and timezone-less timestamps; the canonical migration defaults to JSONB and timezone-aware timestamps. If those types differ and the canonical configured payload type is JSONB, review a one-time schema conversion on a database copy before deployment. For the old PostgreSQL schema, the following statements illustrate the conversion; substitute the independently verified historical timezone (do not assume UTC or Malaysia time), and confirm the precision and nullability against the actual schema. Do not execute if historical timestamps have mixed or unknown origins. Run any approved schema conversion and ledger reconciliation in the same transaction, after verifying the old entry occurs exactly once and the canonical entry does not exist:
 
       BEGIN;
+      ALTER TABLE settings
+        ALTER COLUMN payload TYPE jsonb USING payload::jsonb,
+        ALTER COLUMN created_at TYPE timestamp(0) with time zone
+          USING created_at AT TIME ZONE '<verified historical timezone>',
+        ALTER COLUMN updated_at TYPE timestamp(0) with time zone
+          USING updated_at AT TIME ZONE '<verified historical timezone>';
+
+  If the actual schema is already canonical, use only the ledger reconciliation. In either case verify the schema before changing the ledger:
+
+      -- BEGIN; (only if no transaction is already open)
       UPDATE migrations
       SET migration = '1970_01_01_000001_create_settings_table'
       WHERE migration = '2022_12_14_083707_create_settings_table'
@@ -99,6 +109,6 @@ Run the following checks separately in staging and production before deploying a
       -- Verify UPDATE 1 and the canonical entry before committing.
       COMMIT;
 
-  Abort if the expected ledger or schema does not match; use a reviewed deployment procedure rather than a compatibility migration, table recreation or blind backfill. Run `php artisan migrate:status`, `php artisan migrate --pretend --force` and then `php artisan migrate --force` after review. Pretend mode emits SQL but does not prove that the SQL will execute against existing data.
+  Start a transaction explicitly if no schema conversion is needed. Roll back rather than committing if the schema or ledger does not match. The isolated PostgreSQL rehearsal reproduced SQLSTATE 42P07 before reconciliation and returned `Nothing to migrate` after conversion and ledger reconciliation; it did not inspect or convert production data. Use a reviewed deployment procedure rather than a compatibility migration, table recreation or blind backfill. Run `php artisan migrate:status`, `php artisan migrate --pretend --force` and then `php artisan migrate --force` after review. Pretend mode emits SQL but does not prove that the SQL will execute against existing data.
 - Compare `config('app.timezone')`, `config('database.connections.pgsql.timezone')` and the result of PostgreSQL `SHOW TIME ZONE` from the web, queue and scheduler runtime. Audit timestamps in `event_occurrences`, `ticket_types` and `event_registrations` against independently recorded event times, payment records and logs if the prior app and database session zones differed. Do not blanket-shift historical timestamps.
 - Verify that the event with slug `ai-data-masterclass` has title `Data to Decisions with AI` in each active database. Update that single record through the normal event editor if it differs; do not reintroduce a presentation override or rerun the entire seeder in production.
