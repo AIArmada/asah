@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Observers;
 
-use AIArmada\Events\Features\Commerce\Actions\EnsureTicketTypeForOccurrenceAction;
 use AIArmada\Events\Features\Catalog\Models\Event;
-use AIArmada\Events\Features\Catalog\Models\EventOccurrence;
+use App\Support\StandardOccurrenceTicket;
 
 final class EventObserver
 {
@@ -27,26 +26,11 @@ final class EventObserver
             ->whereIn('status', ['scheduled', 'published', 'live'])
             ->lazyById();
 
+        $tickets = app(StandardOccurrenceTicket::class);
+
         foreach ($occurrences as $occurrence) {
-            if ($newPriceCents === null) {
-                $occurrence->ticketTypes()->update(['status' => 'cancelled']);
-
-                continue;
-            }
-
-            $this->ensureTicket($event, $occurrence, $newPriceCents);
+            $tickets->syncPrice($event, $occurrence, $newPriceCents);
         }
-    }
-
-    private function ensureTicket(Event $event, EventOccurrence $occurrence, int $priceCents): void
-    {
-        app(EnsureTicketTypeForOccurrenceAction::class)->handle('occurrence', (string) $occurrence->getKey(), [
-            'name' => $event->title.' — Standard',
-            'price' => $priceCents,
-            'currency' => 'MYR',
-            'quota' => $occurrence->capacity ?? 20,
-            'max_quantity' => $occurrence->capacity ?? 20,
-        ]);
     }
 
     private function priceCents(mixed $metadata): ?int

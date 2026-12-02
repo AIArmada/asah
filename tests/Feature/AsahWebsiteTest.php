@@ -1483,6 +1483,53 @@ it('keeps a pending hosted confirmation available without claiming success', fun
         ->assertSessionMissing('checkout_confirmation_session_id');
 });
 
+it('preserves standard ticket configuration and stock when course price or occurrence capacity changes', function (): void {
+    $event = $this->createCourse();
+    $session = $this->createSession($event, ['capacity' => 10]);
+    $standard = $session->ticketTypes()->where('code', $session->getKey())->firstOrFail();
+    $standard->update([
+        'min_quantity' => 2,
+        'max_quantity' => 4,
+        'sales_starts_at' => now()->subDay(),
+        'sales_ends_at' => now()->addDay(),
+        'sort_order' => 5,
+        'metadata' => ['custom' => true],
+    ]);
+    $custom = \AIArmada\Ticketing\Features\TicketTypes\Models\TicketType::factory()
+        ->forHost($session)
+        ->create(['price' => 12300, 'status' => 'active']);
+    $inventory = app(\AIArmada\Inventory\Features\Stock\Services\InventoryService::class);
+    $inventory->shipFromDefault($standard, 3, reason: 'test-sold');
+
+    $event->update(['metadata' => array_merge($event->metadata, ['price_cents' => 77700])]);
+
+    $fresh = $standard->fresh();
+    expect($fresh->price)->toBe(77700)
+        ->and($fresh->min_quantity)->toBe(2)
+        ->and($fresh->max_quantity)->toBe(4)
+        ->and($fresh->sort_order)->toBe(5)
+        ->and($fresh->metadata)->toBe(['custom' => true])
+        ->and($fresh->sales_ends_at->getTimestamp())->toBe($standard->sales_ends_at->getTimestamp())
+        ->and($inventory->getTotalOnHand($fresh))->toBe(7)
+        ->and($custom->fresh()->price)->toBe(12300);
+
+    $session->update(['capacity' => 12]);
+    expect($inventory->getTotalOnHand($standard->fresh()))->toBe(9)
+        ->and($standard->fresh()->max_quantity)->toBe(4);
+
+    $event->update(['metadata' => array_diff_key($event->metadata, ['price_cents' => true])]);
+    expect($standard->fresh()->status)->toBe('cancelled')
+        ->and($custom->fresh()->status)->toBe('active');
+
+    $session->update(['title' => 'Renamed session']);
+    expect($standard->fresh()->status)->toBe('cancelled');
+
+    $event->update(['metadata' => array_merge($event->metadata, ['price_cents' => 88800])]);
+    expect($standard->fresh()->status)->toBe('active')
+        ->and($standard->fresh()->price)->toBe(88800)
+        ->and($inventory->getTotalOnHand($standard->fresh()))->toBe(9);
+});
+
 it('syncs the public ticket price when an event price changes', function (): void {
     $event = $this->createCourse();
     $session = $this->createSession($event);
