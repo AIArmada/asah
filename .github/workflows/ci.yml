@@ -73,15 +73,6 @@ jobs:
           mkdir -p bootstrap/cache storage/framework/{cache/data,sessions,views} storage/logs
           test -f .env || cp .env.example .env
 
-      - name: Resolve Commerce dependency lock
-        run: composer update 'aiarmada/*' --with-all-dependencies --no-interaction --no-progress --no-scripts
-
-      - name: Capture generated lockfile patch
-        run: |
-          echo COMPOSER_LOCK_PATCH_BEGIN
-          git diff --no-color -- composer.lock
-          echo COMPOSER_LOCK_PATCH_END
-
       - name: Install Composer dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
