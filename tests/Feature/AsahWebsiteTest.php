@@ -377,7 +377,7 @@ it('filters the course catalogue by level', function (): void {
         ->assertDontSee('Beginner Course');
 });
 
-it('loads only card attributes and the first public active ticket per catalogue occurrence', function (): void {
+it('loads only the next eligible occurrence and selected ticket per catalogue card', function (): void {
     $course = $this->createCourse();
     $first = $this->createSession($course);
     $second = $this->createSession($course, ['starts_at' => now()->addDays(10), 'ends_at' => now()->addDays(10)->addHours(3)]);
@@ -397,12 +397,12 @@ it('loads only card attributes and the first public active ticket per catalogue 
     }
 
     Livewire::test(CourseCatalog::class)
-        ->assertViewHas('courses', function ($courses) use ($first, $second): bool {
+        ->assertViewHas('courses', function ($courses) use ($first): bool {
             $event = $courses->sole()->event;
             $sessions = $event->occurrences;
 
             return ! array_key_exists('description', $event->getAttributes())
-                && $sessions->modelKeys() === [$first->getKey(), $second->getKey()]
+                && $sessions->modelKeys() === [$first->getKey()]
                 && $sessions->every(fn ($session): bool => ! array_key_exists('metadata', $session->getAttributes())
                     && $session->ticketTypes->count() === 1
                     && \App\Support\OccurrenceBooking::priceCents($session) === 59000);
@@ -479,6 +479,10 @@ it('fills the homepage session limit with explicitly priced tickets and skips un
         ->assertViewHas('upcomingSessions', fn ($result): bool => $result->modelKeys() === $sessions->map(fn ($session) => $session->getKey())->all());
 
     $selected = $sessions->first();
+
+    Livewire::test(CourseCatalog::class)
+        ->assertViewHas('courses', fn ($courses): bool => $courses->sole()->event->occurrences->modelKeys() === [$selected->getKey()]);
+
     expect(\App\Support\OccurrenceBooking::priceCents($selected->fresh()))->toBe(0)
         ->and(\App\Support\OccurrenceBooking::priceCents($selected->fresh()->load('ticketTypes')))->toBe(0);
 

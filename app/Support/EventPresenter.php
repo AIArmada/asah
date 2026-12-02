@@ -51,7 +51,9 @@ final readonly class EventPresenter
     {
         self::constrainUpcomingOccurrences($query);
 
-        $query->select(['id', 'event_id', 'starts_at']);
+        $query->select(['id', 'event_id', 'starts_at'])
+            ->whereHas('ticketTypes', OccurrenceBooking::constrainEligibleTickets(...))
+            ->limit(1);
     }
 
     public static function constrainUpcomingOccurrences(Relation $query): void
