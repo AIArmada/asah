@@ -1,6 +1,7 @@
 <?php
 
 use AIArmada\Checkout\Models\CheckoutSession;
+use AIArmada\Checkout\Persistence\CheckoutSessionStore;
 use AIArmada\Chip\Testing\WebhookFactory;
 use AIArmada\Events\Features\Catalog\Models\Event;
 use AIArmada\Events\Features\Registrations\Models\EventRegistration;
@@ -1001,7 +1002,7 @@ it('requires a matching checkout session for the hosted confirmation callback', 
     $checkoutSession = CheckoutSession::create([
         'cart_id' => 'cart-test',
     ]);
-    $checkoutSession->persistState(['order_id' => $order->getKey()]);
+    CheckoutSessionStore::persist($checkoutSession, ['order_id' => $order->getKey()]);
 
     $this->get('/confirmation-session/'.$order->getKey())
         ->assertNotFound();
