@@ -578,6 +578,28 @@ it('loads only display fields and the selected ticket for every public course se
         ->assertDontSee(route('checkout', $withoutTicket->getKey()));
 });
 
+it('encodes structured data safely without losing its original content', function (): void {
+    $title = 'Example </script><script>window.asahInjected = true</script>';
+    $course = $this->createCourse();
+    $course->update(['title' => $title, 'slug' => 'ai-data-masterclass']);
+    $this->createSession($course);
+
+    $story = TrainingEvent::factory()->create(['title' => $title, 'is_published' => true]);
+
+    foreach ([
+        route('courses.show', $course->slug),
+        route('courses.letter', $course->slug),
+        route('past-trainings.show', $story),
+    ] as $url) {
+        $response = $this->get($url)->assertOk()->assertDontSee($title, false);
+        preg_match_all('~<script type="application/ld\\+json">\\s*(.*?)\\s*</script>~s', $response->getContent(), $matches);
+
+        $records = collect($matches[1])->map(fn (string $json): array => json_decode($json, true, flags: JSON_THROW_ON_ERROR));
+
+        expect($records->contains(fn (array $record): bool => ($record['headline'] ?? $record['name'] ?? null) === $title))->toBeTrue();
+    }
+});
+
 it('presents the Data to Decisions with AI curriculum', function (): void {
     $event = Event::factory()->create([
         'title' => 'Data to Decisions with AI',
