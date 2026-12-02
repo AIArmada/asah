@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use AIArmada\Events\Models\EventOccurrence;
-use AIArmada\Ticketing\Models\TicketType;
+use AIArmada\Events\Features\Catalog\Models\EventOccurrence;
+use AIArmada\Ticketing\Features\TicketTypes\Models\TicketType;
 
 /**
  * Booking helpers for occurrences: ticket lookup, pricing (minor units),

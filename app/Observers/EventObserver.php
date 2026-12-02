@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Observers;
 
-use AIArmada\Events\Actions\EnsureTicketTypeForOccurrenceAction;
-use AIArmada\Events\Models\Event;
-use AIArmada\Events\Models\EventOccurrence;
+use AIArmada\Events\Features\Commerce\Actions\EnsureTicketTypeForOccurrenceAction;
+use AIArmada\Events\Features\Catalog\Models\Event;
+use AIArmada\Events\Features\Catalog\Models\EventOccurrence;
 
 final class EventObserver
 {
@@ -25,7 +25,7 @@ final class EventObserver
 
         $occurrences = $event->occurrences()
             ->whereIn('status', ['scheduled', 'published', 'live'])
-            ->get();
+            ->lazyById();
 
         foreach ($occurrences as $occurrence) {
             if ($newPriceCents === null) {
@@ -40,7 +40,7 @@ final class EventObserver
 
     private function ensureTicket(Event $event, EventOccurrence $occurrence, int $priceCents): void
     {
-        app(EnsureTicketTypeForOccurrenceAction::class)->handle($occurrence, [
+        app(EnsureTicketTypeForOccurrenceAction::class)->handle('occurrence', (string) $occurrence->getKey(), [
             'name' => $event->title.' — Standard',
             'price' => $priceCents,
             'currency' => 'MYR',

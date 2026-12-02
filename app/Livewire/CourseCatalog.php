@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire;
 
-use AIArmada\Events\Models\Event;
+use AIArmada\Events\Features\Catalog\Models\Event;
 use App\Support\EventPresenter;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;

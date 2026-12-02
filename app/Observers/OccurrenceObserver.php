@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Observers;
 
-use AIArmada\Events\Actions\EnsureTicketTypeForOccurrenceAction;
-use AIArmada\Events\Models\EventOccurrence;
+use AIArmada\Events\Features\Commerce\Actions\EnsureTicketTypeForOccurrenceAction;
+use AIArmada\Events\Features\Catalog\Models\EventOccurrence;
 use App\Support\OccurrenceBooking;
 
 final class OccurrenceObserver
@@ -43,7 +43,7 @@ final class OccurrenceObserver
             return;
         }
 
-        app(EnsureTicketTypeForOccurrenceAction::class)->handle($occurrence->fresh() ?? $occurrence, [
+        app(EnsureTicketTypeForOccurrenceAction::class)->handle('occurrence', (string) $occurrence->getKey(), [
             'name' => $occurrence->event->title.' — Standard',
             'price' => (int) $priceCents,
             'currency' => 'MYR',

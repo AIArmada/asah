@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use AIArmada\Events\Models\EventOccurrence;
+use AIArmada\Events\Features\Catalog\Models\EventOccurrence;
 use App\Models\TrainingEvent;
 use App\Models\TrainingEventMedia;
 use App\Support\EventPresenter;
@@ -68,6 +68,7 @@ class TrainingController extends Controller
             ->where('status', 'scheduled')
             ->where('starts_at', '>', now())
             ->whereHas('event', fn (Builder $query) => $query->where('status', 'published')->public())
+            ->whereHas('ticketTypes', fn (Builder $query) => $query->where('status', 'active'))
             ->orderBy('starts_at')
             ->take(4)
             ->get()

@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Livewire;
 
-use AIArmada\Cart\Contracts\CartManagerInterface;
+use AIArmada\Cart\Runtime\CartManagerInterface;
 use AIArmada\Checkout\Facades\Checkout as CheckoutFacade;
-use AIArmada\Events\Actions\AddEventTicketTypeToCartAction;
+use AIArmada\Events\Features\Commerce\Actions\AddEventTicketTypeToCartAction;
 use AIArmada\Events\Exceptions\EventCapacityExceededException;
-use AIArmada\Events\Models\Event;
-use AIArmada\Events\Models\EventOccurrence;
+use AIArmada\Events\Features\Catalog\Models\Event;
+use AIArmada\Events\Features\Catalog\Models\EventOccurrence;
 use AIArmada\Inventory\Exceptions\InsufficientInventoryException;
+use AIArmada\Ticketing\Features\TicketTypes\Models\TicketType;
 use App\Support\EventPresenter;
 use App\Support\OccurrenceBooking;
 use Illuminate\Contracts\View\View;
@@ -19,6 +20,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Throwable;
 
@@ -32,6 +34,7 @@ class Checkout extends Component
 
     private const SUBMISSION_DECAY_SECONDS = 60;
 
+    #[Locked]
     public string $occurrenceId = '';
 
     public int $pax = 1;
@@ -138,7 +141,7 @@ class Checkout extends Component
      * @param  array{name: string, email: string, phone: string, company?: ?string}  $data
      * @param  array<int, array{name: string, email: string, phone: string, company: ?string}>  $participants
      */
-    private function processCheckout(EventOccurrence $session, mixed $ticketType, array $data, array $participants): void
+    private function processCheckout(EventOccurrence $session, TicketType $ticketType, array $data, array $participants): void
     {
         $cartManager = app(CartManagerInterface::class);
         $cart = $cartManager->getCartInstance(
