@@ -959,12 +959,15 @@ it('does not offer unavailable sessions as bookable in storefront links or struc
         ->assertSee('Unavailable')
         ->assertDontSee('href="'.$url.'"', false);
 
-    foreach ([route('courses.show', $course->slug), route('courses.letter', $course->slug)] as $page) {
-        $this->get($page)->assertOk()
-            ->assertSee('https://schema.org/SoldOut', false)
-            ->assertSee('Unavailable')
-            ->assertDontSee('href="'.$url.'"', false);
-    }
+    $this->get(route('courses.show', $course->slug))->assertOk()
+        ->assertSee('https://schema.org/SoldOut', false)
+        ->assertSee('Unavailable')
+        ->assertDontSee('href="'.$url.'"', false);
+
+    $this->get(route('courses.letter', $course->slug))->assertOk()
+        ->assertSee('https://schema.org/SoldOut', false)
+        ->assertSee('Ask about the next session')
+        ->assertDontSee('href="'.$url.'"', false);
 
     $this->get($url)->assertNotFound();
 });
