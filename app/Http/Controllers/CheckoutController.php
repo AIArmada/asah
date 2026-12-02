@@ -37,19 +37,24 @@ class CheckoutController extends Controller
 
     private function renderConfirmation(string $order): View
     {
-        $record = Order::query()->whereKey($order)->firstOrFail();
+        $record = Order::query()->whereKey($order)->firstOrFail(['id']);
 
         $registrations = EventRegistration::query()
+            ->select(['id', 'event_occurrence_id', 'registration_no', 'status'])
             ->where('external_order_id', $record->getKey())
             ->where('external_order_type', Order::class)
-            ->with(['occurrence.event', 'participants'])
+            ->with([
+                'occurrence:id,event_id,starts_at,ends_at,metadata',
+                'occurrence.event:id,title',
+                'participants:id,event_registration_id,name',
+            ])
             ->orderBy('created_at')
+            ->orderBy('id')
             ->get();
 
         abort_unless($registrations->isNotEmpty(), 404);
 
         return view('checkout.confirmation', [
-            'order' => $record,
             'registrations' => $registrations,
         ])->with('title', 'Registration Confirmed | AI Training | Asah');
     }

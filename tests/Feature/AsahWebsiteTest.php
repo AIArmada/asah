@@ -1064,7 +1064,16 @@ it('renders a confirmation page for a paid order', function (): void {
         ->assertOk()
         ->assertSee($registration->fresh()->registration_no)
         ->assertSee('AI untuk organisasi')
-        ->assertSee('Aina Rahman');
+        ->assertSee('Aina Rahman')
+        ->assertViewHas('registrations', function ($registrations) use ($registration): bool {
+            $record = $registrations->sole();
+
+            return $record->getKey() === $registration->getKey()
+                && ! array_key_exists('metadata', $record->getAttributes())
+                && ! array_key_exists('capacity', $record->occurrence->getAttributes())
+                && ! array_key_exists('description', $record->occurrence->event->getAttributes())
+                && ! array_key_exists('notes', $record->participants->sole()->getAttributes());
+        });
 });
 
 it('throttles repeated checkout page requests', function (): void {
