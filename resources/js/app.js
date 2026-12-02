@@ -60,10 +60,13 @@ const initialiseReveal = () => {
         });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
 
-    revealElements.forEach((element) => {
+    const viewportThreshold = window.innerHeight * 0.92;
+    const visibleElements = Array.from(revealElements, (element) => element.getBoundingClientRect().top < viewportThreshold);
+
+    revealElements.forEach((element, index) => {
         element.style.setProperty('--reveal-delay', `${Number(element.dataset.revealDelay) || 0}ms`);
 
-        if (element.getBoundingClientRect().top < window.innerHeight * 0.92) {
+        if (visibleElements[index]) {
             element.classList.add('is-visible');
             return;
         }

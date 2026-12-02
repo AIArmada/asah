@@ -89,5 +89,8 @@ jobs:
           npm run build
           test -f public/build/manifest.json
 
+      - name: Frontend regression tests
+        run: node --test tests/js/*.test.mjs
+
       - name: Tests
         run: composer test
