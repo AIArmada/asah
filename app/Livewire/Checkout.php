@@ -66,7 +66,7 @@ class Checkout extends Component
             ->whereKey($this->occurrenceId)
             ->where('visibility', 'public')
             ->whereHas('event', fn ($query) => $query->published()->public())
-            ->with(['event:id,slug,title,metadata', 'ticketTypes' => fn ($query) => $query->public()->where('status', 'active')->orderBy('sort_order')->orderBy('id')->limit(1)])
+            ->with(['event:id,slug,title,metadata', 'ticketTypes' => fn ($query) => $query->public()->where('status', 'active')->whereNotNull('price')->orderBy('sort_order')->orderBy('id')->limit(1)])
             ->first();
     }
 

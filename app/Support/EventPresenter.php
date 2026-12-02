@@ -69,6 +69,7 @@ final readonly class EventPresenter
         $query->select(['id', 'ticketable_id', 'ticketable_type', 'price', 'status', 'visibility', 'sort_order'])
             ->public()
             ->where('status', 'active')
+            ->whereNotNull('price')
             ->orderBy('sort_order')
             ->orderBy('id')
             ->limit(1);

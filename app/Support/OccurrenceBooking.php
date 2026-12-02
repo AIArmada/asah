@@ -17,7 +17,7 @@ final class OccurrenceBooking
     {
         if ($occurrence->relationLoaded('ticketTypes')) {
             return $occurrence->ticketTypes
-                ->filter(fn (TicketType $type): bool => $type->status === 'active' && $type->isPubliclyVisible())
+                ->filter(fn (TicketType $type): bool => $type->status === 'active' && $type->isPubliclyVisible() && $type->price !== null)
                 ->sortBy(['sort_order', 'id'])
                 ->first();
         }
@@ -25,6 +25,7 @@ final class OccurrenceBooking
         return $occurrence->ticketTypes()
             ->public()
             ->where('status', 'active')
+            ->whereNotNull('price')
             ->orderBy('sort_order')
             ->orderBy('id')
             ->first();

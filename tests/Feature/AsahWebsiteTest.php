@@ -442,6 +442,45 @@ it('loads only the display attributes and first eligible ticket for each homepag
         ->assertSee('RM 590');
 });
 
+it('fills the homepage session limit with explicitly priced tickets and skips unpriced tickets consistently', function (): void {
+    $course = $this->createCourse();
+
+    foreach (range(1, 4) as $days) {
+        $occurrence = $this->createSession($course, [
+            'starts_at' => now()->addDays($days),
+            'ends_at' => now()->addDays($days)->addHours(3),
+        ]);
+        $occurrence->ticketTypes()->update(['price' => null]);
+
+        expect(\App\Support\OccurrenceBooking::ticketType($occurrence->fresh()))->toBeNull();
+    }
+
+    $sessions = collect(range(5, 8))->map(function (int $days) use ($course) {
+        $occurrence = $this->createSession($course, [
+            'starts_at' => now()->addDays($days),
+            'ends_at' => now()->addDays($days)->addHours(3),
+        ]);
+        $occurrence->ticketTypes()->update(['sort_order' => 10]);
+
+        \AIArmada\Ticketing\Features\TicketTypes\Models\TicketType::factory()
+            ->forHost($occurrence)
+            ->create(['price' => null, 'sort_order' => 0, 'visibility' => 'public', 'status' => 'active']);
+
+        return $occurrence;
+    });
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertViewHas('upcomingSessions', fn ($result): bool => $result->modelKeys() === $sessions->map(fn ($session) => $session->getKey())->all());
+
+    $selected = $sessions->first();
+    expect(\App\Support\OccurrenceBooking::priceCents($selected->fresh()))->toBe(59000)
+        ->and(\App\Support\OccurrenceBooking::priceCents($selected->fresh()->load('ticketTypes')))->toBe(59000);
+
+    Livewire::test(Checkout::class, ['occurrence' => $selected->getKey()])
+        ->assertSee('RM 590.00');
+});
+
 it('renders the team training page with a working enquiry form', function (): void {
     $this->get('/for-teams')
         ->assertOk()
