@@ -1158,6 +1158,36 @@ it('rejects a CHIP webhook with an invalid signature', function (): void {
     ])->assertUnauthorized();
 });
 
+it('rejects malformed order and media identifiers before querying their tables', function (): void {
+    $event = TrainingEvent::factory()->create(['is_published' => true]);
+
+    $urls = [
+        URL::temporarySignedRoute('checkout.confirmation', now()->addMinutes(10), ['order' => 'invalid-uuid']),
+        route('checkout.confirmation.session', ['order' => 'invalid-uuid']),
+        route('past-trainings.media', [$event, 'invalid-uuid']),
+    ];
+
+    $tables = [(new Order)->getTable(), (new CheckoutSession)->getTable(), (new TrainingEventMedia)->getTable(), $event->getTable()];
+
+    \Illuminate\Support\Facades\DB::flushQueryLog();
+    \Illuminate\Support\Facades\DB::enableQueryLog();
+
+    try {
+        foreach ($urls as $url) {
+            $this->get($url)->assertNotFound();
+        }
+
+        $queries = collect(\Illuminate\Support\Facades\DB::getQueryLog())->pluck('query');
+
+        foreach ($tables as $table) {
+            expect($queries->contains(fn (string $query): bool => str_contains($query, '"'.$table.'"')))->toBeFalse();
+        }
+    } finally {
+        \Illuminate\Support\Facades\DB::disableQueryLog();
+        \Illuminate\Support\Facades\DB::flushQueryLog();
+    }
+});
+
 it('requires a matching checkout session for the hosted confirmation callback', function (): void {
     $event = $this->createCourse();
     $occurrence = $this->createSession($event);
