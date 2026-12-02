@@ -56,22 +56,19 @@ class TrainingController extends Controller
                 ->get();
         }
 
-        $featuredCourses->load(['occurrences' => fn ($query) => $query
-            ->where('status', 'scheduled')
-            ->where('starts_at', '>', now())
-            ->with('ticketTypes')
-            ->orderBy('starts_at')]);
+        $featuredCourses->load(['occurrences' => EventPresenter::constrainUpcomingOccurrences(...)]);
 
         $featuredCourses = $featuredCourses
             ->map(fn ($event): EventPresenter => new EventPresenter($event));
 
         $upcomingSessions = EventOccurrence::query()
-            ->with(['event', 'ticketTypes'])
+            ->with(['event', 'ticketTypes' => fn ($query) => $query->public()->where('status', 'active')->orderBy('sort_order')->orderBy('id')])
             ->withSum(['registrations as blocking_participant_count' => fn (Builder $query) => $query->whereIn('status', config('events.lifecycle.registration.capacity_blocking_statuses'))], 'total_participants')
             ->where('status', 'scheduled')
+            ->where('visibility', 'public')
             ->where('starts_at', '>', now())
             ->whereHas('event', fn (Builder $query) => $query->where('status', 'published')->public())
-            ->whereHas('ticketTypes', fn (Builder $query) => $query->where('status', 'active'))
+            ->whereHas('ticketTypes', fn (Builder $query) => $query->public()->where('status', 'active'))
             ->orderBy('starts_at')
             ->take(4)
             ->get()

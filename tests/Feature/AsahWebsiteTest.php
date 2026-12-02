@@ -1133,3 +1133,10 @@ it('redirects only to an allow-listed external video host', function (): void {
     $this->get(route('past-trainings.media', [$event, $media]))
         ->assertRedirect('https://www.youtube.com/watch?v=asah');
 });
+
+it('does not expose checkout for unpublished courses', function (): void {
+    $event = $this->createCourse(status: 'draft');
+    $occurrence = $this->createSession($event);
+
+    $this->get(route('checkout', $occurrence->getKey()))->assertNotFound();
+});

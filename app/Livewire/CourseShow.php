@@ -9,12 +9,14 @@ use AIArmada\Events\Features\Catalog\Models\EventOccurrence;
 use App\Support\EventPresenter;
 use App\Support\OccurrenceBooking;
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class CourseShow extends Component
 {
+    #[Locked]
     public string $slug = '';
 
     public function mount(string $slug): void
@@ -24,7 +26,8 @@ class CourseShow extends Component
         abort_unless($this->course instanceof EventPresenter, 404);
     }
 
-    public function getCourseProperty(): ?EventPresenter
+    #[Computed]
+    public function course(): ?EventPresenter
     {
         return EventPresenter::activeBySlug($this->slug);
     }
@@ -32,15 +35,14 @@ class CourseShow extends Component
     /**
      * @return Collection<int, EventOccurrence>
      */
-    public function getSessionsProperty(): Collection
+    #[Computed]
+    public function sessions(): Collection
     {
         $course = $this->course;
 
         if (! $course instanceof EventPresenter) {
             return collect();
         }
-
-        $course->event->occurrences->loadSum(['registrations as blocking_participant_count' => fn (Builder $query) => $query->whereIn('status', config('events.lifecycle.registration.capacity_blocking_statuses'))], 'total_participants');
 
         return $course->sessions()
             ->filter(fn (EventOccurrence $occurrence): bool => OccurrenceBooking::priceCents($occurrence) !== null)
@@ -50,7 +52,8 @@ class CourseShow extends Component
     /**
      * @return Collection<int, EventPresenter>
      */
-    public function getRelatedProperty(): Collection
+    #[Computed]
+    public function related(): Collection
     {
         $course = $this->course;
 
@@ -60,11 +63,7 @@ class CourseShow extends Component
 
         return EventPresenter::activeQuery()
             ->whereKeyNot($course->event->getKey())
-            ->with(['occurrences' => fn ($query) => $query
-                ->where('status', 'scheduled')
-                ->where('starts_at', '>', now())
-                ->with('ticketTypes')
-                ->orderBy('starts_at')])
+            ->with(['occurrences' => EventPresenter::constrainUpcomingOccurrences(...)])
             ->orderBy('title')
             ->take(3)
             ->get()

@@ -4,6 +4,9 @@ import './asah-kinetic.js';
 // The CSS/vanilla effects remain usable if that chunk cannot be loaded.
 let gsapMotionModule;
 let motionRequest = 0;
+let revealObserver;
+let menuController;
+let menuToggle;
 const motionSelector = '[data-asah-motion], [data-asah-forge], [data-asah-playlab]';
 
 const initialiseMotion = () => {
@@ -24,6 +27,11 @@ const initialiseMotion = () => {
 
 document.addEventListener('livewire:navigating', () => {
     ++motionRequest;
+    revealObserver?.disconnect();
+    revealObserver = null;
+    menuController?.abort();
+    menuController = null;
+    menuToggle = null;
     gsapMotionModule?.then(({ unmountMotion }) => unmountMotion()).catch(() => {});
 });
 
@@ -31,6 +39,8 @@ document.addEventListener('livewire:navigating', () => {
 const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 const initialiseReveal = () => {
+    revealObserver?.disconnect();
+    revealObserver = null;
     const revealElements = document.querySelectorAll('[data-reveal]');
 
     if (reducedMotionQuery.matches || !('IntersectionObserver' in window)) {
@@ -38,7 +48,7 @@ const initialiseReveal = () => {
         return;
     }
 
-    const observer = new IntersectionObserver((entries, currentObserver) => {
+    const observer = revealObserver = new IntersectionObserver((entries, currentObserver) => {
         entries.forEach((entry) => {
             if (!entry.isIntersecting) {
                 return;
@@ -67,11 +77,14 @@ const initialiseMenu = () => {
     const toggle = document.querySelector('[data-menu-toggle]');
     const panel = document.querySelector('[data-menu-panel]');
 
-    if (!toggle || !panel || toggle.dataset.ready) {
+    if (!toggle || !panel || (toggle === menuToggle && menuController)) {
         return;
     }
 
-    toggle.dataset.ready = 'true';
+    menuController?.abort();
+    menuController = new AbortController();
+    menuToggle = toggle;
+    const { signal } = menuController;
 
     const focusableSelector = 'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
     let previousFocus = null;
@@ -93,10 +106,10 @@ const initialiseMenu = () => {
 
     toggle.addEventListener('click', () => {
         setOpen(toggle.getAttribute('aria-expanded') !== 'true');
-    });
+    }, { signal });
 
     panel.querySelectorAll('[data-menu-link]').forEach((link) => {
-        link.addEventListener('click', () => setOpen(false));
+        link.addEventListener('click', () => setOpen(false), { signal });
     });
 
     panel.addEventListener('keydown', (event) => {
@@ -125,13 +138,13 @@ const initialiseMenu = () => {
             event.preventDefault();
             first.focus();
         }
-    });
+    }, { signal });
 
     window.addEventListener('resize', () => {
         if (window.innerWidth > 1080 && toggle.getAttribute('aria-expanded') === 'true') {
             setOpen(false);
         }
-    });
+    }, { signal });
 };
 
 const initialiseSiteExperience = () => {

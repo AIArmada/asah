@@ -8,6 +8,7 @@ use AIArmada\Events\Features\Catalog\Models\Event;
 use AIArmada\Events\Features\Catalog\Models\EventOccurrence;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**
  * Read-only view model over an AIArmada Event exposing the course
@@ -21,16 +22,11 @@ final readonly class EventPresenter
 
     public static function activeBySlug(string $slug): ?self
     {
-        $event = Event::query()
+        $event = self::activeQuery()
             ->where('slug', $slug)
-            ->where('status', 'published')
-            ->public()
-            ->with(['occurrences' => function ($query): void {
-                $query
-                    ->where('status', 'scheduled')
-                    ->where('starts_at', '>', now())
-                    ->with('ticketTypes')
-                    ->orderBy('starts_at');
+            ->with(['occurrences' => function (Relation $query): void {
+                self::constrainUpcomingOccurrences($query);
+                $query->withSum(['registrations as blocking_participant_count' => fn (Builder $registrationQuery) => $registrationQuery->whereIn('status', config('events.lifecycle.registration.capacity_blocking_statuses'))], 'total_participants');
             }])
             ->first();
 
@@ -43,11 +39,18 @@ final readonly class EventPresenter
         return Event::query()->where('status', 'published')->public();
     }
 
+    public static function constrainUpcomingOccurrences(Relation $query): void
+    {
+        $query->where('status', 'scheduled')
+            ->where('visibility', 'public')
+            ->where('starts_at', '>', now())
+            ->with(['ticketTypes' => fn ($ticketQuery) => $ticketQuery->public()->where('status', 'active')->orderBy('sort_order')->orderBy('id')])
+            ->orderBy('starts_at');
+    }
+
     public function title(): string
     {
-        return $this->slug() === 'ai-data-masterclass'
-            ? 'Data to Decisions with AI'
-            : $this->event->title;
+        return $this->event->title;
     }
 
     public function slug(): string
@@ -57,7 +60,9 @@ final readonly class EventPresenter
 
     public function category(): ?string
     {
-        return $this->meta('category');
+        $category = $this->meta('category');
+
+        return is_string($category) && $category !== '' ? $category : null;
     }
 
     public function level(): ?string
@@ -220,11 +225,7 @@ final readonly class EventPresenter
             return $this->event->occurrences;
         }
 
-        $this->event->load(['occurrences' => fn ($query) => $query
-            ->where('status', 'scheduled')
-            ->where('starts_at', '>', now())
-            ->with('ticketTypes')
-            ->orderBy('starts_at')]);
+        $this->event->load(['occurrences' => self::constrainUpcomingOccurrences(...)]);
 
         return $this->event->occurrences;
     }

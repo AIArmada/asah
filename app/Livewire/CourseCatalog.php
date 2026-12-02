@@ -7,6 +7,7 @@ namespace App\Livewire;
 use AIArmada\Events\Features\Catalog\Models\Event;
 use App\Support\EventPresenter;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -59,14 +60,10 @@ class CourseCatalog extends Component
             ))
             ->values();
 
-        $events = new \Illuminate\Database\Eloquent\Collection(
+        $events = new EloquentCollection(
             $courses->map(fn (EventPresenter $course): Event => $course->event)->all(),
         );
-        $events->load(['occurrences' => fn ($query) => $query
-            ->where('status', 'scheduled')
-            ->where('starts_at', '>', now())
-            ->with('ticketTypes')
-            ->orderBy('starts_at')]);
+        $events->load(['occurrences' => EventPresenter::constrainUpcomingOccurrences(...)]);
 
         return view('livewire.course-catalog', compact(
             'courses',

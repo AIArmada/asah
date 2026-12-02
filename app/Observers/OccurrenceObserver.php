@@ -6,7 +6,6 @@ namespace App\Observers;
 
 use AIArmada\Events\Features\Commerce\Actions\EnsureTicketTypeForOccurrenceAction;
 use AIArmada\Events\Features\Catalog\Models\EventOccurrence;
-use App\Support\OccurrenceBooking;
 
 final class OccurrenceObserver
 {
@@ -17,8 +16,13 @@ final class OccurrenceObserver
 
     public function updated(EventOccurrence $occurrence): void
     {
-        if (OccurrenceBooking::ticketType($occurrence) === null) {
+        if (! $occurrence->status->equals('scheduled', 'published', 'live')) {
+            return;
+        }
+
+        if ($occurrence->wasChanged(['status', 'capacity']) || ! $occurrence->ticketTypes()->where('status', 'active')->exists()) {
             $this->ensureTicket($occurrence);
+        }
 
             return;
         }

@@ -17,15 +17,16 @@ final class OccurrenceBooking
     {
         if ($occurrence->relationLoaded('ticketTypes')) {
             return $occurrence->ticketTypes
-                ->where('status', 'active')
-                ->sortBy('sort_order')
+                ->filter(fn (TicketType $type): bool => $type->status === 'active' && $type->isPubliclyVisible())
+                ->sortBy(['sort_order', 'id'])
                 ->first();
         }
 
-        return TicketType::query()
-            ->whereMorphedTo('ticketable', $occurrence)
+        return $occurrence->ticketTypes()
+            ->public()
             ->where('status', 'active')
             ->orderBy('sort_order')
+            ->orderBy('id')
             ->first();
     }
 
@@ -43,6 +44,10 @@ final class OccurrenceBooking
 
     public static function displayRemainingSlots(EventOccurrence $occurrence): int
     {
+        if (! array_key_exists('blocking_participant_count', $occurrence->getAttributes())) {
+            throw new \LogicException('Display capacity must be loaded with the occurrence query.');
+        }
+
         return max(0, ($occurrence->capacity ?? 0) - (int) $occurrence->getAttribute('blocking_participant_count'));
     }
 

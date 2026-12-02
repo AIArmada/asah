@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Throwable;
@@ -58,12 +59,19 @@ class Checkout extends Component
         abort_unless($session instanceof EventOccurrence && OccurrenceBooking::isBookable($session), 404);
     }
 
-    public function getSessionProperty(): ?EventOccurrence
+    #[Computed]
+    public function session(): ?EventOccurrence
     {
-        return EventOccurrence::query()->with(['event', 'ticketTypes'])->whereKey($this->occurrenceId)->first();
+        return EventOccurrence::query()
+            ->whereKey($this->occurrenceId)
+            ->where('visibility', 'public')
+            ->whereHas('event', fn ($query) => $query->published()->public())
+            ->with(['event', 'ticketTypes' => fn ($query) => $query->public()->where('status', 'active')->orderBy('sort_order')->orderBy('id')])
+            ->first();
     }
 
-    public function getCourseProperty(): ?EventPresenter
+    #[Computed]
+    public function course(): ?EventPresenter
     {
         $session = $this->session;
 
@@ -72,7 +80,8 @@ class Checkout extends Component
             : null;
     }
 
-    public function getTotalProperty(): float
+    #[Computed]
+    public function total(): float
     {
         $session = $this->session;
 
@@ -81,14 +90,16 @@ class Checkout extends Component
         return $cents === null ? 0.0 : ($cents / 100) * $this->pax;
     }
 
-    public function getRemainingSlotsProperty(): int
+    #[Computed]
+    public function remainingSlots(): int
     {
         $session = $this->session;
 
         return $session instanceof EventOccurrence ? OccurrenceBooking::remainingSlots($session) : 0;
     }
 
-    public function getCapacityProperty(): int
+    #[Computed]
+    public function capacity(): int
     {
         $session = $this->session;
 
