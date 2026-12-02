@@ -31,10 +31,10 @@ final class OccurrenceObserver
         $metadata = $event?->metadata;
         $priceCents = is_array($metadata) ? ($metadata['price_cents'] ?? null) : null;
 
-        if ($event === null || ! is_numeric($priceCents)) {
+        if ($event === null) {
             return;
         }
 
-        app(StandardOccurrenceTicket::class)->syncCapacity($event, $occurrence, (int) $priceCents);
+        app(StandardOccurrenceTicket::class)->syncCapacity($event, $occurrence, is_numeric($priceCents) ? (int) $priceCents : null);
     }
 }

@@ -29,7 +29,7 @@ final class EventObserver
         $tickets = app(StandardOccurrenceTicket::class);
 
         foreach ($occurrences as $occurrence) {
-            $tickets->syncPrice($event, $occurrence, $newPriceCents);
+            $tickets->syncPrice($event, $occurrence, $newPriceCents, $oldPriceCents === null);
         }
     }
 

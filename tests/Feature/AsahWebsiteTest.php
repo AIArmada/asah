@@ -1519,7 +1519,11 @@ it('preserves standard ticket configuration and stock when course price or occur
 
     $event->update(['metadata' => array_diff_key($event->metadata, ['price_cents' => true])]);
     expect($standard->fresh()->status)->toBe('cancelled')
+        ->and($standard->fresh()->price)->toBe(77700)
         ->and($custom->fresh()->status)->toBe('active');
+
+    $session->update(['capacity' => 13]);
+    expect($inventory->getTotalOnHand($standard->fresh()))->toBe(10);
 
     $session->update(['title' => 'Renamed session']);
     expect($standard->fresh()->status)->toBe('cancelled');
@@ -1527,7 +1531,7 @@ it('preserves standard ticket configuration and stock when course price or occur
     $event->update(['metadata' => array_merge($event->metadata, ['price_cents' => 88800])]);
     expect($standard->fresh()->status)->toBe('active')
         ->and($standard->fresh()->price)->toBe(88800)
-        ->and($inventory->getTotalOnHand($standard->fresh()))->toBe(9);
+        ->and($inventory->getTotalOnHand($standard->fresh()))->toBe(10);
 });
 
 it('syncs the public ticket price when an event price changes', function (): void {

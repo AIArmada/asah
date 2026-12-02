@@ -23,9 +23,9 @@ final readonly class StandardOccurrenceTicket
         private SaveInventoryLocation $locations,
     ) {}
 
-    public function syncPrice(Event $event, EventOccurrence $occurrence, ?int $priceCents): void
+    public function syncPrice(Event $event, EventOccurrence $occurrence, ?int $priceCents, bool $restoringPrice): void
     {
-        $occurrence->getConnection()->transaction(function () use ($event, $occurrence, $priceCents): void {
+        $occurrence->getConnection()->transaction(function () use ($event, $occurrence, $priceCents, $restoringPrice): void {
             $ticket = $this->find($occurrence);
 
             if ($ticket === null) {
@@ -40,24 +40,26 @@ final readonly class StandardOccurrenceTicket
 
             if ($priceCents === null && $status === 'active') {
                 $status = 'cancelled';
-            } elseif ($priceCents !== null && $ticket->price === null && $status === 'cancelled') {
+            } elseif ($priceCents !== null && $restoringPrice && $status === 'cancelled') {
                 $status = 'active';
             }
 
             $this->ensure->handle($occurrence, array_replace($ticket->only($ticket->getFillable()), [
-                'price' => $priceCents,
+                'price' => $priceCents ?? $ticket->price,
                 'status' => $status,
             ]));
         });
     }
 
-    public function syncCapacity(Event $event, EventOccurrence $occurrence, int $priceCents): void
+    public function syncCapacity(Event $event, EventOccurrence $occurrence, ?int $priceCents): void
     {
         $occurrence->getConnection()->transaction(function () use ($event, $occurrence, $priceCents): void {
             $ticket = $this->find($occurrence);
 
             if ($ticket === null) {
-                $this->create($event, $occurrence, $priceCents);
+                if ($priceCents !== null) {
+                    $this->create($event, $occurrence, $priceCents);
+                }
 
                 return;
             }
