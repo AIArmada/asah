@@ -104,30 +104,7 @@ jobs:
           keys = [b'APP_KEY', b'ASAH_ADMIN_PASSWORD', b'CHIP_COLLECT_API_KEY', b'CHIP_COLLECT_BRAND_ID']
           values = {}
           for key in keys:
-              match = re.search(rb'^' + key + rb'=(.*)        run: npm ci --ignore-scripts
-
-      - name: Build frontend assets
-        run: |
-          npm run build
-          test -f public/build/manifest.json
-
-      - name: Frontend regression tests
-        run: node --test tests/js/*.test.mjs
-
-      - name: SQLite tests
-        run: composer test
-
-      - name: PostgreSQL tests
-        env:
-          DB_CONNECTION: pgsql
-          DB_HOST: 127.0.0.1
-          DB_PORT: '5432'
-          DB_DATABASE: asah_test
-          DB_USERNAME: asah_test
-          DB_PASSWORD: asah_test
-          DB_URL: ''
-        run: composer test
-, old, re.M)
+              match = re.search(rb'^' + key + rb'=(.*)$', old, re.M)
               if match:
                   value = match.group(1).strip().strip(b'"').strip(b"'")
                   if value:
