@@ -2,10 +2,10 @@
 
 namespace Tests;
 
-use AIArmada\Events\Features\Commerce\Actions\EnsureTicketTypeForOccurrenceAction;
 use AIArmada\Events\Contracts\RegistrationServiceInterface;
 use AIArmada\Events\Features\Catalog\Models\Event;
 use AIArmada\Events\Features\Catalog\Models\EventOccurrence;
+use AIArmada\Events\Features\Commerce\Actions\EnsureTicketTypeForOccurrenceAction;
 use AIArmada\Events\Features\Registrations\Models\EventRegistration;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Str;
@@ -57,13 +57,17 @@ abstract class TestCase extends BaseTestCase
                 'metadata' => ['mode' => 'online', 'location' => 'Online via Zoom'],
             ], $overrides));
 
-        app(EnsureTicketTypeForOccurrenceAction::class)->handle('occurrence', (string) $occurrence->getKey(), [
-            'name' => 'Standard',
-            'price' => is_numeric($priceCents) ? (int) $priceCents : 59000,
-            'currency' => 'MYR',
-            'quota' => $occurrence->capacity ?? 20,
-            'max_quantity' => $occurrence->capacity ?? 20,
-        ]);
+        app(EnsureTicketTypeForOccurrenceAction::class)->handle(
+            'occurrence',
+            (string) $occurrence->getKey(),
+            [
+                'name' => 'Standard',
+                'price' => is_numeric($priceCents) ? (int) $priceCents : 59000,
+                'currency' => 'MYR',
+                'quota' => $occurrence->capacity ?? 20,
+                'max_quantity' => $occurrence->capacity ?? 20,
+            ],
+        );
 
         return $occurrence;
     }
@@ -81,6 +85,6 @@ abstract class TestCase extends BaseTestCase
             'total_participants' => 1,
         ], $attributes, ['status' => $status]));
 
-        return EventRegistration::query()->findOrFail($registrationId);
+        return EventRegistration::findOrFail($registrationId);
     }
 }

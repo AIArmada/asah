@@ -181,8 +181,6 @@ return [
         'cancel' => env('CHECKOUT_REDIRECT_CANCEL', '/checkout/cancelled'),
     ],
 
-    'confirmation_link_ttl' => (int) env('CHECKOUT_CONFIRMATION_LINK_TTL', 60 * 24),
-
     'response_mode' => 'redirect',
 
     'views' => [

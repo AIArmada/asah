@@ -39,4 +39,14 @@ return [
         'ai-brand-makeover-101' => 'images/generated/asah-story-brand-makeover-v1.webp',
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Checkout
+    |--------------------------------------------------------------------------
+    */
+
+    'checkout' => [
+        'confirmation_link_ttl' => (int) env('CHECKOUT_CONFIRMATION_LINK_TTL', 60 * 24),
+    ],
+
 ];

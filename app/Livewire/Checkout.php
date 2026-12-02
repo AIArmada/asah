@@ -208,7 +208,7 @@ class Checkout extends Component
         if ($result->success && is_string($result->orderId) && $result->orderId !== '') {
             $this->redirect(URL::temporarySignedRoute(
                 'checkout.confirmation',
-                now()->addMinutes((int) config('checkout.confirmation_link_ttl', 1440)),
+                now()->addMinutes((int) config('asah.checkout.confirmation_link_ttl', 1440)),
                 ['order' => $result->orderId],
             ), navigate: true);
 

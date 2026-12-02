@@ -244,7 +244,7 @@ it('provides an optional GSAP motion layer without changing ASAH page routes or 
     expect($source)
         ->toContain('gsap.context(')
         ->toContain('ScrollTrigger')
-        ->toContain("prefers-reduced-motion: no-preference")
+        ->toContain('prefers-reduced-motion: no-preference')
         ->toContain('context.revert()')
         ->toContain('asah:forge-state')
         ->toContain('MutationObserver');

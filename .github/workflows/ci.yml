@@ -18,8 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      COMMERCE_REF: 419e9ea8f2a46865ccb99893a342e8646359ab5b
+      COMMERCE_REF: fdf50b1d2e1524c703a51338f75a5d1bb6ded3a9
       APP_ENV: testing
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: error
       APP_KEY: 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
       CACHE_STORE: array
       SESSION_DRIVER: array

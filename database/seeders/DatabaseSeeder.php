@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
-use AIArmada\Events\Features\Commerce\Actions\EnsureTicketTypeForOccurrenceAction;
 use AIArmada\Events\Features\Catalog\Models\Event;
 use AIArmada\Events\Features\Catalog\Models\EventOccurrence;
+use AIArmada\Events\Features\Commerce\Actions\EnsureTicketTypeForOccurrenceAction;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -319,13 +319,17 @@ class DatabaseSeeder extends Seeder
                     : $event->occurrences()->create($attributes);
 
                 if ($priceCents !== null) {
-                    app(EnsureTicketTypeForOccurrenceAction::class)->handle('occurrence', (string) $occurrence->getKey(), [
-                        'name' => $courseData['title'].' — Standard',
-                        'price' => $priceCents,
-                        'currency' => 'MYR',
-                        'quota' => $session['capacity'] ?? 20,
-                        'max_quantity' => $session['capacity'] ?? 20,
-                    ]);
+                    app(EnsureTicketTypeForOccurrenceAction::class)->handle(
+                        'occurrence',
+                        (string) $occurrence->getKey(),
+                        [
+                            'name' => $courseData['title'].' — Standard',
+                            'price' => $priceCents,
+                            'currency' => 'MYR',
+                            'quota' => $session['capacity'] ?? 20,
+                            'max_quantity' => $session['capacity'] ?? 20,
+                        ],
+                    );
                 }
             }
         }
