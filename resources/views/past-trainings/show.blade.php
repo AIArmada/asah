@@ -144,7 +144,7 @@
         </section>
     @endif
 
-    @if ($gallery->isNotEmpty())
+    @if ($gallery->isNotEmpty() || $videos->isNotEmpty())
         <section class="as-section as-section--surface">
             <div class="as-container">
                 <div class="as-section-head" data-reveal>
@@ -154,16 +154,18 @@
                     </div>
                     <p class="as-section-head__intro">Photographs are published with permission. They show the session as it happened, not a staged representation of it.</p>
                 </div>
-                <div class="as-story-gallery">
-                    @foreach ($gallery as $media)
-                        <figure data-reveal data-reveal-delay="{{ $loop->index * 30 }}">
-                            <img src="{{ route('past-trainings.media', [$event, $media]) }}" alt="{{ $media->alt_text ?: $event->title }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}">
-                            @if ($media->caption)
-                                <figcaption>{{ $media->caption }}</figcaption>
-                            @endif
-                        </figure>
-                    @endforeach
-                </div>
+                @if ($gallery->isNotEmpty())
+                    <div class="as-story-gallery">
+                        @foreach ($gallery as $media)
+                            <figure data-reveal data-reveal-delay="{{ $loop->index * 30 }}">
+                                <img src="{{ route('past-trainings.media', [$event, $media]) }}" alt="{{ $media->alt_text ?: $event->title }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}">
+                                @if ($media->caption)
+                                    <figcaption>{{ $media->caption }}</figcaption>
+                                @endif
+                            </figure>
+                        @endforeach
+                    </div>
+                @endif
 
                 @if ($videos->isNotEmpty())
                     <div class="as-grid as-grid--3 as-mt-6">

@@ -1326,7 +1326,8 @@ it('bounds public story previews while retaining published image order', functio
             $story = $stories->first();
 
             return $story->publishedMedia->modelKeys() === [$first->getKey()]
-                && $story->publishedImages->modelKeys() === [$first->getKey(), $second->getKey()];
+                && $story->publishedImages->modelKeys() === [$first->getKey(), $second->getKey()]
+                && $story->publishedImages->every(fn ($media): bool => ! array_key_exists('storage_path', $media->getAttributes()));
         });
 
     $this->get(route('past-trainings.index'))
@@ -1344,5 +1345,32 @@ it('bounds public story previews while retaining published image order', functio
 
     $this->get(route('past-trainings.show', $event))
         ->assertOk()
-        ->assertViewHas('event', fn ($story): bool => $story->publishedImages->count() === 9);
+        ->assertViewHas('event', fn ($story): bool => $story->publishedImages->count() === 9
+            && $story->publishedImages->every(fn ($media): bool => ! array_key_exists('storage_path', $media->getAttributes())));
+});
+
+it('shows safe published story videos even without gallery images', function (): void {
+    $event = TrainingEvent::factory()->create(['is_published' => true]);
+
+    TrainingEventMedia::factory()->video('https://www.youtube.com/watch?v=asah')->for($event, 'trainingEvent')->create([
+        'caption' => 'Published session recording',
+        'is_published' => true,
+    ]);
+    TrainingEventMedia::factory()->video('https://www.youtube.com/watch?v=private')->for($event, 'trainingEvent')->create([
+        'caption' => 'Private recording',
+        'is_published' => false,
+    ]);
+    TrainingEventMedia::factory()->video('https://example.com/video')->for($event, 'trainingEvent')->create([
+        'caption' => 'Untrusted recording',
+        'is_published' => true,
+    ]);
+
+    $this->get(route('past-trainings.show', $event))
+        ->assertOk()
+        ->assertSee('Published session recording')
+        ->assertSee('https://www.youtube.com/watch?v=asah')
+        ->assertDontSee('Private recording')
+        ->assertDontSee('Untrusted recording')
+        ->assertViewHas('event', fn ($story): bool => $story->publishedImages->isEmpty()
+            && $story->publishedMedia->every(fn ($media): bool => ! array_key_exists('storage_path', $media->getAttributes())));
 });
