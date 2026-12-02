@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      COMMERCE_REF: b29b7a097192fd66683ac85e6a830c820b3c679d
+      COMMERCE_REF: 9f25140d26abe6474d04ff866a88adc73bc16580
       APP_ENV: testing
       LOG_CHANNEL: stderr
       LOG_LEVEL: error

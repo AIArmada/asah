@@ -869,10 +869,11 @@ it('completes a checkout into an order and registrations', function (): void {
 });
 
 it('sends a paid checkout to the CHIP hosted payment page', function (): void {
-    config([
-        'chip.collect.api_key' => 'test-api-key',
-        'chip.collect.brand_id' => (string) Str::uuid(),
-    ]);
+    expect(config('chip.environment'))->toBe('sandbox')
+        ->and(config('chip.collect.api_key'))->toBe('test-api-key')
+        ->and(config('chip.collect.brand_id'))->toBe('00000000-0000-4000-8000-000000000001');
+
+    Http::preventStrayRequests();
 
     $purchaseId = (string) Str::uuid();
     $redirectUrl = 'https://gate.chip-in.asia/p/'.$purchaseId.'/invoice/';
@@ -908,10 +909,7 @@ it('sends a paid checkout to the CHIP hosted payment page', function (): void {
 });
 
 it('shows a safe error when CHIP rejects a checkout', function (): void {
-    config([
-        'chip.collect.api_key' => 'test-api-key',
-        'chip.collect.brand_id' => (string) Str::uuid(),
-    ]);
+    Http::preventStrayRequests();
 
     Http::fake([
         'https://gate.chip-in.asia/api/v1/purchases/' => Http::response([
@@ -935,9 +933,9 @@ it('shows a safe error when CHIP rejects a checkout', function (): void {
 });
 
 it('fulfills a hosted checkout once when CHIP sends a paid webhook', function (): void {
+    Http::preventStrayRequests();
+
     config([
-        'chip.collect.api_key' => 'test-api-key',
-        'chip.collect.brand_id' => (string) Str::uuid(),
         'chip.webhooks.verify_signature' => false,
     ]);
 
@@ -998,9 +996,9 @@ it('fulfills a hosted checkout once when CHIP sends a paid webhook', function ()
 });
 
 it('marks a hosted checkout failed when CHIP sends a payment failure webhook', function (): void {
+    Http::preventStrayRequests();
+
     config([
-        'chip.collect.api_key' => 'test-api-key',
-        'chip.collect.brand_id' => (string) Str::uuid(),
         'chip.webhooks.verify_signature' => false,
     ]);
 
