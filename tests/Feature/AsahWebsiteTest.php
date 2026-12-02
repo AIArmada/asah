@@ -530,6 +530,9 @@ it('presents the masterclass letter as a single-column sales page', function ():
     ]);
     $this->createSession($event);
 
+    \Illuminate\Support\Facades\DB::enableQueryLog();
+    \Illuminate\Support\Facades\DB::flushQueryLog();
+
     $this->get(route('courses.letter', 'ai-data-masterclass'))
         ->assertOk()
         ->assertSee('You already have the data.')
@@ -538,6 +541,11 @@ it('presents the masterclass letter as a single-column sales page', function ():
         ->assertSee('Good questions.')
         ->assertSee('RM 997')
         ->assertSee('Save My Seat');
+
+    $queries = \Illuminate\Support\Facades\DB::getQueryLog();
+    \Illuminate\Support\Facades\DB::disableQueryLog();
+
+    expect(collect($queries)->filter(fn (array $query): bool => str_contains($query['query'], 'from "'.$event->getTable().'"') && str_contains($query['query'], 'order by "title"')))->toBeEmpty();
 });
 
 it('only serves the letter page for the data masterclass', function (): void {

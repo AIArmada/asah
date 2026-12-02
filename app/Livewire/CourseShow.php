@@ -83,7 +83,7 @@ class CourseShow extends Component
         return view($isLetter ? 'livewire.course-show-letter' : 'livewire.course-show', [
             'course' => $course,
             'sessions' => $this->sessions,
-            'related' => $this->related,
+            'related' => $isLetter ? collect() : $this->related,
         ])->layout('layouts.app', [
             'title' => $isLetter
                 ? 'Data to Decisions with AI | The Letter | Asah'

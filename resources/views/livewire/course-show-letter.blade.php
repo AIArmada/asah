@@ -1,6 +1,9 @@
 @php
     $heroImage = $course->imageUrl() ?? asset('images/generated/asah-course-data-decisions-v1.webp');
     $contactEmail = config('services.asah.contact_email');
+    $duration = $course->durationLabel();
+    $modules = $course->modules();
+    $outcomes = $course->outcomes();
     $nextSession = $sessions->first(fn ($session): bool => \App\Support\OccurrenceBooking::displayRemainingSlots($session) > 0) ?? $sessions->first();
     $nextSessionPlaces = $nextSession ? \App\Support\OccurrenceBooking::displayRemainingSlots($nextSession) : 0;
     $challengeItems = [
@@ -16,7 +19,7 @@
         ['Useful action', 'Decide what to do next and what is worth repeating.'],
     ];
     $includedItems = [
-        $course->durationLabel() ? $course->durationLabel().' hands-on workshop' : 'Hands-on workshop',
+        $duration ? $duration.' hands-on workshop' : 'Hands-on workshop',
         'A practical framework you can use again',
         'Work with a sample or your own non-sensitive data',
         'Time for real questions and guided practice',
@@ -127,9 +130,9 @@
                 </div>
                 <p class="as-section-head__intro">These outcomes come from the published programme. We do not promise results we cannot support.</p>
             </div>
-            @if ($course->outcomes() !== [])
+            @if ($outcomes !== [])
                 <ul class="as-check-list" data-reveal>
-                    @foreach ($course->outcomes() as $outcome)
+                    @foreach ($outcomes as $outcome)
                         <li><span class="as-check" aria-hidden="true">✓</span><span>{{ is_array($outcome) ? ($outcome['outcome'] ?? '') : $outcome }}</span></li>
                     @endforeach
                 </ul>
@@ -144,13 +147,13 @@
             <div class="as-section-head" data-reveal>
                 <div>
                     <p class="as-eyebrow">What you will learn</p>
-                    <h2>{{ $course->modules() !== [] ? count($course->modules()).' practical '.(count($course->modules()) === 1 ? 'module' : 'modules').'. One useful day.' : 'A practical day of guided work.' }}</h2>
+                    <h2>{{ $modules !== [] ? count($modules).' practical '.(count($modules) === 1 ? 'module' : 'modules').'. One useful day.' : 'A practical day of guided work.' }}</h2>
                 </div>
                 <p class="as-section-head__intro">Real examples, simple explanations and time to try the work yourself.</p>
             </div>
-            @if ($course->modules() !== [])
+            @if ($modules !== [])
                 <div class="as-letter-modules" data-reveal>
-                    @foreach ($course->modules() as $module)
+                    @foreach ($modules as $module)
                         <article class="as-letter-module">
                             <span class="as-letter-module__num">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                             <div>
