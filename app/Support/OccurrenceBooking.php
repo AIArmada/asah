@@ -77,6 +77,27 @@ final class OccurrenceBooking
         return max(0, ($occurrence->capacity ?? 0) - (int) $occurrence->getAttribute('blocking_participant_count'));
     }
 
+    public static function minimumParticipants(?TicketType $ticket): int
+    {
+        return max(1, $ticket?->min_quantity ?? 1);
+    }
+
+    public static function maximumParticipants(?TicketType $ticket, int $remainingSlots): int
+    {
+        return $ticket === null ? 0 : max(0, min(
+            $remainingSlots,
+            $ticket->max_quantity ?? $remainingSlots,
+            (int) config('ticketing.cart.max_participants', 100),
+        ));
+    }
+
+    public static function displayBookable(EventOccurrence $occurrence): bool
+    {
+        $ticket = self::ticketType($occurrence);
+
+        return self::maximumParticipants($ticket, self::displayRemainingSlots($occurrence)) >= self::minimumParticipants($ticket);
+    }
+
     public static function priceLabel(EventOccurrence $occurrence): string
     {
         $price = self::priceCents($occurrence);

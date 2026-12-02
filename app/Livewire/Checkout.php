@@ -108,7 +108,7 @@ class Checkout extends Component
         $session = $this->session;
         $ticket = $session instanceof EventOccurrence ? OccurrenceBooking::ticketType($session) : null;
 
-        return max(1, $ticket?->min_quantity ?? 1);
+        return OccurrenceBooking::minimumParticipants($ticket);
     }
 
     #[Computed]
@@ -117,11 +117,7 @@ class Checkout extends Component
         $session = $this->session;
         $ticket = $session instanceof EventOccurrence ? OccurrenceBooking::ticketType($session) : null;
 
-        return max(0, min(
-            $this->remainingSlots,
-            $ticket?->max_quantity ?? $this->remainingSlots,
-            (int) config('ticketing.cart.max_participants', 100),
-        ));
+        return OccurrenceBooking::maximumParticipants($ticket, $this->remainingSlots);
     }
 
     #[Computed]

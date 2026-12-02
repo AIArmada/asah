@@ -4,7 +4,7 @@
     $duration = $course->durationLabel();
     $modules = $course->modules();
     $outcomes = $course->outcomes();
-    $nextSession = $sessions->first(fn ($session): bool => \App\Support\OccurrenceBooking::displayRemainingSlots($session) > 0) ?? $sessions->first();
+    $nextSession = $sessions->first(\App\Support\OccurrenceBooking::displayBookable(...)) ?? $sessions->first();
     $nextSessionPlaces = $nextSession ? \App\Support\OccurrenceBooking::displayRemainingSlots($nextSession) : 0;
     $challengeItems = [
         ['It is everywhere', 'Your information sits in different systems, spreadsheets and inboxes, and a clear picture is hard to find.'],
@@ -49,10 +49,10 @@
             '@type' => 'Offer',
             'price' => number_format((\App\Support\OccurrenceBooking::priceCents($session) ?? 0) / 100, 2, '.', ''),
             'priceCurrency' => 'MYR',
-            'availability' => \App\Support\OccurrenceBooking::displayRemainingSlots($session) > 0
+            'availability' => \App\Support\OccurrenceBooking::displayBookable($session)
                 ? 'https://schema.org/InStock'
                 : 'https://schema.org/SoldOut',
-            'url' => route('checkout', $session->getKey()),
+            'url' => \App\Support\OccurrenceBooking::displayBookable($session) ? route('checkout', $session->getKey()) : route('courses.letter', $course->slug()),
         ])->values()->all(),
     ];
 @endphp
@@ -196,7 +196,7 @@
                         <p class="as-prose as-mt-3" style="font-size: 0.92rem;">Next session: {{ $nextSession->starts_at->format('l, d M Y') }} · {{ \App\Support\OccurrenceBooking::modeLabel($nextSession) }} · {{ \App\Support\OccurrenceBooking::location($nextSession) }}</p>
                     @endif
                     <div class="as-mt-5">
-                        @if ($nextSession && $nextSessionPlaces > 0)
+                        @if ($nextSession && \App\Support\OccurrenceBooking::displayBookable($nextSession))
                             <a href="{{ route('checkout', $nextSession->getKey()) }}" wire:navigate class="as-btn as-btn--primary as-btn--block">Save My Seat <x-ui.icon name="arrow-right" :size="16" /></a>
                             <p class="as-help as-mt-3">{{ number_format((int) $nextSessionPlaces) }} places available on this session.</p>
                         @else
@@ -211,15 +211,24 @@
                     <p class="as-eyebrow">All published dates</p>
                     <div class="as-sessions">
                         @foreach ($sessions as $session)
-                            <a href="{{ route('checkout', $session->getKey()) }}" wire:navigate class="as-session">
+                            @php($bookable = \App\Support\OccurrenceBooking::displayBookable($session))
+                            @if ($bookable)
+                                <a href="{{ route('checkout', $session->getKey()) }}" wire:navigate class="as-session">
+                            @else
+                                <div class="as-session">
+                            @endif
                                 <span class="as-session__date"><strong>{{ $session->starts_at->format('d') }}</strong><span>{{ $session->starts_at->format('M') }}</span></span>
                                 <span>
                                     <span class="as-session__title">{{ $session->starts_at->format('l, d M Y') }}</span>
                                     <span class="as-session__meta">{{ \App\Support\OccurrenceBooking::modeLabel($session) }} · {{ \App\Support\OccurrenceBooking::location($session) }}</span>
                                 </span>
                                 <span class="as-session__price"><strong>{{ \App\Support\OccurrenceBooking::priceLabel($session) }}</strong><span>{{ \App\Support\OccurrenceBooking::displayRemainingSlots($session) }} places left</span></span>
-                                <span class="as-session__action">Reserve <x-ui.icon name="arrow-right" :size="16" /></span>
-                            </a>
+                                <span class="as-session__action">@if ($bookable)Reserve <x-ui.icon name="arrow-right" :size="16" />@else Unavailable @endif</span>
+                            @if ($bookable)
+                                </a>
+                            @else
+                                </div>
+                            @endif
                         @endforeach
                     </div>
                 </div>

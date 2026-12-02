@@ -946,6 +946,29 @@ it('bounds checkout participant allocation by the ticket and commerce cart limit
         ->and(CheckoutSession::query()->count())->toBe(0);
 });
 
+it('does not offer unavailable sessions as bookable in storefront links or structured data', function (): void {
+    $course = $this->createCourse();
+    $course->update(['slug' => 'ai-data-masterclass']);
+    $session = $this->createSession($course, ['capacity' => 5]);
+    $session->ticketTypes()->update(['min_quantity' => 3]);
+    $this->createRegistration($course, $session, ['status' => 'confirmed', 'total_participants' => 3]);
+
+    $url = route('checkout', $session->getKey());
+
+    $this->get(route('home'))->assertOk()
+        ->assertSee('Unavailable')
+        ->assertDontSee('href="'.$url.'"', false);
+
+    foreach ([route('courses.show', $course->slug), route('courses.letter', $course->slug)] as $page) {
+        $this->get($page)->assertOk()
+            ->assertSee('https://schema.org/SoldOut', false)
+            ->assertSee('Unavailable')
+            ->assertDontSee('href="'.$url.'"', false);
+    }
+
+    $this->get($url)->assertNotFound();
+});
+
 it('honours the minimum ticket quantity and explains free registration', function (): void {
     $session = $this->createSession($this->createCourse(['price_cents' => 0]), [
         'capacity' => 5,

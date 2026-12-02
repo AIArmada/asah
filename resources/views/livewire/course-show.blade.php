@@ -19,10 +19,10 @@
             '@type' => 'Offer',
             'price' => number_format((\App\Support\OccurrenceBooking::priceCents($session) ?? 0) / 100, 2, '.', ''),
             'priceCurrency' => 'MYR',
-            'availability' => \App\Support\OccurrenceBooking::displayRemainingSlots($session) > 0
+            'availability' => \App\Support\OccurrenceBooking::displayBookable($session)
                 ? 'https://schema.org/InStock'
                 : 'https://schema.org/SoldOut',
-            'url' => route('checkout', $session->getKey()),
+            'url' => \App\Support\OccurrenceBooking::displayBookable($session) ? route('checkout', $session->getKey()) : route('courses.show', $course->slug()),
         ])->values()->all(),
     ] : null;
 @endphp
@@ -143,7 +143,12 @@
                     @if ($sessions->isNotEmpty())
                         <div class="as-sessions as-mt-5">
                             @foreach ($sessions as $session)
-                                <a href="{{ route('checkout', $session->getKey()) }}" wire:navigate class="as-session">
+                                @php($bookable = \App\Support\OccurrenceBooking::displayBookable($session))
+                                @if ($bookable)
+                                    <a href="{{ route('checkout', $session->getKey()) }}" wire:navigate class="as-session">
+                                @else
+                                    <div class="as-session">
+                                @endif
                                     <span class="as-session__date"><strong>{{ $session->starts_at->format('d') }}</strong><span>{{ $session->starts_at->format('M') }}</span></span>
                                     <span>
                                         <span class="as-session__title">{{ $session->starts_at->format('l, d M Y') }}</span>
@@ -153,8 +158,12 @@
                                         <strong>{{ \App\Support\OccurrenceBooking::priceLabel($session) }}</strong>
                                         <span>{{ \App\Support\OccurrenceBooking::displayRemainingSlots($session) }} places left</span>
                                     </span>
-                                    <span class="as-session__action">Reserve <x-ui.icon name="arrow-right" :size="16" /></span>
-                                </a>
+                                    <span class="as-session__action">@if ($bookable)Reserve <x-ui.icon name="arrow-right" :size="16" />@else Unavailable @endif</span>
+                                @if ($bookable)
+                                    </a>
+                                @else
+                                    </div>
+                                @endif
                             @endforeach
                         </div>
                     @else

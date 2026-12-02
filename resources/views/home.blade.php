@@ -272,7 +272,12 @@
                 @if ($upcomingSessions->isNotEmpty())
                     <div class="as-sessions">
                         @foreach ($upcomingSessions as $session)
-                            <a href="{{ route('checkout', $session->getKey()) }}" wire:navigate class="as-session">
+                            @php($bookable = \App\Support\OccurrenceBooking::displayBookable($session))
+                            @if ($bookable)
+                                <a href="{{ route('checkout', $session->getKey()) }}" wire:navigate class="as-session">
+                            @else
+                                <div class="as-session">
+                            @endif
                                 <span class="as-session__date"><strong>{{ $session->starts_at->format('d') }}</strong><span>{{ $session->starts_at->format('M') }}</span></span>
                                 <span>
                                     <span class="as-session__title">{{ $session->event->title }}</span>
@@ -282,8 +287,12 @@
                                     <strong>{{ \App\Support\OccurrenceBooking::priceLabel($session) }}</strong>
                                     <span>{{ \App\Support\OccurrenceBooking::displayRemainingSlots($session) }} places left</span>
                                 </span>
-                                <span class="as-session__action">Reserve <x-ui.icon name="arrow-right" :size="16" /></span>
-                            </a>
+                                <span class="as-session__action">@if ($bookable)Reserve <x-ui.icon name="arrow-right" :size="16" />@else Unavailable @endif</span>
+                            @if ($bookable)
+                                </a>
+                            @else
+                                </div>
+                            @endif
                         @endforeach
                     </div>
                 @else
