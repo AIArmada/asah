@@ -153,3 +153,55 @@ test('changing to reduced motion disconnects the reveal observer and clears pend
     assert.equal(site.classes.has('is-reveal-pending'), false);
     assert.equal(site.classes.has('is-visible'), true);
 });
+
+test('navigating while the mobile menu is open resets its scroll lock and accessibility state', () => {
+    const listeners = new Map();
+    const toggleListeners = new Map();
+    const bodyClasses = new Set();
+    const attributes = new Map([['aria-expanded', 'false']]);
+    const label = { textContent: 'Open menu' };
+    const toggle = {
+        getAttribute: key => attributes.get(key),
+        setAttribute: (key, value) => attributes.set(key, value),
+        querySelector: () => label,
+        addEventListener: (type, callback) => toggleListeners.set(type, callback),
+    };
+    const panel = {
+        hidden: true,
+        querySelector: () => ({ focus() {} }),
+        querySelectorAll: () => [],
+        addEventListener() {},
+    };
+    runInNewContext(appSource, {
+        document: {
+            readyState: 'complete',
+            getElementById: () => ({}),
+            querySelector: selector => selector === '[data-menu-toggle]' ? toggle
+                : selector === '[data-menu-panel]' ? panel : null,
+            querySelectorAll: () => [],
+            documentElement: { classList: { add() {} } },
+            body: {
+                classList: {
+                    toggle: (name, enabled) => enabled ? bodyClasses.add(name) : bodyClasses.delete(name),
+                    remove: name => bodyClasses.delete(name),
+                },
+            },
+            addEventListener: (type, callback) => listeners.set(type, callback),
+        },
+        window: {
+            matchMedia: () => ({ matches: true, addEventListener() {} }),
+            addEventListener() {},
+        },
+        AbortController,
+    });
+
+    toggleListeners.get('click')();
+    assert.equal(bodyClasses.has('as-menu-open'), true);
+    assert.equal(panel.hidden, false);
+    assert.equal(attributes.get('aria-expanded'), 'true');
+    listeners.get('livewire:navigating')();
+    assert.equal(bodyClasses.has('as-menu-open'), false);
+    assert.equal(panel.hidden, true);
+    assert.equal(attributes.get('aria-expanded'), 'false');
+    assert.equal(label.textContent, 'Open menu');
+});

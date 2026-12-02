@@ -93,13 +93,21 @@ const initialiseMenu = () => {
     menuController = new AbortController();
     menuToggle = toggle;
     const { signal } = menuController;
+    const toggleLabel = toggle.querySelector('.sr-only');
+
+    signal.addEventListener('abort', () => {
+        toggle.setAttribute('aria-expanded', 'false');
+        toggleLabel.textContent = 'Open menu';
+        panel.hidden = true;
+        document.body.classList.remove('as-menu-open');
+    }, { once: true });
 
     const focusableSelector = 'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
     let previousFocus = null;
 
     const setOpen = (open) => {
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-        toggle.querySelector('.sr-only').textContent = open ? 'Close menu' : 'Open menu';
+        toggleLabel.textContent = open ? 'Close menu' : 'Open menu';
         panel.hidden = !open;
         document.body.classList.toggle('as-menu-open', open);
 
