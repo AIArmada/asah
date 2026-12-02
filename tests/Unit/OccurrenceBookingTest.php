@@ -64,6 +64,20 @@ final class OccurrenceBookingTest extends TestCase
         }
     }
 
+    public function test_ticket_sales_windows_are_inclusive(): void
+    {
+        $this->freezeSecond();
+
+        $occurrence = $this->createSession($this->createCourse());
+        $ticket = OccurrenceBooking::ticketType($occurrence);
+        $this->assertNotNull($ticket);
+
+        $ticket->update(['sales_starts_at' => now(), 'sales_ends_at' => now()]);
+
+        $this->assertSame($ticket->getKey(), OccurrenceBooking::ticketType($occurrence->fresh())?->getKey());
+        $this->assertSame($ticket->getKey(), OccurrenceBooking::ticketType($occurrence->fresh()->load('ticketTypes'))?->getKey());
+    }
+
     public function test_hidden_tickets_are_not_available_to_public_checkout(): void
     {
         $occurrence = $this->createSession($this->createCourse());

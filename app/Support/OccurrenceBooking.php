@@ -18,8 +18,14 @@ final class OccurrenceBooking
     public static function ticketType(EventOccurrence $occurrence): ?TicketType
     {
         if ($occurrence->relationLoaded('ticketTypes')) {
+            $now = now();
+
             return $occurrence->ticketTypes
-                ->filter(fn (TicketType $type): bool => $type->status === 'active' && $type->isPubliclyVisible() && $type->price !== null)
+                ->filter(fn (TicketType $type): bool => $type->status === 'active'
+                    && $type->isPubliclyVisible()
+                    && $type->price !== null
+                    && ($type->sales_starts_at === null || $type->sales_starts_at->lte($now))
+                    && ($type->sales_ends_at === null || $type->sales_ends_at->gte($now)))
                 ->sortBy(['sort_order', 'id'])
                 ->first();
         }
@@ -32,9 +38,13 @@ final class OccurrenceBooking
 
     public static function constrainEligibleTickets(Builder|Relation $query): void
     {
+        $now = now();
+
         $query->public()
             ->where('status', 'active')
-            ->whereNotNull('price');
+            ->whereNotNull('price')
+            ->where(fn (Builder $tickets) => $tickets->whereNull('sales_starts_at')->orWhere('sales_starts_at', '<=', $now))
+            ->where(fn (Builder $tickets) => $tickets->whereNull('sales_ends_at')->orWhere('sales_ends_at', '>=', $now));
     }
 
     public static function constrainSelectedTicket(Builder|Relation $query): void

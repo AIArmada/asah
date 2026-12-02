@@ -465,6 +465,36 @@ it('loads only the display attributes and first eligible ticket for each homepag
         ->assertSee('RM 590');
 });
 
+it('selects tickets within their sales window consistently on every storefront entry point', function (): void {
+    $course = $this->createCourse();
+    $session = $this->createSession($course);
+    $session->ticketTypes()->update(['sort_order' => 10]);
+
+    foreach ([
+        ['sales_starts_at' => now()->addHour()],
+        ['sales_ends_at' => now()->subHour()],
+    ] as $window) {
+        \AIArmada\Ticketing\Features\TicketTypes\Models\TicketType::factory()
+            ->forHost($session)
+            ->create(['price' => 100, 'sort_order' => 0, ...$window]);
+    }
+
+    expect(\App\Support\OccurrenceBooking::priceCents($session->fresh()))->toBe(59000)
+        ->and(\App\Support\OccurrenceBooking::priceCents($session->fresh()->load('ticketTypes')))->toBe(59000);
+
+    $this->get(route('home'))->assertOk()->assertSee('RM 590');
+    $this->get(route('courses.show', $course->slug))->assertOk()->assertSee('RM 590');
+    Livewire::test(CourseCatalog::class)->assertSee('RM 590');
+    Livewire::test(Checkout::class, ['occurrence' => $session->getKey()])->assertSee('RM 590.00');
+
+    $session->ticketTypes()->where('sort_order', 10)->update(['sales_ends_at' => now()->subMinute()]);
+
+    $this->get(route('checkout', $session->getKey()))->assertNotFound();
+    $this->get(route('home'))->assertOk()->assertViewHas('upcomingSessions', fn ($sessions): bool => $sessions->isEmpty());
+    Livewire::test(CourseCatalog::class)
+        ->assertViewHas('courses', fn ($courses): bool => $courses->sole()->event->occurrences->isEmpty());
+});
+
 it('fills the homepage session limit with explicitly priced tickets and skips unpriced tickets consistently', function (): void {
     $course = $this->createCourse(['price_cents' => 0]);
     $course->update(['pricing_mode' => 'free']);

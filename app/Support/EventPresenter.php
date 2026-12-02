@@ -74,7 +74,7 @@ final readonly class EventPresenter
 
     public static function constrainDisplayTicket(Relation $query): void
     {
-        $query->select(['id', 'ticketable_id', 'ticketable_type', 'price', 'status', 'visibility', 'sort_order']);
+        $query->select(['id', 'ticketable_id', 'ticketable_type', 'price', 'status', 'visibility', 'sort_order', 'sales_starts_at', 'sales_ends_at']);
 
         OccurrenceBooking::constrainSelectedTicket($query);
     }
