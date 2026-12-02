@@ -39,6 +39,26 @@ final readonly class EventPresenter
         return Event::query()->where('status', 'published')->public();
     }
 
+    /** @return Builder<Event> */
+    public static function cardQuery(): Builder
+    {
+        return self::activeQuery()->select(['id', 'slug', 'title', 'summary', 'metadata']);
+    }
+
+    public static function constrainCardOccurrences(Relation $query): void
+    {
+        self::constrainUpcomingOccurrences($query);
+
+        $query->select(['id', 'event_id', 'starts_at'])
+            ->with(['ticketTypes' => fn ($ticketQuery) => $ticketQuery
+                ->select(['id', 'ticketable_id', 'ticketable_type', 'price', 'status', 'visibility', 'sort_order'])
+                ->public()
+                ->where('status', 'active')
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->limit(1)]);
+    }
+
     public static function constrainUpcomingOccurrences(Relation $query): void
     {
         $query->whereIn('status', ['scheduled', 'published', 'live'])

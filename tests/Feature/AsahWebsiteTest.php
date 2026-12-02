@@ -367,6 +367,25 @@ it('filters the course catalogue by level', function (): void {
         ->assertDontSee('Beginner Course');
 });
 
+it('loads only card attributes and the first public active ticket per catalogue occurrence', function (): void {
+    $course = $this->createCourse();
+    $first = $this->createSession($course);
+    $second = $this->createSession($course, ['starts_at' => now()->addDays(10), 'ends_at' => now()->addDays(10)->addHours(3)]);
+
+    Livewire::test(CourseCatalog::class)
+        ->assertViewHas('courses', function ($courses) use ($first, $second): bool {
+            $event = $courses->sole()->event;
+            $sessions = $event->occurrences;
+
+            return ! array_key_exists('description', $event->getAttributes())
+                && $sessions->modelKeys() === [$first->getKey(), $second->getKey()]
+                && $sessions->every(fn ($session): bool => ! array_key_exists('metadata', $session->getAttributes())
+                    && $session->ticketTypes->count() === 1
+                    && \App\Support\OccurrenceBooking::priceCents($session) === 59000);
+        })
+        ->assertSee('RM 590');
+});
+
 it('renders the team training page with a working enquiry form', function (): void {
     $this->get('/for-teams')
         ->assertOk()

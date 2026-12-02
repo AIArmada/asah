@@ -41,20 +41,20 @@ class TrainingController extends Controller
 
     public function home(): View
     {
-        $featuredCourses = EventPresenter::activeQuery()
+        $featuredCourses = EventPresenter::cardQuery()
             ->where('metadata->is_featured', true)
             ->orderBy('title')
             ->take(3)
             ->get();
 
         if ($featuredCourses->isEmpty()) {
-            $featuredCourses = EventPresenter::activeQuery()
+            $featuredCourses = EventPresenter::cardQuery()
                 ->orderBy('title')
                 ->take(3)
                 ->get();
         }
 
-        $featuredCourses->load(['occurrences' => EventPresenter::constrainUpcomingOccurrences(...)]);
+        $featuredCourses->load(['occurrences' => EventPresenter::constrainCardOccurrences(...)]);
 
         $featuredCourses = $featuredCourses
             ->map(fn ($event): EventPresenter => new EventPresenter($event));

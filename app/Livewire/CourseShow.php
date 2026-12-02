@@ -61,9 +61,9 @@ class CourseShow extends Component
             return collect();
         }
 
-        return EventPresenter::activeQuery()
+        return EventPresenter::cardQuery()
             ->whereKeyNot($course->event->getKey())
-            ->with(['occurrences' => EventPresenter::constrainUpcomingOccurrences(...)])
+            ->with(['occurrences' => EventPresenter::constrainCardOccurrences(...)])
             ->orderBy('title')
             ->take(3)
             ->get()

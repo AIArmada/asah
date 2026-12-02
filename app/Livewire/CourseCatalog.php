@@ -28,7 +28,7 @@ class CourseCatalog extends Component
 
     public function render(): View
     {
-        $allCourses = EventPresenter::activeQuery()
+        $allCourses = EventPresenter::cardQuery()
             ->orderBy('title')
             ->get()
             ->map(fn (Event $event): EventPresenter => new EventPresenter($event));
@@ -41,8 +41,7 @@ class CourseCatalog extends Component
             ->values();
 
         $categoryCounts = $allCourses
-            ->groupBy(fn (EventPresenter $course): string => $course->category() ?: 'Other')
-            ->map(fn (Collection $group): int => $group->count());
+            ->countBy(fn (EventPresenter $course): string => $course->category() ?: 'Other');
 
         $levels = $allCourses
             ->map(fn (EventPresenter $course): string => $course->levelLabel())
@@ -63,7 +62,7 @@ class CourseCatalog extends Component
         $events = new EloquentCollection(
             $courses->map(fn (EventPresenter $course): Event => $course->event)->all(),
         );
-        $events->load(['occurrences' => EventPresenter::constrainUpcomingOccurrences(...)]);
+        $events->load(['occurrences' => EventPresenter::constrainCardOccurrences(...)]);
 
         return view('livewire.course-catalog', compact(
             'courses',
