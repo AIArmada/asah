@@ -69,3 +69,36 @@ CI verifies the locked dependency installation, production frontend build, JavaS
 The PostgreSQL session timezone follows `APP_TIMEZONE` (default UTC), matching Laravel's datetime serialization. Keep this setting consistent across web, worker and scheduler processes. Existing timestamps written under mismatched session and application timezones may require a separate data audit; this change does not rewrite existing rows.
 
 Commerce packages are installed from the sibling `../commerce/packages/*` path repository. Check out the Commerce revision specified by `COMMERCE_REF` in `.github/workflows/ci.yml` to reproduce CI's integration baseline; the Composer lock alone does not pin the contents of the symlinked packages.
+
+## Deployment verification
+
+Run the following checks separately in staging and production before deploying a Commerce revision.
+
+- Treat historical application keys, administrator passwords and CHIP API keys from the public repository as exposed. Compare them privately against effective configuration and administrator password hashes, without printing values. Revoke any previously issued exposed CHIP key, reset affected administrator passwords and rotate affected application keys after planning encrypted-data recovery and session invalidation. Public webhook verification keys and brand IDs are identifiers, not authentication secrets. Verify that only authorized webhooks are mapped to their current public keys.
+- Match the sibling Commerce checkout to the exact `COMMERCE_REF` in CI (`git -C ../commerce rev-parse HEAD`; `git -C ../commerce status --porcelain` must be empty), then run `composer install --prefer-dist --no-interaction`. Run the same release and effective configuration on web, worker and scheduler processes. Rebuild the configuration cache and restart long-lived processes when deploying configuration changes.
+- For existing PostgreSQL databases, check the migration ledger and settings schema before running migrations:
+
+      SELECT migration, batch FROM migrations
+      WHERE migration IN ('2022_12_14_083707_create_settings_table',
+                          '1970_01_01_000001_create_settings_table');
+      SELECT column_name, data_type, datetime_precision, is_nullable
+      FROM information_schema.columns
+      WHERE table_schema = current_schema() AND table_name = 'settings'
+      ORDER BY ordinal_position;
+
+  The canonical migration is `../commerce/packages/commerce-support/database/migrations/1970_01_01_000001_create_settings_table.php`. It creates the table unconditionally. Fresh databases need no special handling. If a database already has the settings table from the removed application migration, do not rerun table creation or blindly add a migration record. Back up the database, stop writes, and verify the actual table matches the canonical migration (including ID, unique group/name constraint, payload type and timestamp types). The old PostgreSQL migration used JSON and timezone-less timestamps; the canonical migration defaults to JSONB and timezone-aware timestamps. If those types differ, obtain a separately approved schema conversion plan using the verified historical timestamp zone; do not assume UTC or Malaysia time. Once the schema is verified equivalent, and only if the ledger has exactly the old entry and no canonical entry, reconcile ownership in a transaction:
+
+      BEGIN;
+      UPDATE migrations
+      SET migration = '1970_01_01_000001_create_settings_table'
+      WHERE migration = '2022_12_14_083707_create_settings_table'
+        AND NOT EXISTS (
+          SELECT 1 FROM migrations
+          WHERE migration = '1970_01_01_000001_create_settings_table'
+        );
+      -- Verify UPDATE 1 and the canonical entry before committing.
+      COMMIT;
+
+  Abort if the expected ledger or schema does not match; use a reviewed deployment procedure rather than a compatibility migration, table recreation or blind backfill. Run `php artisan migrate:status`, `php artisan migrate --pretend --force` and then `php artisan migrate --force` after review. Pretend mode emits SQL but does not prove that the SQL will execute against existing data.
+- Compare `config('app.timezone')`, `config('database.connections.pgsql.timezone')` and the result of PostgreSQL `SHOW TIME ZONE` from the web, queue and scheduler runtime. Audit timestamps in `event_occurrences`, `ticket_types` and `event_registrations` against independently recorded event times, payment records and logs if the prior app and database session zones differed. Do not blanket-shift historical timestamps.
+- Verify that the event with slug `ai-data-masterclass` has title `Data to Decisions with AI` in each active database. Update that single record through the normal event editor if it differs; do not reintroduce a presentation override or rerun the entire seeder in production.
