@@ -18,6 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
+      COMMERCE_REF: 419e9ea8f2a46865ccb99893a342e8646359ab5b
       APP_ENV: testing
       APP_KEY: 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
       CACHE_STORE: array
@@ -34,7 +35,11 @@ jobs:
           persist-credentials: false
 
       - name: Checkout Commerce packages
-        run: git clone --depth 1 --single-branch --branch main https://github.com/AIArmada/commerce.git ../commerce
+        run: |
+          git init ../commerce
+          git -C ../commerce remote add origin https://github.com/AIArmada/commerce.git
+          git -C ../commerce fetch --depth 1 origin "$COMMERCE_REF"
+          git -C ../commerce checkout --detach FETCH_HEAD
 
       - name: Set up PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
@@ -67,6 +72,15 @@ jobs:
         run: |
           mkdir -p bootstrap/cache storage/framework/{cache/data,sessions,views} storage/logs
           test -f .env || cp .env.example .env
+
+      - name: Resolve Commerce dependency lock
+        run: composer update 'aiarmada/*' --with-all-dependencies --no-interaction --no-progress --no-scripts
+
+      - name: Capture generated lockfile patch
+        run: |
+          echo COMPOSER_LOCK_PATCH_BEGIN
+          git diff --no-color -- composer.lock
+          echo COMPOSER_LOCK_PATCH_END
 
       - name: Install Composer dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
