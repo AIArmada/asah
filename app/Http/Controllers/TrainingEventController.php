@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Models\TrainingEvent;
 use App\Models\TrainingEventMedia;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -44,14 +45,14 @@ class TrainingEventController extends Controller
             ->with('title', $event->title.' | Real AI Stories | Asah');
     }
 
-    public function media(TrainingEvent $event, TrainingEventMedia $media): BinaryFileResponse|RedirectResponse
+    public function media(Request $request, TrainingEvent $event, TrainingEventMedia $media): BinaryFileResponse|RedirectResponse
     {
         abort_unless($event->is_published && $media->is_published && $media->training_event_id === $event->getKey(), 404);
 
         $externalUrl = $media->safe_external_url;
 
         if ($externalUrl !== null && ! $media->storage_path) {
-            return redirect()->away($externalUrl);
+            return redirect()->away($externalUrl, 302, ['Cache-Control' => 'private, no-store']);
         }
 
         abort_unless(is_string($media->storage_path) && $media->storage_path !== '', 404);
@@ -83,11 +84,16 @@ class TrainingEventController extends Controller
             404,
         );
 
-        return response()->file($disk->path($media->storage_path), [
-            'Cache-Control' => 'public, max-age=31536000, immutable',
+        $response = response()->file($disk->path($media->storage_path), [
             'Content-Security-Policy' => "default-src 'none'; img-src 'self'; media-src 'self';",
             'Content-Type' => $mimeType,
             'X-Content-Type-Options' => 'nosniff',
         ]);
+
+        $response->headers->set('Cache-Control', 'private, no-cache, must-revalidate');
+        $response->setLastModified(max($response->getLastModified(), $media->updated_at, $event->updated_at));
+        $response->isNotModified($request);
+
+        return $response;
     }
 }

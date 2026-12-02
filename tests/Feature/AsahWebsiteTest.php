@@ -1253,6 +1253,35 @@ it('shows a published past training story with its local media', function (): vo
         ->assertHeader('X-Content-Type-Options', 'nosniff');
 });
 
+it('revalidates cached training media against its current publication status', function (): void {
+    Storage::fake('local');
+    Storage::disk('local')->put('events/revalidate.jpg', 'local-image');
+
+    $event = TrainingEvent::factory()->create(['is_published' => true]);
+    $media = TrainingEventMedia::factory()->image('events/revalidate.jpg')->for($event, 'trainingEvent')->create([
+        'is_published' => true,
+    ]);
+    $url = route('past-trainings.media', [$event, $media]);
+
+    $response = $this->get($url)->assertOk();
+    $lastModified = $response->headers->get('Last-Modified');
+    $cacheControl = $response->headers->get('Cache-Control');
+
+    expect($lastModified)->not->toBeNull()
+        ->and($cacheControl)->toContain('private', 'no-cache', 'must-revalidate')
+        ->not->toContain('immutable');
+
+    $headers = ['If-Modified-Since' => $lastModified];
+    $this->get($url, $headers)->assertStatus(304);
+
+    $media->update(['is_published' => false]);
+    $this->get($url, $headers)->assertNotFound();
+
+    $media->update(['is_published' => true]);
+    $event->update(['is_published' => false]);
+    $this->get($url, $headers)->assertNotFound();
+});
+
 it('scopes published media to its parent training event and safe media types', function (): void {
     Storage::fake('local');
     Storage::disk('local')->put('events/allowed.jpg', 'local-image');
