@@ -73,7 +73,7 @@ class TrainingController extends Controller
             ->where('visibility', 'public')
             ->where('starts_at', '>', now())
             ->whereHas('event', fn (Builder $query) => $query->where('status', 'published')->public())
-            ->whereHas('ticketTypes', fn (Builder $query) => $query->public()->where('status', 'active')->whereNotNull('price'))
+            ->whereHas('ticketTypes', OccurrenceBooking::constrainEligibleTickets(...))
             ->orderBy('starts_at')
             ->orderBy('id')
             ->take(4)

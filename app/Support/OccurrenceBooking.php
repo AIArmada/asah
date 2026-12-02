@@ -6,6 +6,8 @@ namespace App\Support;
 
 use AIArmada\Events\Features\Catalog\Models\EventOccurrence;
 use AIArmada\Ticketing\Features\TicketTypes\Models\TicketType;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**
  * Booking helpers for occurrences: ticket lookup, pricing (minor units),
@@ -22,13 +24,26 @@ final class OccurrenceBooking
                 ->first();
         }
 
-        return $occurrence->ticketTypes()
-            ->public()
+        $query = $occurrence->ticketTypes();
+        self::constrainSelectedTicket($query);
+
+        return $query->first();
+    }
+
+    public static function constrainEligibleTickets(Builder|Relation $query): void
+    {
+        $query->public()
             ->where('status', 'active')
-            ->whereNotNull('price')
-            ->orderBy('sort_order')
+            ->whereNotNull('price');
+    }
+
+    public static function constrainSelectedTicket(Builder|Relation $query): void
+    {
+        self::constrainEligibleTickets($query);
+
+        $query->orderBy('sort_order')
             ->orderBy('id')
-            ->first();
+            ->limit(1);
     }
 
     public static function priceCents(EventOccurrence $occurrence): ?int

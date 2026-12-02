@@ -443,10 +443,13 @@ it('loads only the display attributes and first eligible ticket for each homepag
 });
 
 it('fills the homepage session limit with explicitly priced tickets and skips unpriced tickets consistently', function (): void {
-    $course = $this->createCourse();
+    $course = $this->createCourse(['price_cents' => 0]);
+    $course->update(['pricing_mode' => 'free']);
 
     foreach (range(1, 4) as $days) {
         $occurrence = $this->createSession($course, [
+            'pricing_mode' => 'free',
+            'price_cents' => 0,
             'starts_at' => now()->addDays($days),
             'ends_at' => now()->addDays($days)->addHours(3),
         ]);
@@ -457,6 +460,8 @@ it('fills the homepage session limit with explicitly priced tickets and skips un
 
     $sessions = collect(range(5, 8))->map(function (int $days) use ($course) {
         $occurrence = $this->createSession($course, [
+            'pricing_mode' => 'free',
+            'price_cents' => 0,
             'starts_at' => now()->addDays($days),
             'ends_at' => now()->addDays($days)->addHours(3),
         ]);
@@ -474,11 +479,11 @@ it('fills the homepage session limit with explicitly priced tickets and skips un
         ->assertViewHas('upcomingSessions', fn ($result): bool => $result->modelKeys() === $sessions->map(fn ($session) => $session->getKey())->all());
 
     $selected = $sessions->first();
-    expect(\App\Support\OccurrenceBooking::priceCents($selected->fresh()))->toBe(59000)
-        ->and(\App\Support\OccurrenceBooking::priceCents($selected->fresh()->load('ticketTypes')))->toBe(59000);
+    expect(\App\Support\OccurrenceBooking::priceCents($selected->fresh()))->toBe(0)
+        ->and(\App\Support\OccurrenceBooking::priceCents($selected->fresh()->load('ticketTypes')))->toBe(0);
 
     Livewire::test(Checkout::class, ['occurrence' => $selected->getKey()])
-        ->assertSee('RM 590.00');
+        ->assertSee('RM 0.00');
 });
 
 it('renders the team training page with a working enquiry form', function (): void {
