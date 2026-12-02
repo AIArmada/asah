@@ -23,15 +23,6 @@ final class OccurrenceObserver
         if ($occurrence->wasChanged(['status', 'capacity']) || ! $occurrence->ticketTypes()->where('status', 'active')->exists()) {
             $this->ensureTicket($occurrence);
         }
-
-            return;
-        }
-
-        if (! $occurrence->wasChanged(['status', 'capacity'])) {
-            return;
-        }
-
-        $this->ensureTicket($occurrence);
     }
 
     private function ensureTicket(EventOccurrence $occurrence): void
