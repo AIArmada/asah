@@ -1186,6 +1186,19 @@ it('bounds public story previews while retaining published image order', functio
                 && $story->publishedImages->modelKeys() === [$first->getKey(), $second->getKey()];
         });
 
+    $this->get(route('past-trainings.index'))
+        ->assertOk()
+        ->assertSee('src="'.route('past-trainings.media', [$event, $first]).'"', false)
+        ->assertSee('src="'.route('past-trainings.media', [$event, $second]).'"', false)
+        ->assertViewHas('events', function ($events) use ($first, $second): bool {
+            $story = $events->getCollection()->first();
+
+            return ! array_key_exists('story', $story->getAttributes())
+                && ! array_key_exists('outcomes', $story->getAttributes())
+                && $story->publishedMedia->modelKeys() === [$first->getKey()]
+                && $story->publishedImages->modelKeys() === [$first->getKey(), $second->getKey()];
+        });
+
     $this->get(route('past-trainings.show', $event))
         ->assertOk()
         ->assertViewHas('event', fn ($story): bool => $story->publishedImages->count() === 9);

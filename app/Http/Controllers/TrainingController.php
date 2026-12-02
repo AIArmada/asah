@@ -17,6 +17,7 @@ class TrainingController extends Controller
     public function why(): View
     {
         $story = TrainingEvent::query()
+            ->select(['id', 'slug', 'title', 'organization'])
             ->published()
             ->where('is_featured', true)
             ->with(['publishedImages' => fn ($query) => $query->limit(3)])
@@ -73,6 +74,7 @@ class TrainingController extends Controller
             ->values();
 
         $featuredPastTrainings = TrainingEvent::query()
+            ->select(['id', 'slug', 'title', 'organization', 'event_date', 'event_period', 'format', 'summary'])
             ->published()
             ->where('is_featured', true)
             ->with(['publishedMedia' => fn ($query) => $query->limit(1), 'publishedImages' => fn ($query) => $query->limit(2)])

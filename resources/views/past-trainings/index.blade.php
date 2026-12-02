@@ -50,7 +50,6 @@
     <section id="stories" class="as-section">
         <div class="as-container">
             @if ($featuredStory)
-                @php($featuredMedia = $featuredStory->featuredMedia)
                 <div class="as-stories-feature" data-reveal>
                     <div class="as-stories-feature__media">
                         @if ($featuredMedia?->media_type === 'image')

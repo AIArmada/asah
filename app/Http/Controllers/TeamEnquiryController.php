@@ -18,6 +18,7 @@ class TeamEnquiryController extends Controller
     public function index(): View
     {
         $stories = TrainingEvent::query()
+            ->select(['id', 'slug', 'title', 'organization', 'summary'])
             ->published()
             ->with(['publishedImages' => fn ($query) => $query->limit(1)])
             ->orderByDesc('is_featured')

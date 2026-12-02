@@ -16,11 +16,13 @@ class TrainingEventController extends Controller
     public function index(): View
     {
         $events = TrainingEvent::query()
+            ->select(['id', 'slug', 'title', 'organization', 'event_date', 'event_period', 'format', 'summary', 'testimonial_quote', 'testimonial_name', 'testimonial_role', 'testimonial_consent_at'])
             ->published()
             ->with(['publishedMedia' => fn ($query) => $query->limit(1)])
             ->orderByDesc('is_featured')
             ->orderByDesc('event_date')
             ->orderBy('sort_order')
+            ->orderBy('id')
             ->paginate(12);
 
         $events->getCollection()->first()?->load(['publishedImages' => fn ($query) => $query->limit(2)]);
