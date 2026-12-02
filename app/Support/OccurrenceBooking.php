@@ -100,9 +100,14 @@ final class OccurrenceBooking
 
     public static function priceLabel(EventOccurrence $occurrence): string
     {
-        $price = self::priceCents($occurrence);
+        return self::formatPrice(self::priceCents($occurrence));
+    }
 
-        return $price === null ? 'Price to be announced' : 'RM '.number_format($price / 100, 0);
+    public static function formatPrice(?int $cents): string
+    {
+        return $cents === null
+            ? 'Price to be announced'
+            : 'RM '.number_format($cents / 100, $cents % 100 === 0 ? 0 : 2);
     }
 
     public static function isBookable(EventOccurrence $occurrence, int $requestedSeats = 1): bool

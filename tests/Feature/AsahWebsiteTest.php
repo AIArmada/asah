@@ -1561,6 +1561,21 @@ it('keeps existing tickets synchronized during a postponement without creating d
         ->and($draft->ticketTypes()->firstOrFail()->price)->toBe(77700);
 });
 
+it('displays exact ticket prices including sen consistently across public booking pages', function (): void {
+    $event = $this->createCourse(['price_cents' => 59050]);
+    $session = $this->createSession($event);
+
+    expect(\App\Support\OccurrenceBooking::priceLabel($session))->toBe('RM 590.50')
+        ->and(\App\Support\OccurrenceBooking::formatPrice(59000))->toBe('RM 590')
+        ->and(\App\Support\OccurrenceBooking::formatPrice(0))->toBe('RM 0')
+        ->and(\App\Support\OccurrenceBooking::formatPrice(null))->toBe('Price to be announced');
+
+    $this->get(route('home'))->assertOk()->assertSee('RM 590.50');
+    $this->get(route('courses.show', $event->slug))->assertOk()->assertSee('RM 590.50');
+    Livewire::test(CourseCatalog::class)->assertSee('RM 590.50');
+    Livewire::test(Checkout::class, ['occurrence' => $session->getKey()])->assertSee('RM 590.50');
+});
+
 it('syncs the public ticket price when an event price changes', function (): void {
     $event = $this->createCourse();
     $session = $this->createSession($event);

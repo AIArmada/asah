@@ -228,11 +228,7 @@ final readonly class EventPresenter
 
     public function priceLabel(): string
     {
-        $price = $this->pricePerPax();
-
-        return $price === null
-            ? 'Price to be announced'
-            : 'RM '.number_format($price, 0);
+        return OccurrenceBooking::formatPrice($this->priceCents());
     }
 
     public function isFeatured(): bool
