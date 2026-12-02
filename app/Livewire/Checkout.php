@@ -56,7 +56,7 @@ class Checkout extends Component
 
         $session = $this->session;
 
-        abort_unless($session instanceof EventOccurrence && OccurrenceBooking::isBookable($session), 404);
+        abort_unless($session instanceof EventOccurrence && OccurrenceBooking::acceptsBookings($session) && $this->remainingSlots >= 1, 404);
     }
 
     #[Computed]
@@ -66,7 +66,7 @@ class Checkout extends Component
             ->whereKey($this->occurrenceId)
             ->where('visibility', 'public')
             ->whereHas('event', fn ($query) => $query->published()->public())
-            ->with(['event', 'ticketTypes' => fn ($query) => $query->public()->where('status', 'active')->orderBy('sort_order')->orderBy('id')])
+            ->with(['event:id,slug,title,metadata', 'ticketTypes' => fn ($query) => $query->public()->where('status', 'active')->orderBy('sort_order')->orderBy('id')->limit(1)])
             ->first();
     }
 

@@ -60,10 +60,13 @@ final class OccurrenceBooking
 
     public static function isBookable(EventOccurrence $occurrence, int $requestedSeats = 1): bool
     {
-        if ($requestedSeats < 1) {
-            return false;
-        }
+        return $requestedSeats >= 1
+            && self::acceptsBookings($occurrence)
+            && self::remainingSlots($occurrence) >= $requestedSeats;
+    }
 
+    public static function acceptsBookings(EventOccurrence $occurrence): bool
+    {
         if (self::priceCents($occurrence) === null) {
             return false;
         }
@@ -72,11 +75,7 @@ final class OccurrenceBooking
             return false;
         }
 
-        if (! $occurrence->status->equals('scheduled', 'published', 'live')) {
-            return false;
-        }
-
-        return self::remainingSlots($occurrence) >= $requestedSeats;
+        return $occurrence->status->equals('scheduled', 'published', 'live');
     }
 
     public static function mode(EventOccurrence $occurrence): string

@@ -695,6 +695,38 @@ it('presents AI Brand Makeover 101 with its local visual playbook', function ():
         ->assertSee('Brand-to-Growth');
 });
 
+it('loads only the selected checkout ticket and queries display capacity once', function (): void {
+    $event = $this->createCourse();
+    $session = $this->createSession($event, ['capacity' => 5]);
+    $session->ticketTypes()->update(['sort_order' => 10]);
+
+    \AIArmada\Ticketing\Features\TicketTypes\Models\TicketType::factory()
+        ->forHost($session)
+        ->create(['price' => 100, 'sort_order' => 20, 'visibility' => 'public', 'status' => 'active']);
+
+    $this->createRegistration($event, $session, ['status' => 'confirmed', 'total_participants' => 2]);
+
+    \Illuminate\Support\Facades\DB::flushQueryLog();
+    \Illuminate\Support\Facades\DB::enableQueryLog();
+
+    try {
+        Livewire::test(Checkout::class, ['occurrence' => $session->getKey()])
+            ->assertViewHas('session', fn ($loaded): bool => $loaded->ticketTypes->count() === 1
+                && ! array_key_exists('description', $loaded->event->getAttributes())
+                && \App\Support\OccurrenceBooking::priceCents($loaded) === 59000)
+            ->assertSee('3 places still available.');
+
+        $capacityQueries = collect(\Illuminate\Support\Facades\DB::getQueryLog())
+            ->filter(fn (array $query): bool => str_contains(strtolower($query['query']), 'sum(')
+                && str_contains($query['query'], 'total_participants'));
+
+        expect($capacityQueries)->toHaveCount(1);
+    } finally {
+        \Illuminate\Support\Facades\DB::disableQueryLog();
+        \Illuminate\Support\Facades\DB::flushQueryLog();
+    }
+});
+
 it('rejects a checkout that exceeds the remaining capacity', function (): void {
     $event = $this->createCourse();
     $session = $this->createSession($event, ['capacity' => 3]);
