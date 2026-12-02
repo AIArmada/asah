@@ -95,6 +95,139 @@ jobs:
       - name: Install Composer dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
+      - name: Audit tracked credentials without printing values
+        run: |
+          git fetch --depth 1 origin 0480e5282b106c47095d5c6d670b8c47a0315f51
+          python3 - <<'PY'
+          import pathlib, re, subprocess
+          old = subprocess.check_output(['git', 'show', '0480e5282b106c47095d5c6d670b8c47a0315f51:.env.example'])
+          keys = [b'APP_KEY', b'ASAH_ADMIN_PASSWORD', b'CHIP_COLLECT_API_KEY', b'CHIP_COLLECT_BRAND_ID']
+          values = {}
+          for key in keys:
+              match = re.search(rb'^' + key + rb'=(.*)        run: npm ci --ignore-scripts
+
+      - name: Build frontend assets
+        run: |
+          npm run build
+          test -f public/build/manifest.json
+
+      - name: Frontend regression tests
+        run: node --test tests/js/*.test.mjs
+
+      - name: SQLite tests
+        run: composer test
+
+      - name: PostgreSQL tests
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: '5432'
+          DB_DATABASE: asah_test
+          DB_USERNAME: asah_test
+          DB_PASSWORD: asah_test
+          DB_URL: ''
+        run: composer test
+, old, re.M)
+              if match:
+                  value = match.group(1).strip().strip(b'"').strip(b"'")
+                  if value:
+                      values[key] = value
+          files = [pathlib.Path(x.decode()) for x in subprocess.check_output(['git', 'ls-files', '-z']).split(b'\0') if x]
+          hits = {key: [] for key in values}
+          patterns = {
+              'private_key': rb'-----BEGIN (?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----',
+              'aws_access_key': rb'\b(?:AKIA|ASIA)[A-Z0-9]{16}\b',
+              'github_token': rb'\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})\b',
+              'credential_assignment': rb'(?im)^[ \t]*(?:export[ \t]+)?(?:APP_KEY|ASAH_ADMIN_PASSWORD|CHIP_COLLECT_API_KEY|CHIP_COLLECT_BRAND_ID|DB_PASSWORD|AWS_SECRET_ACCESS_KEY|MAIL_PASSWORD|STRIPE_SECRET|GITHUB_TOKEN)[ \t]*=[ \t]*[^\r\n \t#]+',
+          }
+          found = {name: [] for name in patterns}
+          for path in files:
+              if not path.is_file() or path.is_symlink():
+                  continue
+              data = path.read_bytes()
+              for key, value in values.items():
+                  if value in data:
+                      hits[key].append(str(path))
+              if b'\0' in data[:4096]:
+                  continue
+              for name, pattern in patterns.items():
+                  if re.search(pattern, data):
+                      found[name].append(str(path))
+          print('AUDIT_TRACKED_FILES', len(files))
+          for key, paths in hits.items():
+              print('AUDIT_HISTORICAL_MATCH', key.decode(), len(paths), paths)
+          for name, paths in found.items():
+              print('AUDIT_PATTERN_MATCH', name, len(paths), paths)
+          PY
+
+      - name: Audit settings migration on disposable PostgreSQL database
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: '5432'
+          DB_DATABASE: asah_cutover_audit
+          DB_USERNAME: asah_test
+          DB_PASSWORD: asah_test
+          DB_URL: ''
+          PGPASSWORD: asah_test
+        run: |
+          createdb -h 127.0.0.1 -U asah_test asah_cutover_audit
+          audit_dir="$(mktemp -d)"
+          trap 'rm -rf "$audit_dir"; dropdb -h 127.0.0.1 -U asah_test --if-exists asah_cutover_audit' EXIT
+          old_migration=2022_12_14_083707_create_settings_table
+          canonical=1970_01_01_000001_create_settings_table
+          git show "0480e5282b106c47095d5c6d670b8c47a0315f51:database/migrations/$old_migration.php" > "$audit_dir/$old_migration.php"
+          canonical_path="$(realpath ../commerce/packages/commerce-support/database/migrations/$canonical.php)"
+          php artisan migrate --path="$audit_dir/$old_migration.php" --realpath --force
+          psql -h 127.0.0.1 -U asah_test -d asah_cutover_audit -v ON_ERROR_STOP=1 -c "SELECT migration, batch FROM migrations; SELECT column_name, data_type FROM information_schema.columns WHERE table_schema='public' AND table_name='settings' ORDER BY ordinal_position;"
+          php artisan migrate --pretend --path="$canonical_path" --realpath --force
+          if php artisan migrate --path="$canonical_path" --realpath --force > "$audit_dir/actual.log" 2>&1; then
+            echo "AUDIT_UNEXPECTED: duplicate migration succeeded"
+            exit 1
+          fi
+          grep -E '42P07|already exists' "$audit_dir/actual.log"
+          echo "AUDIT_DUPLICATE_CREATE_CONFIRMED"
+          psql -h 127.0.0.1 -U asah_test -d asah_cutover_audit -v ON_ERROR_STOP=1 <<'SQL'
+          BEGIN;
+          ALTER TABLE settings
+            ALTER COLUMN payload TYPE jsonb USING payload::jsonb,
+            ALTER COLUMN created_at TYPE timestamptz USING created_at AT TIME ZONE 'Asia/Kuala_Lumpur',
+            ALTER COLUMN updated_at TYPE timestamptz USING updated_at AT TIME ZONE 'Asia/Kuala_Lumpur';
+          UPDATE migrations SET migration='1970_01_01_000001_create_settings_table'
+          WHERE migration='2022_12_14_083707_create_settings_table';
+          COMMIT;
+          SELECT migration, batch FROM migrations;
+          SELECT column_name, data_type FROM information_schema.columns WHERE table_schema='public' AND table_name='settings' ORDER BY ordinal_position;
+          SQL
+          php artisan migrate --pretend --path="$canonical_path" --realpath --force
+          php artisan migrate --path="$canonical_path" --realpath --force
+
+      - name: Audit effective owner defaults and seeded course
+        run: |
+          php -r '
+          require "vendor/autoload.php";
+          $app = require "bootstrap/app.php";
+          $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+          foreach ([
+              "events" => \AIArmada\Events\Features\Catalog\Models\Event::class,
+              "ticketing" => \AIArmada\Ticketing\Features\TicketTypes\Models\TicketType::class,
+              "checkout" => \AIArmada\Checkout\Models\CheckoutSession::class,
+              "chip" => \AIArmada\Chip\Models\ChipModel::class,
+          ] as $package => $model) {
+              $owner = \AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory::forModelClass($model);
+              echo "AUDIT_OWNER ", $package, " ", json_encode([
+                  "raw_include_global" => config($package . ".owner.include_global"),
+                  "raw_auto_assign" => config($package . ".owner.auto_assign_on_create"),
+                  "enabled" => $owner->enabled,
+                  "include_global" => $owner->includeGlobal,
+                  "auto_assign_on_create" => $owner->autoAssignOnCreate,
+              ]), PHP_EOL;
+              if ($owner->enabled || $owner->includeGlobal || !$owner->autoAssignOnCreate) exit(1);
+          }
+          echo "AUDIT_TIMEZONE ", json_encode([config("app.timezone"), config("database.connections.pgsql.timezone")]), PHP_EOL;
+          if (config("app.timezone") !== config("database.connections.pgsql.timezone")) exit(1);
+          '
+
       - name: Install frontend dependencies
         run: npm ci --ignore-scripts
 
