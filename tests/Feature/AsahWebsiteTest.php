@@ -593,6 +593,7 @@ it('validates enquiry confirmation parameters without trusting malformed query v
         ['submitted' => 1, 'enquiry' => $enquiry->getKey(), 'token' => [$token]],
         ['submitted' => [1], 'enquiry' => $enquiry->getKey(), 'token' => $token],
         ['submitted' => 1, 'enquiry' => $enquiry->getKey(), 'token' => 'invalid'],
+        ['submitted' => 1, 'enquiry' => 'not-an-id', 'token' => hash_hmac('sha256', 'not-an-id', (string) config('app.key'))],
     ] as $query) {
         $this->get(route('for-teams', $query))
             ->assertOk()

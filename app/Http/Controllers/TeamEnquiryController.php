@@ -10,7 +10,6 @@ use App\Models\TeamEnquiry;
 use App\Models\TrainingEvent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 use Throwable;
@@ -35,7 +34,7 @@ class TeamEnquiryController extends Controller
         $submitted = $request->session()->get('enquiry_submitted') === true
             || (($query['submitted'] ?? null) === '1'
                 && is_string($enquiryId)
-                && Str::isUuid($enquiryId)
+                && preg_match('/\A[1-9][0-9]*\z/', $enquiryId) === 1
                 && is_string($token)
                 && hash_equals(hash_hmac('sha256', $enquiryId, (string) config('app.key')), $token));
 
