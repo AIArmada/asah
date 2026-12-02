@@ -541,6 +541,43 @@ it('renders a course detail page with its upcoming sessions', function (): void 
         ->assertDontSee('Confirm Your Place');
 });
 
+it('loads only display fields and the selected ticket for every public course session', function (): void {
+    $course = $this->createCourse();
+    $first = $this->createSession($course);
+    $second = $this->createSession($course, ['starts_at' => now()->addDays(10), 'ends_at' => now()->addDays(10)->addHours(3)]);
+    $past = $this->createSession($course, ['starts_at' => now()->subDays(2), 'ends_at' => now()->subDays(2)->addHours(3)]);
+    $withoutTicket = $this->createSession($course, ['starts_at' => now()->addDays(12), 'ends_at' => now()->addDays(12)->addHours(3)]);
+    $withoutTicket->ticketTypes()->update(['visibility' => 'hidden']);
+
+    foreach ([$first, $second] as $occurrence) {
+        $occurrence->ticketTypes()->update(['sort_order' => 10]);
+
+        foreach ([
+            ['sort_order' => 20, 'visibility' => 'public', 'status' => 'active'],
+            ['sort_order' => 0, 'visibility' => 'hidden', 'status' => 'active'],
+            ['sort_order' => 0, 'visibility' => 'public', 'status' => 'cancelled'],
+        ] as $attributes) {
+            \AIArmada\Ticketing\Features\TicketTypes\Models\TicketType::factory()
+                ->forHost($occurrence)
+                ->create(['price' => 100, ...$attributes]);
+        }
+    }
+
+    Livewire::test(\App\Livewire\CourseShow::class, ['slug' => $course->slug])
+        ->assertViewHas('course', fn ($presenter): bool => ! array_key_exists('type', $presenter->event->getAttributes())
+            && $presenter->description() === $course->description)
+        ->assertViewHas('sessions', function ($sessions) use ($first, $second): bool {
+            return $sessions->modelKeys() === [$first->getKey(), $second->getKey()]
+                && $sessions->every(fn ($session): bool => ! array_key_exists('ends_at', $session->getAttributes())
+                    && array_key_exists('blocking_participant_count', $session->getAttributes())
+                    && $session->ticketTypes->count() === 1
+                    && \App\Support\OccurrenceBooking::priceCents($session) === 59000);
+        })
+        ->assertSee('RM 590')
+        ->assertDontSee(route('checkout', $past->getKey()))
+        ->assertDontSee(route('checkout', $withoutTicket->getKey()));
+});
+
 it('presents the Data to Decisions with AI curriculum', function (): void {
     $event = Event::factory()->create([
         'title' => 'Data to Decisions with AI',

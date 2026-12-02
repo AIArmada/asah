@@ -30,6 +30,7 @@ class CourseCatalog extends Component
     {
         $allCourses = EventPresenter::cardQuery()
             ->orderBy('title')
+            ->orderBy('id')
             ->get()
             ->map(fn (Event $event): EventPresenter => new EventPresenter($event));
 

@@ -23,10 +23,12 @@ final readonly class EventPresenter
     public static function activeBySlug(string $slug): ?self
     {
         $event = self::activeQuery()
+            ->select(['id', 'slug', 'title', 'summary', 'description', 'metadata'])
             ->where('slug', $slug)
             ->with(['occurrences' => function (Relation $query): void {
                 self::constrainUpcomingOccurrences($query);
-                $query->withSum(['registrations as blocking_participant_count' => fn (Builder $registrationQuery) => $registrationQuery->whereIn('status', config('events.lifecycle.registration.capacity_blocking_statuses'))], 'total_participants');
+                $query->select(['id', 'event_id', 'starts_at', 'capacity', 'metadata'])
+                    ->withSum(['registrations as blocking_participant_count' => fn (Builder $registrationQuery) => $registrationQuery->whereIn('status', config('events.lifecycle.registration.capacity_blocking_statuses'))], 'total_participants');
             }])
             ->first();
 
@@ -49,14 +51,7 @@ final readonly class EventPresenter
     {
         self::constrainUpcomingOccurrences($query);
 
-        $query->select(['id', 'event_id', 'starts_at'])
-            ->with(['ticketTypes' => fn ($ticketQuery) => $ticketQuery
-                ->select(['id', 'ticketable_id', 'ticketable_type', 'price', 'status', 'visibility', 'sort_order'])
-                ->public()
-                ->where('status', 'active')
-                ->orderBy('sort_order')
-                ->orderBy('id')
-                ->limit(1)]);
+        $query->select(['id', 'event_id', 'starts_at']);
     }
 
     public static function constrainUpcomingOccurrences(Relation $query): void
@@ -64,8 +59,19 @@ final readonly class EventPresenter
         $query->whereIn('status', ['scheduled', 'published', 'live'])
             ->where('visibility', 'public')
             ->where('starts_at', '>', now())
-            ->with(['ticketTypes' => fn ($ticketQuery) => $ticketQuery->public()->where('status', 'active')->orderBy('sort_order')->orderBy('id')])
-            ->orderBy('starts_at');
+            ->with(['ticketTypes' => self::constrainDisplayTicket(...)])
+            ->orderBy('starts_at')
+            ->orderBy('id');
+    }
+
+    public static function constrainDisplayTicket(Relation $query): void
+    {
+        $query->select(['id', 'ticketable_id', 'ticketable_type', 'price', 'status', 'visibility', 'sort_order'])
+            ->public()
+            ->where('status', 'active')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->limit(1);
     }
 
     public function title(): string

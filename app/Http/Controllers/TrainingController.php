@@ -44,12 +44,14 @@ class TrainingController extends Controller
         $featuredCourses = EventPresenter::cardQuery()
             ->where('metadata->is_featured', true)
             ->orderBy('title')
+            ->orderBy('id')
             ->take(3)
             ->get();
 
         if ($featuredCourses->isEmpty()) {
             $featuredCourses = EventPresenter::cardQuery()
                 ->orderBy('title')
+                ->orderBy('id')
                 ->take(3)
                 ->get();
         }
@@ -63,13 +65,7 @@ class TrainingController extends Controller
             ->select(['id', 'event_id', 'starts_at', 'capacity', 'metadata'])
             ->with([
                 'event:id,title',
-                'ticketTypes' => fn ($query) => $query
-                    ->select(['id', 'ticketable_id', 'ticketable_type', 'price', 'status', 'visibility', 'sort_order'])
-                    ->public()
-                    ->where('status', 'active')
-                    ->orderBy('sort_order')
-                    ->orderBy('id')
-                    ->limit(1),
+                'ticketTypes' => EventPresenter::constrainDisplayTicket(...),
             ])
             ->withSum(['registrations as blocking_participant_count' => fn (Builder $query) => $query->whereIn('status', config('events.lifecycle.registration.capacity_blocking_statuses'))], 'total_participants')
             ->whereIn('status', ['scheduled', 'published', 'live'])

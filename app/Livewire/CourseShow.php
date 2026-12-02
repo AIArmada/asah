@@ -65,6 +65,7 @@ class CourseShow extends Component
             ->whereKeyNot($course->event->getKey())
             ->with(['occurrences' => EventPresenter::constrainCardOccurrences(...)])
             ->orderBy('title')
+            ->orderBy('id')
             ->take(3)
             ->get()
             ->map(fn (Event $event): EventPresenter => new EventPresenter($event));
