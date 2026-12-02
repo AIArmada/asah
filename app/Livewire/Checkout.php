@@ -99,6 +99,19 @@ class Checkout extends Component
     }
 
     #[Computed]
+    public function maximumParticipants(): int
+    {
+        $session = $this->session;
+        $ticket = $session instanceof EventOccurrence ? OccurrenceBooking::ticketType($session) : null;
+
+        return max(0, min(
+            $this->remainingSlots,
+            $ticket?->max_quantity ?? $this->remainingSlots,
+            (int) config('ticketing.cart.max_participants', 100),
+        ));
+    }
+
+    #[Computed]
     public function capacity(): int
     {
         $session = $this->session;
@@ -115,7 +128,7 @@ class Checkout extends Component
         $this->ensureSubmissionRateLimit();
 
         $data = $this->validate([
-            'pax' => ['required', 'integer', 'min:1', 'max:'.$this->remainingSlots],
+            'pax' => ['required', 'integer', 'min:1', 'max:'.$this->maximumParticipants],
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:120'],
             'phone' => ['required', 'string', 'max:30'],

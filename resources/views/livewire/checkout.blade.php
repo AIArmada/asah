@@ -48,8 +48,11 @@
 
                             <div class="as-field">
                                 <label for="checkout-pax" class="as-label">Number of participants</label>
-                                <input id="checkout-pax" type="number" min="1" max="{{ $this->remainingSlots }}" class="as-input @error('pax') is-invalid @enderror" wire:model="pax" @error('pax') aria-describedby="checkout-pax-error" aria-invalid="true" @enderror>
+                                <input id="checkout-pax" type="number" min="1" max="{{ $this->maximumParticipants }}" class="as-input @error('pax') is-invalid @enderror" wire:model="pax" @error('pax') aria-describedby="checkout-pax-error" aria-invalid="true" @enderror>
                                 <span class="as-help">{{ $this->remainingSlots }} places still available.</span>
+                                @if ($this->maximumParticipants < $this->remainingSlots)
+                                    <span class="as-help">Maximum {{ $this->maximumParticipants }} participants per booking.</span>
+                                @endif
                                 @error('pax')<span class="as-error" id="checkout-pax-error">{{ $message }}</span>@enderror
                             </div>
 

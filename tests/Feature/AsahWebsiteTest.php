@@ -351,6 +351,16 @@ it('shows a truthful empty state when no courses are published', function (): vo
         ->assertSee('Ask for guidance');
 });
 
+it('safely encodes category values containing apostrophes in livewire actions', function (): void {
+    $category = "Leaders' AI";
+    $course = $this->createCourse(['category' => $category]);
+
+    Livewire::test(CourseCatalog::class)
+        ->assertSee('Leaders\\u0027 AI', false)
+        ->set('category', $category)
+        ->assertViewHas('courses', fn ($courses): bool => $courses->sole()->event->getKey() === $course->getKey());
+});
+
 it('filters the course catalogue by level', function (): void {
     $beginner = $this->createCourse(['level' => 'beginner', 'category' => 'AI Foundations']);
     $beginner->update(['title' => 'Beginner Course']);
@@ -804,6 +814,35 @@ it('rejects a checkout that exceeds the remaining capacity', function (): void {
         ->assertHasErrors(['pax']);
 
     expect(EventRegistration::query()->count())->toBe(1);
+});
+
+it('bounds checkout participant allocation by the ticket and commerce cart limits', function (): void {
+    config(['ticketing.cart.max_participants' => 4]);
+    $session = $this->createSession($this->createCourse(), ['capacity' => 10]);
+    $session->ticketTypes()->update(['max_quantity' => 3]);
+
+    Livewire::test(Checkout::class, ['occurrence' => $session->getKey()])
+        ->assertSee('Maximum 3 participants per booking.')
+        ->set('name', 'Aina Rahman')
+        ->set('email', 'aina@example.com')
+        ->set('phone', '+60123456789')
+        ->set('pax', 4)
+        ->call('submit')
+        ->assertHasErrors(['pax' => 'max']);
+
+    $session->ticketTypes()->update(['max_quantity' => 8]);
+
+    Livewire::test(Checkout::class, ['occurrence' => $session->getKey()])
+        ->assertSee('Maximum 4 participants per booking.')
+        ->set('name', 'Aina Rahman')
+        ->set('email', 'aina@example.com')
+        ->set('phone', '+60123456789')
+        ->set('pax', 5)
+        ->call('submit')
+        ->assertHasErrors(['pax' => 'max']);
+
+    expect(Order::query()->count())->toBe(0)
+        ->and(CheckoutSession::query()->count())->toBe(0);
 });
 
 it('validates checkout participant details before starting payment', function (): void {

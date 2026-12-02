@@ -137,7 +137,7 @@
                         All <span class="as-chip__count">{{ $allCourses->count() }}</span>
                     </button>
                     @foreach ($categories as $categoryOption)
-                        <button type="button" class="as-chip {{ $category === $categoryOption ? 'is-active' : '' }}" wire:click="$set('category', '{{ $categoryOption }}')">
+                        <button type="button" class="as-chip {{ $category === $categoryOption ? 'is-active' : '' }}" wire:click="$set('category', @js($categoryOption))">
                             {{ $categoryOption }} <span class="as-chip__count">{{ $categoryCounts[$categoryOption] ?? 0 }}</span>
                         </button>
                     @endforeach
