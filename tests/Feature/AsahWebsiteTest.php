@@ -998,6 +998,35 @@ it('does not offer unavailable sessions as bookable in storefront links or struc
     $this->get($url)->assertNotFound();
 });
 
+it('respects ticket inventory independently of event capacity on storefront and checkout', function (): void {
+    $course = $this->createCourse();
+    $course->update(['slug' => 'ai-data-masterclass']);
+    $session = $this->createSession($course, ['capacity' => 5]);
+    $ticket = $session->ticketTypes()->firstOrFail();
+    $inventory = app(\AIArmada\Inventory\Features\Stock\Services\InventoryService::class);
+    $inventory->shipFromDefault($ticket, 3, reason: 'test-sold');
+    $url = route('checkout', $session->getKey());
+
+    Livewire::test(Checkout::class, ['occurrence' => $session->getKey()])
+        ->assertSee('2 places still available.')
+        ->assertViewHas('session', fn ($loaded): bool => (int) $loaded->ticketTypes->first()->available_inventory_quantity === 2)
+        ->set('name', 'Aina Rahman')
+        ->set('email', 'aina@example.com')
+        ->set('phone', '+60123456789')
+        ->set('pax', 3)
+        ->call('submit')
+        ->assertHasErrors(['pax' => 'max']);
+
+    $inventory->shipFromDefault($ticket, 2, reason: 'test-sold');
+
+    $this->get(route('home'))->assertOk()->assertSee('0 places left')->assertDontSee('href="'.$url.'"', false);
+    $this->get(route('courses.show', $course->slug))->assertOk()->assertSee('https://schema.org/SoldOut', false)->assertDontSee('href="'.$url.'"', false);
+    $this->get(route('courses.letter', $course->slug))->assertOk()->assertSee('https://schema.org/SoldOut', false)->assertDontSee('href="'.$url.'"', false);
+    $this->get($url)->assertNotFound();
+
+    expect(Order::query()->count())->toBe(0);
+});
+
 it('honours the minimum ticket quantity and explains free registration', function (): void {
     $session = $this->createSession($this->createCourse(['price_cents' => 0]), [
         'capacity' => 5,

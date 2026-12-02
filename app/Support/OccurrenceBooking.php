@@ -8,6 +8,7 @@ use AIArmada\Events\Features\Catalog\Models\EventOccurrence;
 use AIArmada\Ticketing\Features\TicketTypes\Models\TicketType;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Booking helpers for occurrences: ticket lookup, pricing (minor units),
@@ -51,7 +52,8 @@ final class OccurrenceBooking
     {
         self::constrainEligibleTickets($query);
 
-        $query->orderBy('sort_order')
+        $query->withSum('inventoryLevels as available_inventory_quantity', DB::raw('CASE WHEN quantity_on_hand > quantity_reserved THEN quantity_on_hand - quantity_reserved ELSE 0 END'))
+            ->orderBy('sort_order')
             ->orderBy('id')
             ->limit(1);
     }
@@ -77,6 +79,26 @@ final class OccurrenceBooking
         return max(0, ($occurrence->capacity ?? 0) - (int) $occurrence->getAttribute('blocking_participant_count'));
     }
 
+    public static function availableSlots(?TicketType $ticket, int $remainingSlots): int
+    {
+        if ($ticket === null) {
+            return 0;
+        }
+
+        if (! array_key_exists('available_inventory_quantity', $ticket->getAttributes())) {
+            throw new \LogicException('Ticket inventory availability must be loaded with the selected ticket.');
+        }
+
+        $inventory = $ticket->getAttribute('available_inventory_quantity');
+
+        return max(0, $inventory === null ? $remainingSlots : min($remainingSlots, (int) $inventory));
+    }
+
+    public static function displayAvailableSlots(EventOccurrence $occurrence): int
+    {
+        return self::availableSlots(self::ticketType($occurrence), self::displayRemainingSlots($occurrence));
+    }
+
     public static function minimumParticipants(?TicketType $ticket): int
     {
         return max(1, $ticket?->min_quantity ?? 1);
@@ -85,7 +107,7 @@ final class OccurrenceBooking
     public static function maximumParticipants(?TicketType $ticket, int $remainingSlots): int
     {
         return $ticket === null ? 0 : max(0, min(
-            $remainingSlots,
+            self::availableSlots($ticket, $remainingSlots),
             $ticket->max_quantity ?? $remainingSlots,
             (int) config('ticketing.cart.max_participants', 100),
         ));

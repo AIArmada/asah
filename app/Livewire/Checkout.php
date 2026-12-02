@@ -99,7 +99,9 @@ class Checkout extends Component
     {
         $session = $this->session;
 
-        return $session instanceof EventOccurrence ? OccurrenceBooking::remainingSlots($session) : 0;
+        return $session instanceof EventOccurrence
+            ? OccurrenceBooking::availableSlots(OccurrenceBooking::ticketType($session), OccurrenceBooking::remainingSlots($session))
+            : 0;
     }
 
     #[Computed]

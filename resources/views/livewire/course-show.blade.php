@@ -156,7 +156,7 @@
                                     </span>
                                     <span class="as-session__price">
                                         <strong>{{ \App\Support\OccurrenceBooking::priceLabel($session) }}</strong>
-                                        <span>{{ \App\Support\OccurrenceBooking::displayRemainingSlots($session) }} places left</span>
+                                        <span>{{ \App\Support\OccurrenceBooking::displayAvailableSlots($session) }} places left</span>
                                     </span>
                                     <span class="as-session__action">@if ($bookable)Reserve <x-ui.icon name="arrow-right" :size="16" />@else Unavailable @endif</span>
                                 @if ($bookable)

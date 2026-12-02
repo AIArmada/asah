@@ -5,7 +5,7 @@
     $modules = $course->modules();
     $outcomes = $course->outcomes();
     $nextSession = $sessions->first(\App\Support\OccurrenceBooking::displayBookable(...)) ?? $sessions->first();
-    $nextSessionPlaces = $nextSession ? \App\Support\OccurrenceBooking::displayRemainingSlots($nextSession) : 0;
+    $nextSessionPlaces = $nextSession ? \App\Support\OccurrenceBooking::displayAvailableSlots($nextSession) : 0;
     $challengeItems = [
         ['It is everywhere', 'Your information sits in different systems, spreadsheets and inboxes, and a clear picture is hard to find.'],
         ['Answers take too long', 'You know there is something useful in the data, but getting to it takes time and technical skill.'],
@@ -222,7 +222,7 @@
                                     <span class="as-session__title">{{ $session->starts_at->format('l, d M Y') }}</span>
                                     <span class="as-session__meta">{{ \App\Support\OccurrenceBooking::modeLabel($session) }} · {{ \App\Support\OccurrenceBooking::location($session) }}</span>
                                 </span>
-                                <span class="as-session__price"><strong>{{ \App\Support\OccurrenceBooking::priceLabel($session) }}</strong><span>{{ \App\Support\OccurrenceBooking::displayRemainingSlots($session) }} places left</span></span>
+                                <span class="as-session__price"><strong>{{ \App\Support\OccurrenceBooking::priceLabel($session) }}</strong><span>{{ \App\Support\OccurrenceBooking::displayAvailableSlots($session) }} places left</span></span>
                                 <span class="as-session__action">@if ($bookable)Reserve <x-ui.icon name="arrow-right" :size="16" />@else Unavailable @endif</span>
                             @if ($bookable)
                                 </a>
