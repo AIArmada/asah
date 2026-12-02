@@ -1490,3 +1490,21 @@ it('shows safe published story videos even without gallery images', function ():
         ->assertViewHas('event', fn ($story): bool => $story->publishedImages->isEmpty()
             && $story->publishedMedia->every(fn ($media): bool => ! array_key_exists('storage_path', $media->getAttributes())));
 });
+
+it('keeps the environment template free of application and payment credentials', function (): void {
+    $template = file_get_contents(base_path('.env.example'));
+
+    foreach ([
+        'APP_KEY',
+        'ASAH_ADMIN_PASSWORD',
+        'CHIP_COLLECT_API_KEY',
+        'CHIP_COLLECT_BRAND_ID',
+        'CHIP_COLLECT_PUBLIC_KEY',
+        'CHIP_COLLECT_WEBHOOK_PUBLIC_KEYS',
+    ] as $key) {
+        expect(preg_match('/^'.preg_quote($key, '/').'=\\s*$/m', $template))->toBe(1);
+    }
+
+    expect($template)
+        ->toContain('CHIP_LOG_REQUESTS=false', 'CHIP_LOG_RESPONSES=false', 'CHIP_WEBHOOK_VERIFY_SIGNATURE=true');
+});
