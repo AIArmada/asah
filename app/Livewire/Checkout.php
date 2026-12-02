@@ -193,7 +193,7 @@ class Checkout extends Component
                 ],
             ]);
 
-            $result = CheckoutFacade::processCheckout($checkoutSession->fresh() ?? $checkoutSession);
+            $result = CheckoutFacade::processCheckout($checkoutSession);
         } catch (InsufficientInventoryException|EventCapacityExceededException $exception) {
             report($exception);
 

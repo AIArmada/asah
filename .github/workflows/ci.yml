@@ -75,6 +75,9 @@ jobs:
           mkdir -p bootstrap/cache storage/framework/{cache/data,sessions,views} storage/logs
           test -f .env || cp .env.example .env
 
+      - name: Validate Composer manifest and lock
+        run: composer validate --no-check-publish
+
       - name: Install Composer dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
