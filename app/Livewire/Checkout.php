@@ -56,7 +56,11 @@ class Checkout extends Component
 
         $session = $this->session;
 
-        abort_unless($session instanceof EventOccurrence && OccurrenceBooking::acceptsBookings($session) && $this->remainingSlots >= 1, 404);
+        abort_unless($session instanceof EventOccurrence
+            && OccurrenceBooking::acceptsBookings($session)
+            && $this->maximumParticipants >= $this->minimumParticipants, 404);
+
+        $this->pax = $this->minimumParticipants;
     }
 
     #[Computed]
@@ -99,6 +103,15 @@ class Checkout extends Component
     }
 
     #[Computed]
+    public function minimumParticipants(): int
+    {
+        $session = $this->session;
+        $ticket = $session instanceof EventOccurrence ? OccurrenceBooking::ticketType($session) : null;
+
+        return max(1, $ticket?->min_quantity ?? 1);
+    }
+
+    #[Computed]
     public function maximumParticipants(): int
     {
         $session = $this->session;
@@ -128,7 +141,7 @@ class Checkout extends Component
         $this->ensureSubmissionRateLimit();
 
         $data = $this->validate([
-            'pax' => ['required', 'integer', 'min:1', 'max:'.$this->maximumParticipants],
+            'pax' => ['required', 'integer', 'min:'.$this->minimumParticipants, 'max:'.$this->maximumParticipants],
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:120'],
             'phone' => ['required', 'string', 'max:30'],

@@ -916,6 +916,34 @@ it('bounds checkout participant allocation by the ticket and commerce cart limit
         ->and(CheckoutSession::query()->count())->toBe(0);
 });
 
+it('honours the minimum ticket quantity and explains free registration', function (): void {
+    $session = $this->createSession($this->createCourse(['price_cents' => 0]), [
+        'capacity' => 5,
+        'pricing_mode' => 'free',
+        'price_cents' => 0,
+    ]);
+    $session->ticketTypes()->update(['min_quantity' => 3]);
+
+    Livewire::test(Checkout::class, ['occurrence' => $session->getKey()])
+        ->assertSet('pax', 3)
+        ->assertSee('Minimum 3 participants per booking.')
+        ->assertSee('This session is free; no payment is required.')
+        ->assertDontSee('Pay and confirm your place')
+        ->set('name', 'Aina Rahman')
+        ->set('email', 'aina@example.com')
+        ->set('phone', '+60123456789')
+        ->set('pax', 2)
+        ->call('submit')
+        ->assertHasErrors(['pax' => 'min']);
+
+    expect(CheckoutSession::query()->count())->toBe(0)
+        ->and(Order::query()->count())->toBe(0);
+
+    $this->createRegistration($session->event, $session, ['status' => 'confirmed', 'total_participants' => 3]);
+
+    $this->get(route('checkout', $session->getKey()))->assertNotFound();
+});
+
 it('validates checkout participant details before starting payment', function (): void {
     RateLimiter::clear('checkout-submit|127.0.0.1');
 
