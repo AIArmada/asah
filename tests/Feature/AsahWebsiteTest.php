@@ -1532,12 +1532,19 @@ it('bounds public story previews while retaining published image order', functio
         'sort_order' => 0,
     ]);
 
+    TrainingEventMedia::factory()->video('https://www.youtube.com/watch?v=featured')->for($event, 'trainingEvent')->create([
+        'is_published' => true,
+        'is_featured' => true,
+        'sort_order' => 0,
+    ]);
+
     $this->get(route('home'))
         ->assertOk()
+        ->assertSee('src="'.route('past-trainings.media', [$event, $first]).'"', false)
         ->assertViewHas('featuredPastTrainings', function ($stories) use ($first, $second): bool {
             $story = $stories->first();
 
-            return $story->publishedMedia->modelKeys() === [$first->getKey()]
+            return ! $story->relationLoaded('publishedMedia')
                 && $story->publishedImages->modelKeys() === [$first->getKey(), $second->getKey()]
                 && $story->publishedImages->every(fn ($media): bool => ! array_key_exists('storage_path', $media->getAttributes()));
         });
@@ -1551,7 +1558,7 @@ it('bounds public story previews while retaining published image order', functio
 
             return ! array_key_exists('story', $story->getAttributes())
                 && ! array_key_exists('outcomes', $story->getAttributes())
-                && $story->publishedMedia->modelKeys() === [$first->getKey()]
+                && ! $story->relationLoaded('publishedMedia')
                 && $story->publishedImages->modelKeys() === [$first->getKey(), $second->getKey()];
         });
 

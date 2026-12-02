@@ -19,7 +19,7 @@ class TrainingEventController extends Controller
         $events = TrainingEvent::query()
             ->select(['id', 'slug', 'title', 'organization', 'event_date', 'event_period', 'format', 'summary', 'testimonial_quote', 'testimonial_name', 'testimonial_role', 'testimonial_consent_at'])
             ->published()
-            ->with(['publishedMedia' => fn ($query) => $query->forPublicDisplay()->limit(1)])
+            ->with(['publishedImages' => fn ($query) => $query->forPublicDisplay()->limit(1)])
             ->orderByDesc('is_featured')
             ->orderByDesc('event_date')
             ->orderBy('sort_order')

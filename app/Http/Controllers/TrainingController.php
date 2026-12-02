@@ -85,7 +85,7 @@ class TrainingController extends Controller
             ->select(['id', 'slug', 'title', 'organization', 'event_date', 'event_period', 'format', 'summary'])
             ->published()
             ->where('is_featured', true)
-            ->with(['publishedMedia' => fn ($query) => $query->forPublicDisplay()->limit(1), 'publishedImages' => fn ($query) => $query->forPublicDisplay()->limit(2)])
+            ->with(['publishedImages' => fn ($query) => $query->forPublicDisplay()->limit(2)])
             ->orderByDesc('event_date')
             ->orderBy('id')
             ->take(1)

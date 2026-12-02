@@ -3,13 +3,11 @@
 @section('content')
     @php
         $featuredStory = $featuredPastTrainings->first();
-        $featuredStoryMedia = $featuredStory?->publishedMedia->first();
-        $featuredStoryImage = $featuredStoryMedia?->media_type === 'image'
+        $featuredStoryMedia = $featuredStory?->publishedImages->first();
+        $featuredStoryImage = $featuredStoryMedia
             ? route('past-trainings.media', [$featuredStory, $featuredStoryMedia])
             : null;
-        $roomMedia = $featuredStory?->publishedImages
-            ->reject(fn ($media): bool => $media->is($featuredStoryMedia))
-            ->first();
+        $roomMedia = $featuredStory?->publishedImages->get(1);
         $roomImage = $roomMedia
             ? route('past-trainings.media', [$featuredStory, $roomMedia])
             : ($featuredStoryImage ?: asset('images/generated/asah-live-session-v4.webp'));
