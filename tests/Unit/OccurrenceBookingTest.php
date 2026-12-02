@@ -74,6 +74,14 @@ final class OccurrenceBookingTest extends TestCase
 
         $ticket->update(['sales_starts_at' => now(), 'sales_ends_at' => now()]);
 
+        $freshTicket = $ticket->fresh();
+        $this->assertSame(now()->getTimestamp(), $freshTicket->sales_starts_at->getTimestamp());
+        $this->assertSame(now()->getTimestamp(), $freshTicket->sales_ends_at->getTimestamp());
+
+        if (DB::connection()->getDriverName() === 'pgsql') {
+            $this->assertSame(config('app.timezone'), DB::selectOne('SHOW TIME ZONE')->TimeZone);
+        }
+
         $this->assertSame($ticket->getKey(), OccurrenceBooking::ticketType($occurrence->fresh())?->getKey());
         $this->assertSame($ticket->getKey(), OccurrenceBooking::ticketType($occurrence->fresh()->load('ticketTypes'))?->getKey());
     }
