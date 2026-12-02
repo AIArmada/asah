@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Livewire;
 
-use AIArmada\Cart\Contracts\CartManagerInterface;
+use AIArmada\Cart\Runtime\CartManagerInterface;
 use AIArmada\Checkout\Facades\Checkout as CheckoutFacade;
-use AIArmada\Events\Actions\AddEventTicketTypeToCartAction;
 use AIArmada\Events\Exceptions\EventCapacityExceededException;
-use AIArmada\Events\Models\Event;
-use AIArmada\Events\Models\EventOccurrence;
+use AIArmada\Events\Features\Catalog\Models\Event;
+use AIArmada\Events\Features\Catalog\Models\EventOccurrence;
+use AIArmada\Events\Features\Commerce\Actions\AddEventTicketTypeToCartAction;
 use AIArmada\Inventory\Exceptions\InsufficientInventoryException;
 use App\Support\EventPresenter;
 use App\Support\OccurrenceBooking;
@@ -194,7 +194,7 @@ class Checkout extends Component
         if ($result->success && is_string($result->orderId) && $result->orderId !== '') {
             $this->redirect(URL::temporarySignedRoute(
                 'checkout.confirmation',
-                now()->addMinutes((int) config('checkout.confirmation_link_ttl', 1440)),
+                now()->addMinutes((int) config('asah.checkout.confirmation_link_ttl', 1440)),
                 ['order' => $result->orderId],
             ), navigate: true);
 

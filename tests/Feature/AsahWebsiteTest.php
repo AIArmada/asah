@@ -1,9 +1,10 @@
 <?php
 
 use AIArmada\Checkout\Models\CheckoutSession;
+use AIArmada\Checkout\Persistence\CheckoutSessionStore;
 use AIArmada\Chip\Testing\WebhookFactory;
-use AIArmada\Events\Models\Event;
-use AIArmada\Events\Models\EventRegistration;
+use AIArmada\Events\Features\Catalog\Models\Event;
+use AIArmada\Events\Features\Registrations\Models\EventRegistration;
 use AIArmada\Orders\Events\OrderFulfillmentRequired;
 use AIArmada\Orders\Models\Order;
 use App\Livewire\Checkout;
@@ -243,7 +244,7 @@ it('provides an optional GSAP motion layer without changing ASAH page routes or 
     expect($source)
         ->toContain('gsap.context(')
         ->toContain('ScrollTrigger')
-        ->toContain("prefers-reduced-motion: no-preference")
+        ->toContain('prefers-reduced-motion: no-preference')
         ->toContain('context.revert()')
         ->toContain('asah:forge-state')
         ->toContain('MutationObserver');
@@ -1001,7 +1002,7 @@ it('requires a matching checkout session for the hosted confirmation callback', 
     $checkoutSession = CheckoutSession::create([
         'cart_id' => 'cart-test',
     ]);
-    $checkoutSession->persistState(['order_id' => $order->getKey()]);
+    CheckoutSessionStore::persist($checkoutSession, ['order_id' => $order->getKey()]);
 
     $this->get('/confirmation-session/'.$order->getKey())
         ->assertNotFound();

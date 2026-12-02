@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use AIArmada\Checkout\Models\CheckoutSession;
-use AIArmada\Events\Models\EventRegistration;
+use AIArmada\Events\Features\Registrations\Models\EventRegistration;
 use AIArmada\Orders\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\View\View;

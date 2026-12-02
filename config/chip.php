@@ -115,10 +115,10 @@ return [
         'verify_signature' => env('CHIP_WEBHOOK_VERIFY_SIGNATURE', true),
         'log_payloads' => env('CHIP_WEBHOOK_LOG_PAYLOADS', false),
         'store_webhooks' => env('CHIP_WEBHOOK_STORE', true),
-        'deduplication' => env('CHIP_WEBHOOK_DEDUPLICATION', true),
 
         'collect' => [
             'webhook_keys' => $collectWebhookKeys,
+            'brand_keys' => [],
         ],
 
         'send' => [

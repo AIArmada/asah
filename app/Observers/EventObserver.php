@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Observers;
 
-use AIArmada\Events\Actions\EnsureTicketTypeForOccurrenceAction;
-use AIArmada\Events\Models\Event;
-use AIArmada\Events\Models\EventOccurrence;
+use AIArmada\Events\Features\Catalog\Models\Event;
+use AIArmada\Events\Features\Catalog\Models\EventOccurrence;
+use AIArmada\Events\Features\Commerce\Actions\EnsureTicketTypeForOccurrenceAction;
 
 final class EventObserver
 {
@@ -40,13 +40,17 @@ final class EventObserver
 
     private function ensureTicket(Event $event, EventOccurrence $occurrence, int $priceCents): void
     {
-        app(EnsureTicketTypeForOccurrenceAction::class)->handle($occurrence, [
-            'name' => $event->title.' — Standard',
-            'price' => $priceCents,
-            'currency' => 'MYR',
-            'quota' => $occurrence->capacity ?? 20,
-            'max_quantity' => $occurrence->capacity ?? 20,
-        ]);
+        app(EnsureTicketTypeForOccurrenceAction::class)->handle(
+            'occurrence',
+            (string) $occurrence->getKey(),
+            [
+                'name' => $event->title.' — Standard',
+                'price' => $priceCents,
+                'currency' => 'MYR',
+                'quota' => $occurrence->capacity ?? 20,
+                'max_quantity' => $occurrence->capacity ?? 20,
+            ],
+        );
     }
 
     private function priceCents(mixed $metadata): ?int

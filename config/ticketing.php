@@ -24,9 +24,11 @@ return [
     ],
     'ticketable_types' => [],
     'allowed_ticketable_types' => [],
+    'models' => [
+        'ticket_type' => null,
+    ],
     'transfers' => [
         'bulk_max_size' => env('TICKETING_BULK_TRANSFER_MAX', 100),
-        'expiry_grace_period' => env('TICKETING_TRANSFER_EXPIRY_GRACE', 0),
     ],
     'issuance' => [
         'max_quantity' => env('TICKETING_MAX_ISSUE_QUANTITY', 500),
@@ -40,19 +42,18 @@ return [
     'notifications' => [
         'ticket' => [
             'enabled' => true,
-            'from_address' => env('TICKETING_FROM_ADDRESS'),
-            'from_name' => env('TICKETING_FROM_NAME'),
+        ],
+        'transfer' => [
+            'enabled' => true,
         ],
     ],
     'features' => [
         'auto_issue_passes' => env('TICKETING_AUTO_ISSUE_PASSES', true),
+        'auto_revoke_passes_on_order_terminal' => env('TICKETING_AUTO_REVOKE_PASSES_ON_ORDER_TERMINAL', true),
     ],
     'owner' => [
         'enabled' => env('TICKETING_OWNER_ENABLED', true),
         'include_global' => false,
         'auto_assign_on_create' => env('TICKETING_OWNER_AUTO_ASSIGN', true),
-    ],
-    'events' => [
-        'pricing_consistency_check' => env('TICKETING_PRICING_CONSISTENCY_CHECK', true),
     ],
 ];

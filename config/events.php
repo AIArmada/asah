@@ -2,12 +2,7 @@
 
 declare(strict_types=1);
 use AIArmada\Customers\Models\Customer;
-use AIArmada\Events\Models\Event;
-use AIArmada\Events\Models\EventAttendance;
-use AIArmada\Events\Models\EventRegistration;
-use AIArmada\Events\Models\EventRegistrationQuestion;
-use AIArmada\Events\Models\EventSubmission;
-use AIArmada\Inventory\Models\InventoryLocation;
+use AIArmada\Inventory\Features\Stock\Models\InventoryLocation;
 use AIArmada\Orders\Models\Order;
 use AIArmada\Orders\Models\OrderItem;
 use AIArmada\Products\Models\Product;
@@ -22,15 +17,6 @@ $ownerConfig = [
 ];
 
 return [
-
-    /* Model class overrides */
-    'models' => [
-        'event' => Event::class,
-        'registration' => EventRegistration::class,
-        'attendance' => EventAttendance::class,
-        'submission' => EventSubmission::class,
-        'registration_question' => EventRegistrationQuestion::class,
-    ],
 
     /* Database */
     'database' => [
@@ -77,8 +63,6 @@ return [
             'event_change_logs' => env('EVENTS_TABLE_CHANGE_LOGS', $tablePrefix.'event_change_logs'),
             'event_updates' => env('EVENTS_TABLE_UPDATES', $tablePrefix.'event_updates'),
             'event_update_items' => env('EVENTS_TABLE_UPDATE_ITEMS', $tablePrefix.'event_update_items'),
-            'event_notification_batches' => env('EVENTS_TABLE_NOTIFICATION_BATCHES', $tablePrefix.'event_notification_batches'),
-            'event_notification_deliveries' => env('EVENTS_TABLE_NOTIFICATION_DELIVERIES', $tablePrefix.'event_notification_deliveries'),
             'event_submissions' => env('EVENTS_TABLE_SUBMISSIONS', $tablePrefix.'event_submissions'),
             'event_submission_logs' => env('EVENTS_TABLE_SUBMISSION_LOGS', $tablePrefix.'event_submission_logs'),
             'event_submission_attachments' => env('EVENTS_TABLE_SUBMISSION_ATTACHMENTS', $tablePrefix.'event_submission_attachments'),
@@ -115,7 +99,6 @@ return [
         'auto_issue_passes' => env('EVENTS_AUTO_ISSUE_PASSES', true),
         'auto_allocate_seats' => env('EVENTS_AUTO_ALLOCATE_SEATS', true),
         'auto_revoke_passes_on_cancel' => env('EVENTS_AUTO_REVOKE_PASSES_ON_CANCEL', true),
-        'owner' => $ownerConfig,
         'free_only' => [
             'default_registration_mode' => env('EVENTS_DEFAULT_REGISTRATION_MODE', 'required'),
             'auto_issue_passes_for_free' => env('EVENTS_AUTO_ISSUE_PASSES_FOR_FREE', true),
@@ -123,7 +106,14 @@ return [
             'open_door_mode' => env('EVENTS_OPEN_DOOR_MODE', 'block'),
         ],
         'enforce_scope_capacity_on_paid_registrations' => (bool) env('EVENTS_ENFORCE_SCOPE_CAPACITY_PAID', false),
+        'commerce' => [
+            'refunds_enabled_by_default' => (bool) env('EVENTS_REFUNDS_ENABLED_BY_DEFAULT', false),
+            'refund_self_service_hours' => (int) env('EVENTS_REFUND_SELF_SERVICE_HOURS', 48),
+        ],
     ],
+
+    /* Owner / multi-tenancy */
+    'owner' => $ownerConfig,
 
     /* Defaults */
     'defaults' => [
@@ -244,6 +234,7 @@ return [
         'registration' => [
             'check_in_allowed_statuses' => ['confirmed'],
             'capacity_blocking_statuses' => ['pending', 'confirmed', 'refund_pending', 'checked_in'],
+            'pass_issuance_statuses' => ['confirmed', 'checked_in', 'completed'],
             'terminal_statuses' => ['checked_in', 'cancelled', 'refunded', 'no_show'],
             'auto_promote_waitlist' => env('EVENTS_AUTO_PROMOTE_WAITLIST', false),
         ],
@@ -254,6 +245,8 @@ return [
     'references' => ['resolver' => null],
     'timezone' => ['display_timezone_resolver' => null],
     'schedule' => ['resolver' => null],
+    'time_expressions' => ['resolver' => null],
+    'translations' => ['provider' => null],
 
     'sync' => [
         'classifications_to_facets' => env('EVENTS_SYNC_CLASSIFICATIONS_TO_FACETS', true),
