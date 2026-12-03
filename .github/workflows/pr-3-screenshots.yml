@@ -100,7 +100,47 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/asah-visual" --no-audit --no-fund playwright@1.56.1 @sparticuz/chromium@141.0.0
 
+      - name: Capture homepage first
+        timeout-minutes: 3
+        env:
+          PW_TEST_SCREENSHOT_NO_FONTS_READY: '1'
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/home-screenshots"
+          cat > "$RUNNER_TEMP/asah-visual/home.cjs" <<'JS'
+          const { chromium } = require('playwright');
+          const bundled = require('@sparticuz/chromium');
+          (async () => {
+            const browser = await chromium.launch({executablePath: await bundled.executablePath(), args: bundled.args, headless: true, timeout: 20000});
+            try {
+              const page = await browser.newPage({viewport: {width: 1440, height: 1000}, reducedMotion: 'reduce'});
+              await page.route('**/*', route => route.request().url().startsWith('http://127.0.0.1:8000') || route.request().url().startsWith('data:') ? route.continue() : route.abort());
+              for (const [device, viewport] of Object.entries({desktop: {width: 1440, height: 1000}, mobile: {width: 390, height: 844}})) {
+                await page.setViewportSize(viewport);
+                const response = await page.goto('http://127.0.0.1:8000/', {waitUntil: 'domcontentloaded', timeout: 15000});
+                if (!response?.ok()) throw Error('HTTP '+response?.status());
+                await page.evaluate(() => Promise.race([document.fonts.ready, new Promise(r=>setTimeout(r,1500))]));
+                await page.waitForTimeout(500);
+                await page.screenshot({path: process.env.GITHUB_WORKSPACE + '/home-screenshots/home-'+device+'.png', timeout: 15000, animations: 'disabled'});
+                console.log('Captured '+device);
+              }
+            } finally { await browser.close(); }
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
+          timeout 90s node "$RUNNER_TEMP/asah-visual/home.cjs"
+
+      - name: Upload homepage screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: asah-pr-3-homepage
+          path: home-screenshots/
+          retention-days: 7
+          if-no-files-found: warn
+
       - name: Capture desktop and mobile
+        timeout-minutes: 5
+        env:
+          PW_TEST_SCREENSHOT_NO_FONTS_READY: '1'
         run: |
           mkdir -p "$GITHUB_WORKSPACE/screenshots"
           cat > "$RUNNER_TEMP/asah-visual/capture.cjs" <<'JS'
@@ -122,12 +162,14 @@ jobs:
             const report = [];
             for (const [device, viewport] of Object.entries({desktop: {width: 1440, height: 1000}, mobile: {width: 390, height: 844}})) {
               const page = await browser.newPage({ viewport, deviceScaleFactor: 1, reducedMotion: 'reduce', isMobile: device === 'mobile', hasTouch: device === 'mobile' });
+              await page.route('**/*', route => route.request().url().startsWith('http://127.0.0.1:8000') || route.request().url().startsWith('data:') ? route.continue() : route.abort());
               for (const [name, route] of Object.entries(routes)) {
+                console.log('Capturing '+name+' '+device);
                 const response = await page.goto('http://127.0.0.1:8000' + route, {waitUntil: 'domcontentloaded', timeout: 30000});
                 if (!response || !response.ok()) throw new Error(route + ': HTTP ' + response?.status());
                 await page.evaluate(async () => {
-                  await document.fonts.ready;
-                  for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.8) {
+                  await Promise.race([document.fonts.ready, new Promise(resolve => setTimeout(resolve, 2000))]);
+                  for (let y = 0, i = 0; y < document.documentElement.scrollHeight && i < 40; y += innerHeight * 0.8, i++) {
                     scrollTo(0, y);
                     await new Promise(resolve => setTimeout(resolve, 70));
                   }
@@ -146,7 +188,7 @@ jobs:
             console.log(JSON.stringify(report, null, 2));
           })().catch(error => { console.error(error); process.exitCode = 1; });
           JS
-          node "$RUNNER_TEMP/asah-visual/capture.cjs"
+          timeout 270s node "$RUNNER_TEMP/asah-visual/capture.cjs"
 
       - name: Upload screenshots
         if: always()
