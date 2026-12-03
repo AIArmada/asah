@@ -43,7 +43,7 @@
 }
 .as-d-hero h1{color:#172b2e;}
 .as-d-hero h1 em{
-    background:linear-gradient(106deg,#e85c31 3%,#bd642e 46%,#5f994e 91%);
+    background:linear-gradient(106deg,#ac3c1f 3%,#934b23 46%,#376c37 91%);
     -webkit-background-clip:text;
     background-clip:text;
     color:transparent;
@@ -51,14 +51,14 @@
 .as-d-kicker{color:#4e6e57;}
 .as-d-kicker span{color:#e57247;}
 .as-d-hero__lead{color:#354b42;text-shadow:none;}
-.as-d-hero__lead--second{color:#b65031;}
+.as-d-hero__lead--second{color:#9e3f24;}
 .as-d-hero__detail{color:#59635b;}
 .as-d-hero__footnote{color:#546b60;}
 .as-d-button--lime{background:#f6a64b;color:#22281b;box-shadow:0 10px 26px #d78c3f2a;}
 .as-d-button--lime:hover{background:#ffca70;}
 .as-d-button--outline{color:#243c35;border-color:#536a5d;background:#ffffff9c;}
 .as-d-button--outline:hover{color:#142d28;background:#fff;border-color:#2e5949;}
-.as-d-scroll{color:#547b6c;}
+.as-d-scroll{color:#3f6656;}
 .as-d-scroll:hover{color:#193b30;}
 .as-d-stage{
     border-radius:36% 15% 28% 19%;
@@ -258,13 +258,8 @@
  .as-d-stage::before{inset:0;border-radius:45px 15px 60px 15px;}
 }
 @media(max-width:650px){
- .as-d-hero{min-height:735px;background:linear-gradient(165deg,#fff8eb,#faedd8 65%,#ddf3e9);}
- .as-d-hero__grid{min-height:630px;}
- .as-d-hero__copy::before{
-  background:linear-gradient(180deg,#fff9f0f8 8%,#fff9f0ee 59%,#fff9f082 91%,transparent);
- }
- .as-d-hero__copy{z-index:4;}
- .as-d-stage{top:285px;opacity:.6;filter:none;}
+ .as-d-hero{background:linear-gradient(165deg,#fff8eb,#faedd8 65%,#ddf3e9);}
+ .as-d-stage{border-radius:24px;}
  .as-d-stage::before{inset:0;background-image:url('/images/artwork/hero-mobile/hero-possibilities.jpg');background-position:42% center;}
  .as-d-hero__lead{color:#334e42;text-shadow:none;}
  .as-d-hero__footnote{color:#425b4c;text-shadow:none;}
