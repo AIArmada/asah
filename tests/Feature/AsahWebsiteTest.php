@@ -111,6 +111,22 @@ it('ships referenced ASAH artwork and presents actual illustrations across the p
     expect($chroma)->toContain('hero-mobile/hero-possibilities.jpg');
 });
 
+it('ships valid editorial JPEGs within the artwork performance budget', function (): void {
+    $assets = array_merge(
+        glob(public_path('images/artwork/*.jpg')) ?: [],
+        glob(public_path('images/artwork/hero-mobile/*.jpg')) ?: [],
+    );
+
+    expect($assets)->not->toBeEmpty();
+
+    foreach ($assets as $asset) {
+        expect(filesize($asset))->toBeLessThanOrEqual(400 * 1024);
+        $dimensions = getimagesize($asset);
+        expect($dimensions)->not->toBeFalse();
+        expect($dimensions[2])->toBe(IMAGETYPE_JPEG);
+    }
+});
+
 it('selects editorial course covers by subject instead of pretending they are learner results', function (): void {
     expect(AsahArtwork::course('Finance', 'Practical reports'))
         ->toBe('images/artwork/project-finance.jpg')
