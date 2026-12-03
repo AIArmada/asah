@@ -189,7 +189,7 @@
         'ribbonEyebrow' => 'The next discovery',
         'ribbonLead' => 'Imagine what a room full of curious people',
         'ribbonAccent' => 'could explore together.',
-        'ribbonCopy' => 'Bring your team's questions, ambitions and real work. We will shape an experience around them.',
+        'ribbonCopy' => 'Bring your team\'s questions, ambitions and real work. We will shape an experience around them.',
         'ribbonHref' => route('for-teams'),
         'ribbonAction' => 'Explore team training',
     ])
