@@ -1,0 +1,178 @@
+name: Capture PR 3 screenshots
+
+on:
+  push:
+    branches: [preview/pr-3-visual-verification]
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      COMMERCE_REF: 35ef0c65ac93aa59074ed67188a8ec9e0634ae8f
+      APP_ENV: testing
+      APP_URL: http://127.0.0.1:8000
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: error
+      APP_KEY: 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+      CACHE_STORE: array
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ${{ github.workspace }}/database/preview.sqlite
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Checkout Commerce packages
+        run: |
+          git init ../commerce
+          git -C ../commerce remote add origin https://github.com/AIArmada/commerce.git
+          git -C ../commerce fetch --depth 1 origin "$COMMERCE_REF"
+          git -C ../commerce checkout --detach FETCH_HEAD
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          tools: composer:2.11.3
+          coverage: none
+          extensions: bcmath, exif, gd, intl, mbstring, pcntl, pdo_pgsql, pdo_sqlite, sqlite3, zip
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Locate Composer cache
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-${{ runner.arch }}-php-8.5-composer-${{ hashFiles('composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-php-8.5-composer-
+
+      - name: Prepare Laravel runtime
+        run: |
+          mkdir -p bootstrap/cache storage/framework/{cache/data,sessions,views} storage/logs
+          test -f .env || cp .env.example .env
+
+      - name: Validate Composer manifest and lock
+        run: composer validate --no-check-publish
+
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Install frontend dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build frontend assets
+        run: |
+          npm run build
+          test -f public/build/manifest.json
+
+      - name: Seed isolated preview database
+        run: |
+          touch "$DB_DATABASE"
+          php artisan migrate:fresh --seed --force
+          php artisan serve --host=127.0.0.1 --port=8000 > "$RUNNER_TEMP/asah-server.log" 2>&1 &
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8000/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/asah-server.log"
+          exit 1
+
+      - name: Install isolated screenshot browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/asah-visual" --no-audit --no-fund playwright@1.56.1 @sparticuz/chromium@141.0.0 axe-core@4.10.3
+
+      - name: Verify responsive and accessible hero
+        timeout-minutes: 5
+        env:
+          PW_TEST_SCREENSHOT_NO_FONTS_READY: '1'
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/screenshots"
+          cat > "$RUNNER_TEMP/asah-visual/verify.cjs" <<'JS'
+          const { chromium } = require('playwright');
+          const bundled = require('@sparticuz/chromium');
+          const axe = require('axe-core');
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const out = process.env.GITHUB_WORKSPACE + '/screenshots';
+          const results = [];
+          const failures = [];
+          (async () => {
+            const browser = await chromium.launch({executablePath: await bundled.executablePath(), args: bundled.args, headless: true, timeout: 20000});
+            try {
+              const page = await browser.newPage({viewport: {width: 1440, height: 1000}, reducedMotion: 'reduce'});
+              await page.route('**/*', route => /^(http:\/\/127\.0\.0\.1:8000\/|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort());
+              for (const width of [320, 390, 650, 768, 900, 1024, 1440]) {
+                console.log('Verifying viewport '+width);
+                const height = width < 768 ? 844 : 1000;
+                await page.setViewportSize({width,height});
+                const response = await page.goto('http://127.0.0.1:8000/', {waitUntil: 'domcontentloaded', timeout: 15000});
+                assert(response?.ok());
+                await page.evaluate(() => Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]));
+                await page.waitForTimeout(300);
+                const layout = await page.evaluate(() => {
+                  const copy = document.querySelector('.as-d-hero__copy').getBoundingClientRect();
+                  const stage = document.querySelector('.as-d-stage').getBoundingClientRect();
+                  const actions = [...document.querySelectorAll('.as-d-hero .as-d-actions a')].map(a=>{const r=a.getBoundingClientRect();return {width:r.width,height:r.height,clickable:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('a')===a};});
+                  return {width:innerWidth,overflow:document.documentElement.scrollWidth>innerWidth,copyBottom:copy.bottom,stageTop:stage.top,stageLeft:stage.left,stageRight:stage.right,stagePosition:getComputedStyle(document.querySelector('.as-d-stage')).position,pointerEvents:getComputedStyle(document.querySelector('.as-d-stage')).pointerEvents,actions};
+                });
+                if (layout.overflow) failures.push('Horizontal document overflow at '+width);
+                if (width <= 900 && layout.stageTop < layout.copyBottom) failures.push('Artwork overlaps hero copy at '+width);
+                if (width <= 650 && (layout.stageLeft < 0 || layout.stageRight > width || layout.pointerEvents === 'none' || layout.stagePosition !== 'relative')) failures.push('Invalid mobile artwork layout at '+width);
+                const game = page.locator('.as-d-window--game');
+                await game.scrollIntoViewIfNeeded();
+                await game.focus();
+                const keyboard = await game.evaluate(el=>({focused:document.activeElement===el,outline:getComputedStyle(el).outlineStyle}));
+                try { await game.click({trial:true,timeout:3000}); } catch (e) { failures.push('Game link obstructed at '+width+': '+e.message); }
+                if (!keyboard.focused) failures.push('Game link not focusable at '+width);
+                for(const a of await page.locator('.as-d-hero .as-d-actions a').all()) {
+                  await a.scrollIntoViewIfNeeded();
+                  try { await a.click({trial:true,timeout:3000}); } catch(e) { failures.push('CTA obstructed at '+width+': '+e.message); }
+                }
+                await page.evaluate(()=>scrollTo(0,0));
+                if (width===390 || width===1440 || width===320) {
+                  await page.screenshot({path:out+'/home-'+width+'.png',timeout:15000,animations:'disabled'});
+                  await page.locator('.as-d-hero').screenshot({path:out+'/hero-'+width+'.png',timeout:15000,animations:'disabled'});
+                }
+                let accessibility = [];
+                if(width===390 || width===1440) {
+                  await page.addScriptTag({content:axe.source});
+                  const audit=await page.evaluate(async()=>await axe.run('.as-d-hero',{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));
+                  accessibility=audit.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}));
+                }
+                results.push({layout,keyboard,accessibility});
+              }
+              fs.writeFileSync(out+'/visual-report.json',JSON.stringify({results,failures},null,2));
+              console.log(JSON.stringify({results,failures},null,2));
+              if(failures.length) process.exitCode=1;
+            } finally { await browser.close(); }
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
+          timeout 240s node "$RUNNER_TEMP/asah-visual/verify.cjs"
+
+      - name: Upload verification
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: asah-pr-3-visual-verification
+          path: screenshots/
+          retention-days: 7
+          if-no-files-found: warn
