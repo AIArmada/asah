@@ -1,0 +1,277 @@
+/*
+ * ASAH / CHROMA
+ * A diversified editorial art direction. The prism is the connecting language,
+ * not a mandate to colour every page navy/purple. Loaded last by design.
+ *
+ * Visual families:
+ *   Wonder → apricot / gold
+ *   Making → coral / cream
+ *   Analysis → forest / citrus
+ *   Play → jade / sky
+ *   Human learning → linen / terracotta
+ *   Advanced work → charcoal / acid-lime
+ */
+.as-discovery{
+    --d-ink:#192b2e;
+    --d-midnight:#19392f;
+    --d-lime:#e8f26a;
+    --d-purple:#e46c49;
+    --d-pink:#ed8856;
+    --d-cream:#fffaf0;
+    --d-muted:#596562;
+}
+.as-discovery h2 em{color:#d15e3d;}
+.as-discovery .as-d-eyebrow{color:#bb542f;}
+.as-discovery .as-d-text-link:hover{color:#b94e32;}
+.as-d-hero{
+    min-height:680px;
+    color:#21352d;
+    background:
+        radial-gradient(ellipse at 78% 18%,#c4eadb 0%,transparent 40%),
+        radial-gradient(ellipse at 21% 85%,#ffdbb9 0%,transparent 40%),
+        linear-gradient(115deg,#fffdf4 0%,#fff1df 62%,#e5f5ec 100%);
+}
+.as-d-hero::before{
+    opacity:.5;
+    background:
+        radial-gradient(ellipse at 85% 42%,#ffb67f 0%,transparent 47%),
+        radial-gradient(circle at 36% 90%,#e8f87c 0%,transparent 32%);
+}
+.as-d-hero::after{
+    background:linear-gradient(90deg,#e66d42,#f7c552,#9db64e,#53a5a7,#212f38);
+    box-shadow:none;
+}
+.as-d-hero h1{color:#172b2e;}
+.as-d-hero h1 em{
+    background:linear-gradient(106deg,#ac3c1f 3%,#934b23 46%,#376c37 91%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+}
+.as-d-kicker{color:#4e6e57;}
+.as-d-kicker span{color:#e57247;}
+.as-d-hero__lead{color:#354b42;text-shadow:none;}
+.as-d-hero__lead--second{color:#9e3f24;}
+.as-d-hero__detail{color:#59635b;}
+.as-d-hero__footnote{color:#546b60;}
+.as-d-button--lime{background:#f6a64b;color:#22281b;box-shadow:0 10px 26px #d78c3f2a;}
+.as-d-button--lime:hover{background:#ffca70;}
+.as-d-button--outline{color:#243c35;border-color:#536a5d;background:#ffffff9c;}
+.as-d-button--outline:hover{color:#142d28;background:#fff;border-color:#2e5949;}
+.as-d-scroll{color:#3f6656;}
+.as-d-scroll:hover{color:#193b30;}
+.as-d-stage{
+    border-radius:36% 15% 28% 19%;
+    isolation:isolate;
+}
+.as-d-stage::before{
+    content:'';
+    position:absolute;
+    inset:5% -8% 0 -6%;
+    z-index:-2;
+    background:url('/images/artwork/hero-possibilities.jpg') 46% center / cover no-repeat;
+    border-radius:32px 90px 32px 100px;
+    -webkit-mask-image:radial-gradient(ellipse at center,#000 37%,#000b 63%,transparent 78%);
+    mask-image:radial-gradient(ellipse at center,#000 37%,#000b 63%,transparent 78%);
+    filter:saturate(.99);
+}
+.as-d-stage__prism{opacity:.20;mix-blend-mode:multiply;filter:saturate(1.1);}
+.as-d-stage__halo{opacity:.26;filter:blur(52px);background:conic-gradient(from 25deg,#eb915e,#f1cc69,#6da892,#e6a49b,#eb915e);}
+.as-d-window{border-color:#fff4dcaa;box-shadow:0 15px 42px #4b563043;}
+.as-d-window--chart{background:linear-gradient(130deg,#1b463b,#203e34);}
+.as-d-window--agent{background:linear-gradient(130deg,#8c3d2e,#532b29);}
+.as-d-stage__spark{color:#e27438;text-shadow:0 0 15px #fff5a3;}
+.as-d-stage__spark--two{color:#84aa65;}
+/* The portfolio has a light gallery feel, with genuinely distinct category imagery. */
+.as-d-possibilities{
+    background:linear-gradient(180deg,#fff9eb,#fffdf8 72%,#f7f4ea);
+    color:#1d302b;
+}
+.as-d-possibilities .as-d-eyebrow{color:#c15434;}
+.as-d-possibilities h2 em{color:#d56b34;}
+.as-d-possibilities .as-d-heading > p{color:#5e6a60;}
+.as-d-filters button{border-color:#b5c9b9;background:#fff;color:#274b3e;}
+.as-d-filters button.is-active{background:#213e34;border-color:#213e34;color:#fff;}
+.as-d-filters button:hover{border-color:#537a55;}
+.as-d-project{
+    background:#fff;
+    color:#263d36;
+    border:1px solid #d9dfcd;
+    box-shadow:0 18px 42px #3d593314;
+}
+.as-d-project:nth-child(4n+2){border-color:#ebc5aa;background:#fff9f3;}
+.as-d-project:nth-child(4n+3){border-color:#a6c7bd;background:#f5fcf7;}
+.as-d-project:nth-child(4n+4){border-color:#f5d9ac;background:#fffaf0;}
+.as-d-project:hover{border-color:#8dae79;box-shadow:0 24px 50px #3d59332c;}
+.as-d-project__visual{height:clamp(160px,16vw,235px);}
+.as-d-project__number{color:#b45a39;}
+.as-d-project h3{color:#183b34;}
+.as-d-project__body > p{color:#5b6a60;}
+.as-d-project__more{color:#b34f31;}
+.as-d-project__more summary{border-top-color:#cfdbc9;}
+.as-d-project__more p{color:#30483e;}
+.as-d-project__more a{color:#8b4a25;}
+.as-d-project__visual-tag{background:#ffe38a;color:#274333;}
+.as-d-possibilities .as-d-footnote{color:#697b69;}
+.as-d-sound-sample button{background:#fde1b8;color:#513821;}
+.as-d-sound-sample button:hover{background:#ffd49d;}
+.as-d-sound-sample>span{color:#80644f;}
+/* Soft blue daybreak / paper-collage interlude. */
+.as-d-lane{
+    background:
+        url('/images/artwork/hero-open-sky.jpg') right top / 34% auto no-repeat,
+        radial-gradient(circle at 0 70%,#d4f0e8,transparent 45%),
+        #eaf6ef;
+}
+.as-d-lane h2 em{color:#227866;}
+.as-d-lane__grid>div:first-child>p:not(.as-d-eyebrow){color:#47615a;}
+.as-d-lane__tile{border-color:#fff8ed;box-shadow:0 19px 52px #2d65412b;}
+/* Connected work deliberately moves to charcoal, lime and jade, not neon purple. */
+.as-d-beyond{
+    background:
+        radial-gradient(circle at 92% 12%,#285b47 0%,transparent 45%),
+        linear-gradient(135deg,#142d28,#172823 65%,#21392e);
+}
+.as-d-beyond .as-d-eyebrow{color:#e8f48d;}
+.as-d-beyond h2 em{color:#fbca72;}
+.as-d-beyond__steps article{background:#ffffff0b;border-color:#82a38d63;}
+.as-d-beyond__stack{background:#e8f28a0e;}
+.as-d-beyond__stack>div span{border-color:#bfd19a66;}
+/* Learning should feel warm and hand-crafted, not like an enterprise dashboard. */
+.as-d-method{
+    background:
+        url('/images/artwork/hero-possibility-mountain.jpg') left bottom / 42% auto no-repeat,
+        linear-gradient(135deg,#fff5de,#f5f0e0 68%,#fdfcf3);
+}
+.as-d-method__grid article{border-color:#d8d2b9;box-shadow:0 12px 34px #857a431b;}
+.as-d-method__grid article:nth-child(2){background:#e4f2cf;}
+.as-d-method__grid article:nth-child(3){background:#ffe2ce;}
+.as-d-method__grid article:nth-child(4){background:#dbf0eb;}
+.as-d-paths{background:#f9fbf7;}
+.as-d-path{background:#27594c;}
+.as-d-path::after{background:linear-gradient(0deg,#102e29df 0%,#163d3742 67%,transparent);}
+.as-d-path__copy small,.as-d-path__copy b{color:#f5e68e;}
+.as-d-training{background:#fffaf0;}
+.as-d-stories{background:#f1f5ec;}
+.as-d-stories h2 em{color:#a65b3d;}
+.as-d-stories__feature{background:#284b40;}
+.as-d-final{
+    background:#25473b url('/images/artwork/hero-play-lab.jpg') center 54% / cover no-repeat;
+}
+.as-d-final::before{background:linear-gradient(116deg,#1b332ce6,#2b4938bd 60%,#2e2a29da);}
+.as-d-final h2 em{color:#ffda8b;}
+.as-d-final__inner>p:first-child{color:#ffe490;}
+/* The Idea Studio alternates linen, forest and citrus rather than violet. */
+.as-idea-studio{
+    background:
+        url('/images/artwork/hero-possibility-mountain.jpg') right top / 29% auto no-repeat,
+        radial-gradient(circle at 3% 95%,#fae5ca 0,transparent 35%),
+        #fffdf6;
+}
+.as-idea-studio__head h2 em{color:#ba6540;}
+.as-idea-studio__panel{background:#204638;border-color:#b7c7aa;box-shadow:0 25px 75px #325c3b33;}
+.as-idea-studio__choices{background:radial-gradient(circle at 90% 90%,#42654e 0,transparent 58%),linear-gradient(150deg,#203f34,#17392d);}
+.as-idea-studio__tabs button{border-color:#adc3a47a;background:#ffffff0a;}
+.as-idea-studio__tabs button.is-current{background:#f8d373;border-color:#f8d373;color:#27372d;box-shadow:0 8px 22px #c4af5b30;}
+.as-idea-studio__hint{color:#c7d8c6;}
+.as-idea-studio__result{background:linear-gradient(135deg,#29584b,#244535);}
+.as-idea-studio__result-art{background:#244d42;}
+.as-idea-studio__art-sticker{background:#ffce6c;color:#4c3421;}
+.as-idea-studio__result-copy small{color:#f4d278;}
+.as-idea-studio__result-actions a{color:#ffe3a6;}
+/* Page-to-page variation is intentional; there is no universal dark hero. */
+.as-page-hero,.as-team-hero,.as-course-hero{
+    color:#233830;
+    border-color:#d5ddc7;
+    background:linear-gradient(130deg,#fff7e9,#eaf5eb 78%,#fffaf1);
+}
+.as-page-hero::before,.as-team-hero::before,.as-course-hero::before{
+    opacity:.55;background:radial-gradient(circle at 89% 26%,#f6c9a5,transparent 42%);
+}
+.as-page-hero h1,.as-team-hero h1,.as-course-hero h1{color:#1d352e;}
+.as-page-hero .as-eyebrow,.as-team-hero .as-eyebrow,.as-course-hero .as-eyebrow{color:#bc592d;}
+.as-page-hero .as-lead,.as-team-hero .as-lead,.as-course-hero__summary{color:#55675c;}
+.as-page-hero .as-btn--primary,.as-team-hero .as-btn--primary,.as-course-hero .as-btn--primary{background:#f5a447;color:#2c3625;border-color:#eb9440;}
+.as-page-hero .as-btn--primary:hover,.as-team-hero .as-btn--primary:hover,.as-course-hero .as-btn--primary:hover{background:#faca79;border-color:#faca79;}
+.as-page-hero .as-btn--secondary,.as-team-hero .as-btn--secondary,.as-course-hero .as-btn--secondary{
+    background:#ffffffad;color:#2a4637;border-color:#788d79;
+}
+.as-page-hero .as-btn--secondary:hover,.as-team-hero .as-btn--secondary:hover,.as-course-hero .as-btn--secondary:hover{
+    background:#fff;color:#254a3a;
+}
+.as-page-hero__art,.as-team-hero__media,.as-course-hero__media{border-color:#d7d3bd;box-shadow:0 21px 60px #56724a30;}
+.as-page-hero--catalog{background:linear-gradient(120deg,#eff7e9,#fdf1dc 70%,#f6e4c7);}
+.as-page-hero--why{background:linear-gradient(125deg,#f7eee0,#fce3d2 69%,#e6f2e5);}
+.as-page-hero--stories{background:linear-gradient(135deg,#fff8e6,#e9f2de 70%,#f4ebd5);}
+.as-team-hero{background:linear-gradient(130deg,#edf3df,#fff4e4 66%,#dfeee3);}
+.as-course-hero{background:linear-gradient(135deg,#fff5e6,#e8f3e7 70%,#e8eee5);}
+.as-course-hero__facts{border-top-color:#bac9b6;}
+.as-course-hero__fact small{color:#647964;}
+.as-course-hero__fact strong{color:#253f32;}
+.as-course-hero .as-breadcrumbs{color:#62776e;}
+.as-course-hero__prelude{color:#a25f38;}
+.as-course-hero__media--facets{background:#f0f5e9;border-color:#cdd8c2;}
+.as-story-detail__hero{background:linear-gradient(120deg,#203d32,#315641 80%,#463b2c);}
+.as-vision-ribbon{background:linear-gradient(120deg,#1a3a2d,#294e3b 60%,#624e32);}
+.as-vision-ribbon h2 em{color:#f7d37f;}
+.as-vision-ribbon__eyebrow{color:#f4e48e;}
+.as-team-imagine{
+    background:url('/images/artwork/hero-possibility-mountain.jpg') right bottom / 34% auto no-repeat,#faf5e8;
+}
+.as-team-imagine__head h2 em{color:#c86b43;}
+.as-team-imagine__index{color:#a45333;}
+.as-team-imagine__card{border-color:#ded4c1;}
+.as-team-imagine__art--flow{background:linear-gradient(140deg,#254738,#627045);}
+.as-team-imagine__art--flow span:nth-of-type(2){background:#ffe59c;}
+.as-agent-playground{
+    background:
+        url('/images/artwork/hero-open-sky.jpg') right top / 25% auto no-repeat,
+        #eef6e9;
+}
+.as-agent-playground h2 em{color:#b86139;}
+.as-agent-playground__actions .as-d-button--lime{background:#23543c;border-color:#23543c;}
+.as-agent-console{background:#182d26;border-color:#829c79;}
+.as-agent-console__top{background:#234335;border-bottom-color:#52705b;}
+.as-agent-console__request{background:linear-gradient(110deg,#315d42,#526a40);}
+.as-agent-console__steps li{border-bottom-color:#536c5a;}
+.as-agent-console__step-icon{background:#3a5b45;}
+.as-agent-console__steps li.is-running .as-agent-console__step-icon{background:#cf7e4a;}
+.as-agent-console__steps li.is-done .as-agent-console__step-icon{background:#f4df7f;}
+.as-agent-console__state{background:#34513f;}
+.as-agent-console__bottom{background:#244536;border-top-color:#55705b;}
+.as-agent-console__cursor{color:#f8d57e;}
+.as-header{background:#fffcf3f5;border-bottom-color:#e1dfc9;}
+.as-header__actions .as-btn--primary{background:#f8c86c;color:#253b29;border-color:#edb85c;}
+.as-header__actions .as-btn--primary:hover{background:#ffe0a2;}
+.as-footer{background:radial-gradient(ellipse at 83% 0%,#315644,transparent 50%),#17342b;}
+.as-footer__label,.as-footer__email{color:#f8d88d!important;}
+.as-playlab-app--hub{
+    background:
+        radial-gradient(circle at 90% 5%,#39776c,transparent 44%),
+        linear-gradient(130deg,#173e34,#1f4f3e);
+}
+.as-playlab-app--hub .as-playlab-explore{background:linear-gradient(125deg,#325b46,#214b39);border-color:#8eb389;}
+/* Retain hero excitement on mobile while keeping the first line legible. */
+@media(max-width:900px){
+ .as-d-hero{min-height:auto;}
+ .as-d-stage{border-radius:24px;}
+ .as-d-stage::before{inset:0;border-radius:45px 15px 60px 15px;}
+}
+@media(max-width:650px){
+ .as-d-hero{background:linear-gradient(165deg,#fff8eb,#faedd8 65%,#ddf3e9);}
+ .as-d-stage{border-radius:24px;}
+ .as-d-stage::before{inset:0;background-image:url('/images/artwork/hero-mobile/hero-possibilities.jpg');background-position:42% center;}
+ .as-d-hero__lead{color:#334e42;text-shadow:none;}
+ .as-d-hero__footnote{color:#425b4c;text-shadow:none;}
+ .as-d-hero h1{font-size:clamp(2.7rem,11vw,4.5rem);}
+ .as-d-hero .as-d-button--outline{background:#fff8eeeb;}
+ .as-d-possibilities{padding-top:64px;}
+ .as-d-project__visual{height:220px;}
+ .as-d-lane{background:#eaf6ef;}
+ .as-d-method{background:#fff6de;}
+ .as-idea-studio{background:#fffaf0;}
+ .as-page-hero--catalog,.as-team-hero,.as-page-hero--why{background:linear-gradient(140deg,#fff5e4,#ecf3e7);}
+}
+@media(prefers-reduced-motion:reduce){
+ .as-d-stage__halo{filter:none;}
+}

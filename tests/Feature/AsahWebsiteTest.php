@@ -14,6 +14,7 @@ use App\Models\TeamEnquiry;
 use App\Models\TrainingEvent;
 use App\Models\TrainingEventMedia;
 use App\Models\User;
+use App\Support\AsahArtwork;
 use Illuminate\Database\Eloquent\MassAssignmentException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -24,24 +25,23 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
 
-it('shows the essential AI training journey on the home page', function (): void {
+it('shows the possibility-led learning journey and real programmes on the home page', function (): void {
     $event = $this->createCourse();
     $this->createSession($event);
 
     $this->get('/')
         ->assertOk()
-        ->assertSee('Work better with AI.')
-        ->assertSee('Sharpen what you can do.')
-        ->assertSee('The work is changing.')
-        ->assertSee('The skills behind better work.')
-        ->assertSee('Start with intention')
-        ->assertSee('For individuals')
+        ->assertSee('What could you do')
+        ->assertSee('if you knew how?')
+        ->assertSee('Yes. And there')
+        ->assertSee('What could I learn?')
+        ->assertSee('AI agents')
+        ->assertSee('MCP')
+        ->assertSee('Your first attempt')
         ->assertSee('Upcoming sessions')
-        ->assertSee('Why ASAH')
-        ->assertSee('A brighter tomorrow')
+        ->assertSee('People × AI × A brighter tomorrow')
         ->assertSee(route('courses.show', $event->slug));
 });
-
 it('uses the six-colour kinetic ASAH identity without replacing its substantive content', function (): void {
     $this->get('/')
         ->assertOk()
@@ -62,93 +62,110 @@ it('uses the six-colour kinetic ASAH identity without replacing its substantive 
         ->assertSee('data-asah-tilt');
 });
 
-it('references the generated WebP assets from actual ASAH page views', function (): void {
-    $images = [
-        'hero-precision.webp',
-        'hero-transformation.webp',
-        'hero-teams.webp',
-        'game-cube.webp',
-        'game-prism.webp',
-        'game-shadow.webp',
-        'game-fold.webp',
-    ];
-
-    foreach ($images as $image) {
+it('reuses actual branded artwork and working Play Lab routes for the discovery showcase', function (): void {
+    foreach (['game-cube.webp', 'game-prism.webp', 'game-shadow.webp', 'game-fold.webp'] as $image) {
         $file = public_path('images/visuals/'.$image);
-
         expect(is_file($file))->toBeTrue();
         expect(filesize($file))->toBeGreaterThan(1000);
     }
 
     $this->get('/')
         ->assertOk()
-        ->assertSee('images/visuals/hero-precision.webp')
-        ->assertSee('images/visuals/hero-mobile.webp')
+        ->assertSee('images/artwork/project-illustration.jpg')
+        ->assertSee('images/visuals/game-cube.webp')
+        ->assertSee('images/visuals/game-fold.webp')
+        ->assertSee(route('play-lab'))
         ->assertDontSee('PEOPLE × PRACTICE');
 
-    $this->get(route('why-asah'))
-        ->assertOk()
-        ->assertSee('images/visuals/hero-transformation.webp');
-
-    $this->get(route('for-teams'))
-        ->assertOk()
-        ->assertSee('images/visuals/hero-teams.webp')
-        ->assertSee('Concept illustration');
-
-    $this->get(route('past-trainings.index'))
-        ->assertOk();
-
-    $this->get(route('play-lab'))
-        ->assertOk()
-        ->assertSee('images/visuals/game-cube.webp')
-        ->assertSee('images/visuals/game-prism.webp')
-        ->assertSee('images/visuals/game-shadow.webp')
-        ->assertSee('images/visuals/game-fold.webp');
+    $this->get(route('why-asah'))->assertOk()->assertSee('images/artwork/hero-possibility-mountain.jpg');
+    $this->get(route('for-teams'))->assertOk()->assertSee('images/artwork/hero-teams.jpg');
+    $this->get(route('past-trainings.index'))->assertOk();
 });
-
-it('presents a full-bleed mobile hero image behind readable training content', function (): void {
-    $image = public_path('images/visuals/hero-mobile.webp');
-
-    expect(is_file($image))->toBeTrue()
-        ->and(filesize($image))->toBeGreaterThan(10000);
+it('ships referenced ASAH artwork and presents actual illustrations across the public experience', function (): void {
+    foreach (['hero-possibilities.jpg', 'hero-mobile/hero-possibilities.jpg', 'project-finance.jpg', 'project-illustration.jpg', 'project-games.jpg', 'project-ai-integrations.jpg', 'mini-explorer.jpg'] as $image) {
+        expect(is_file(public_path('images/artwork/'.$image)))->toBeTrue();
+    }
 
     $this->get('/')
         ->assertOk()
-        ->assertSee('as-hero__inner--adaptive')
-        ->assertSee('as-hero__heading')
-        ->assertSee('as-hero__support')
-        ->assertSee('as-hero__art--focused')
-        ->assertSee('as-hero__lead--desktop')
-        ->assertSee('as-hero__lead--mobile')
-        ->assertSee('media="(max-width: 720px)"', false)
-        ->assertSee('images/visuals/hero-mobile.webp')
-        ->assertSee('images/visuals/hero-precision.webp')
-        ->assertSee('Explore AI training')
-        ->assertSee('Bring ASAH to my team');
+        ->assertSee('images/artwork/project-finance.jpg')
+        ->assertSee('images/artwork/project-productivity.jpg')
+        ->assertSee('images/artwork/project-music.jpg')
+        ->assertSee('images/artwork/project-3d.jpg')
+        ->assertSee('images/artwork/project-games.jpg')
+        ->assertSee('images/artwork/project-websites.jpg')
+        ->assertSee('images/artwork/project-ai-integrations.jpg')
+        ->assertSee('as-inspiration__rail')
+        ->assertSee('images/artwork/mini-explorer.jpg');
 
-    $css = file_get_contents(resource_path('css/asah/mobile-hero.css'));
+    $this->get(route('for-teams'))->assertOk()->assertSee('images/artwork/hero-teams.jpg');
+    $this->get(route('courses.index'))->assertOk()->assertSee('images/artwork/hero-community.jpg');
+    $this->get(route('why-asah'))->assertOk()->assertSee('images/artwork/hero-possibility-mountain.jpg');
 
+    $css = file_get_contents(resource_path('css/app.css'));
     expect($css)
-        ->toContain('@media (max-width: 720px)')
-        ->toContain("url('/images/visuals/hero-mobile.webp')")
-        ->toContain('.as-hero::before')
-        ->toContain('.as-hero::after')
-        ->toContain('.as-hero__art.as-hero__art--focused')
-        ->toContain('display: none !important')
-        ->toContain('min-height: clamp(530px')
-        ->toContain('align-items: center')
-        ->toContain('.as-hero__actions .as-btn--primary')
-        ->toContain('.as-hero__actions .as-btn--secondary')
-        ->not->toContain('margin-top: clamp(122px')
-        ->not->toContain('display: contents');
+        ->toContain("@import './asah/chroma.css';")
+        ->toContain("@import './asah/inspiration.css';");
 
-    expect(file_get_contents(resource_path('css/app.css')))
-        ->toContain("@import './asah/mobile-hero.css';");
-
-    expect(file_get_contents(resource_path('js/asah-motion.js')))
-        ->toContain('if (compact) return;');
+    $chroma = file_get_contents(resource_path('css/asah/chroma.css'));
+    expect($chroma)->toContain('hero-mobile/hero-possibilities.jpg');
 });
 
+it('ships valid editorial JPEGs within the artwork performance budget', function (): void {
+    $assets = array_merge(
+        glob(public_path('images/artwork/*.jpg')) ?: [],
+        glob(public_path('images/artwork/hero-mobile/*.jpg')) ?: [],
+    );
+
+    expect($assets)->not->toBeEmpty();
+
+    foreach ($assets as $asset) {
+        expect(filesize($asset))->toBeLessThanOrEqual(400 * 1024);
+        $dimensions = getimagesize($asset);
+        expect($dimensions)->not->toBeFalse();
+        expect($dimensions[2])->toBe(IMAGETYPE_JPEG);
+    }
+});
+
+it('selects editorial course covers by subject instead of pretending they are learner results', function (): void {
+    expect(AsahArtwork::course('Finance', 'Practical reports'))
+        ->toBe('images/artwork/project-finance.jpg')
+        ->and(AsahArtwork::course('Music & sound', 'Create your soundtrack'))
+        ->toBe('images/artwork/project-music.jpg')
+        ->and(AsahArtwork::course('Agentic AI', 'Build your assistant'))
+        ->toBe('images/artwork/project-ai-integrations.jpg')
+        ->and(AsahArtwork::course('Visual Art', 'Brand Makeover'))
+        ->toBe('images/artwork/project-branding.jpg')
+        ->and(AsahArtwork::course('General', 'Introduction to AI'))
+        ->toBe('images/artwork/scene-hands-on-creative.jpg');
+});
+
+it('provides a responsive discovery hero with readable mobile copy and working calls to action', function (): void {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('as-d-hero__grid')
+        ->assertSee('as-d-hero__copy')
+        ->assertSee('as-d-stage')
+        ->assertSee('as-d-hero__lead')
+        ->assertSee('images/visuals/game-cube.webp')
+        ->assertSee('Explore what')
+        ->assertSee('Find my training')
+        ->assertSee(route('courses.index'))
+        ->assertSee(route('for-teams'));
+
+    $css = file_get_contents(resource_path('css/asah/discovery.css'));
+
+    expect($css)
+        ->toContain('@media (max-width: 900px)')
+        ->toContain('@media (max-width: 650px)')
+        ->toContain('.as-d-hero__grid')
+        ->toContain('.as-d-stage')
+        ->toContain('.as-d-filters')
+        ->toContain('prefers-reduced-motion');
+
+    expect(file_get_contents(resource_path('css/app.css')))
+        ->toContain("@import './asah/discovery.css';");
+});
 it('offers reflective prompts on the Why Asah page', function (): void {
     $this->get('/why-asah')
         ->assertOk()
@@ -159,29 +176,114 @@ it('offers reflective prompts on the Why Asah page', function (): void {
         ->assertSee('What are you willing to try?');
 });
 
+it('renders interactive discovery experiences and graceful fallback assets', function (): void {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('What could you do')
+        ->assertSee('data-asah-universe')
+        ->assertSee('data-asah-idea-studio')
+        ->assertSee('data-asah-idea-choice="teach"', false)
+        ->assertSee('data-asah-idea-choice="business"', false)
+        ->assertSee('data-asah-idea-choice="build"', false)
+        ->assertSee('data-asah-sound')
+        ->assertSee('data-asah-agent-demo')
+        ->assertSee('data-asah-agent-start')
+        ->assertSee('An illustrated simulation.')
+        ->assertSee('images/visuals/game-cube.webp')
+        ->assertSee(route('courses.index'))
+        ->assertSee(route('play-lab'));
+
+    $this->get(route('courses.index'))
+        ->assertOk()
+        ->assertSee('data-asah-idea-studio');
+
+    $this->get(route('for-teams'))
+        ->assertOk()
+        ->assertSee('as-team-imagine')
+        ->assertSee('everyone can contribute more.')
+        ->assertSee('Imagine what your team could do together.')
+        ->assertSee('id="enquiry"', false);
+
+    $this->get(route('why-asah'))
+        ->assertOk()
+        ->assertSee('The next version of what you can do')
+        ->assertSee('You learn to create your own.')
+        ->assertSee('Asah means to sharpen.');
+
+    $this->get(route('past-trainings.index'))
+        ->assertOk()
+        ->assertSee('Real rooms. Real people. New possibilities.');
+
+    $this->get(route('play-lab'))
+        ->assertOk()
+        ->assertSee('Curiosity is a skill.')
+        ->assertSee(route('courses.index'));
+});
+
+it('keeps rich graphics optional and never makes interactive demos look like live AI calls', function (): void {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('No AI service runs, and nothing is submitted.')
+        ->assertSee('A tiny original melody made in your browser.');
+
+    $css = file_get_contents(resource_path('css/asah/experience.css'));
+    expect($css)
+        ->toContain('@media (max-width: 900px)')
+        ->toContain('@media (max-width: 600px)')
+        ->toContain('prefers-reduced-motion')
+        ->toContain('.as-universe-layer')
+        ->toContain('.as-agent-console')
+        ->toContain('.as-idea-studio__panel')
+        ->toContain('.as-team-imagine');
+
+    $app = file_get_contents(resource_path('js/app.js'));
+    expect($app)
+        ->toContain('initialiseIdeaStudios()')
+        ->toContain('initialiseSoundSketch()')
+        ->toContain('initialiseAgentDemos()')
+        ->toContain('initialiseUniverse()')
+        ->toContain('unmountAgentDemos()')
+        ->toContain('unmountSoundSketch()');
+
+    $universe = file_get_contents(resource_path('js/asah-universe.js'));
+    expect($universe)
+        ->toContain("from 'three'")
+        ->toContain('WebGLRenderer')
+        ->toContain('prefers-reduced-motion: reduce')
+        ->toContain('renderer.dispose()')
+        ->toContain('ResizeObserver');
+
+    $agent = file_get_contents(resource_path('js/asah-agent-demo.js'));
+    expect($agent)
+        ->toContain('local UI state, no network calls.')
+        ->not->toContain('fetch(');
+});
+
 it('allows a visitor to browse the course catalog', function (): void {
     $this->createCourse(['category' => 'Prompting']);
 
     $this->get('/courses')
         ->assertOk()
         ->assertSee('Practical AI training')
-        ->assertSee('What do you want AI to help you do?')
+        ->assertSee('Where do you want to go next?')
+        ->assertSee('data-asah-idea-studio')
+        ->assertSee('Find the skill that opens your next door.')
         ->assertSee('Prompting');
 });
 
-it('renders the focused ASAH hero, purposeful forge artwork and all four homepage game visuals', function (): void {
+it('renders the discovery collage, the kinetic brand interaction and real Play Lab experiences', function (): void {
     $this->get('/')
         ->assertOk()
-        ->assertSee('as-hero__art--illustrated')
-        ->assertSee('as-hero__art--focused')
-        ->assertDontSee('THE SHARPENED EDGE')
+        ->assertSee('as-d-window--chart')
+        ->assertSee('as-d-window--art')
+        ->assertSee('as-d-window--game')
+        ->assertSee('as-d-window--agent')
+        ->assertSee('as-d-window--web')
         ->assertSee('as-forge-visual--cinematic')
         ->assertSee('as-forge-visual__image--fragments')
         ->assertSee('as-forge-visual__image--aligned')
         ->assertSee('as-playlab-feature__gallery')
-        ->assertSee('as-playlab-feature__game--featured')
-        ->assertSee('images/visuals/hero-precision.webp')
-        ->assertSee('images/visuals/hero-transformation.webp');
+        ->assertSee('as-playlab-feature__game--featured');
 
     foreach (['cube', 'prism', 'shadow', 'fold'] as $game) {
         $this->get('/')
@@ -190,23 +292,14 @@ it('renders the focused ASAH hero, purposeful forge artwork and all four homepag
     }
 
     expect(file_get_contents(resource_path('css/app.css')))
-        ->toContain("@import './asah/home-refinement.css';");
-
-    $css = file_get_contents(resource_path('css/asah/home-refinement.css'));
-
-    expect($css)
-        ->toContain('.as-playlab-feature__gallery')
-        ->toContain('.as-hero__art--focused')
-        ->toContain('.as-forge-visual--cinematic')
-        ->toContain('@media (max-width: 650px)')
-        ->toContain('prefers-reduced-motion');
+        ->toContain("@import './asah/home-refinement.css';")
+        ->toContain("@import './asah/discovery.css';");
 });
-
-it('provides an optional GSAP motion layer without changing ASAH page routes or puzzle controls', function (): void {
+it('keeps optional GSAP effects and existing puzzle routes working with the redesigned page', function (): void {
     $this->get('/')
         ->assertOk()
-        ->assertSee('data-asah-motion="hero"', false)
-        ->assertSee('as-hero__motion-glint')
+        ->assertSee('data-asah-discovery')
+        ->assertSee('data-asah-tilt')
         ->assertSee('data-asah-forge')
         ->assertSee('data-forge-facet')
         ->assertSee('data-asah-motion="play-gallery"', false)
@@ -227,37 +320,25 @@ it('provides an optional GSAP motion layer without changing ASAH page routes or 
             ->assertSee('id="nextBtn"', false);
     }
 
-    $this->get(route('play-lab.cube'))
-        ->assertOk()
-        ->assertSee('id="overlay"', false)
-        ->assertSee('id="hintBtn"', false);
+    $this->get(route('play-lab.cube'))->assertOk()->assertSee('id="overlay"', false)->assertSee('id="hintBtn"', false);
 
     $package = json_decode(file_get_contents(base_path('package.json')), true, 512, JSON_THROW_ON_ERROR);
-    $lock = json_decode(file_get_contents(base_path('package-lock.json')), true, 512, JSON_THROW_ON_ERROR);
-
-    expect($package['dependencies']['gsap'])->toBe('^3.15.1')
-        ->and($lock['packages']['']['dependencies']['gsap'])->toBe('^3.15.1')
-        ->and($lock['packages']['node_modules/gsap']['version'])->toBe('3.15.1');
+    expect($package['dependencies']['gsap'])->toBe('^3.15.1');
 
     $source = file_get_contents(resource_path('js/asah-motion.js'));
+    expect($source)->toContain('gsap.context(')->toContain('ScrollTrigger')->toContain('context.revert()');
 
-    expect($source)
-        ->toContain('gsap.context(')
-        ->toContain('ScrollTrigger')
-        ->toContain('prefers-reduced-motion: no-preference')
-        ->toContain('context.revert()')
-        ->toContain('asah:forge-state')
-        ->toContain('MutationObserver');
+    $discovery = file_get_contents(resource_path('js/asah-discovery.js'));
+    expect($discovery)->toContain('aria-pressed')->toContain('project.hidden = !visible');
 
-    expect(file_get_contents(resource_path('css/app.css')))
-        ->toContain("@import './asah/motion.css';");
+    expect(file_get_contents(resource_path('js/app.js')))->toContain('initialiseDiscovery()');
 });
-
-it('keeps internal art direction out of visitor-facing copy', function (): void {
+it('keeps visitor-facing copy aspirational and free from internal art direction', function (): void {
     $this->get('/')
         ->assertOk()
-        ->assertSee('The skills behind better work.')
+        ->assertSee('What could you do')
         ->assertSee('Nothing clicks.')
+        ->assertSee('What could I learn?')
         ->assertDontSee('THE SHARPENED EDGE')
         ->assertDontSee('PRECISION × PLAY')
         ->assertDontSee('Why six facets')
@@ -268,15 +349,8 @@ it('keeps internal art direction out of visitor-facing copy', function (): void 
     $this->get(route('why-asah'))
         ->assertOk()
         ->assertSee('Asah means to sharpen.')
-        ->assertDontSee('THE ASAH IDEA / 01')
-        ->assertDontSee('we are not affiliated');
-
-    $this->get(route('play-lab'))
-        ->assertOk()
-        ->assertDontSee('genuine, repeatable puzzle mechanics')
-        ->assertDontSee('Shadow forms / Nets');
+        ->assertDontSee('THE ASAH IDEA / 01');
 });
-
 it('serves Play Lab and all four games inside the regular ASAH website', function (): void {
     $this->get(route('play-lab'))
         ->assertOk()

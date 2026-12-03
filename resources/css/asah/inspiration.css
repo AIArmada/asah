@@ -1,0 +1,265 @@
+/* ASAH inspiration gallery: an editorial visual journal, not a uniform course-card grid. */
+.as-inspiration{
+    padding:clamp(72px,8vw,124px) 0;
+    background:
+      url('/images/artwork/pattern-confetti.jpg') right 2% top 9% / 200px auto no-repeat,
+      linear-gradient(165deg,#f5f7e9,#fffaf0 50%,#f8efe2);
+    color:#1e3831;
+}
+.as-inspiration__intro{
+    display:grid;
+    grid-template-columns:minmax(0,1.2fr) minmax(250px,.8fr);
+    align-items:end;
+    gap:clamp(24px,5vw,82px);
+    margin-bottom:clamp(30px,4vw,58px);
+}
+.as-inspiration__intro h2{
+    max-width:16ch;
+    font-size:clamp(2.55rem,4.85vw,5rem);
+    line-height:1.08;
+    letter-spacing:-.057em;
+}
+.as-inspiration__intro h2 em{color:#b65636;font-style:normal;}
+.as-inspiration__intro>p{color:#576b5d;font-size:1.04rem;line-height:1.74;max-width:55ch;}
+.as-inspiration__rail{
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:16px;
+}
+.as-inspiration__tile{
+    position:relative;
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    text-decoration:none;
+    overflow:hidden;
+    background:#fffef8;
+    border:1px solid #e0dfce;
+    border-radius:16px;
+    padding:9px 9px 22px;
+    color:#223a2e;
+    box-shadow:0 15px 31px #58654413;
+    transition:transform .26s ease,box-shadow .26s ease;
+}
+.as-inspiration__tile:nth-child(5n+2){background:#f4f9ed;}
+.as-inspiration__tile:nth-child(5n+3){background:#fff3e5;}
+.as-inspiration__tile:nth-child(5n+4){background:#eaf6ed;}
+.as-inspiration__tile:hover{
+    transform:translateY(-7px) rotate(-.3deg);
+    box-shadow:0 22px 47px #43563b2c;
+}
+.as-inspiration__image{
+    display:block;
+    position:relative;
+    width:100%;
+    aspect-ratio:1.4;
+    overflow:hidden;
+    border-radius:10px;
+    background:#e5e9d8;
+}
+.as-inspiration__image img{height:100%;width:100%;object-fit:cover;transition:transform .35s ease;}
+.as-inspiration__tile:hover img{transform:scale(1.075);}
+.as-inspiration__category{
+    margin:16px 11px 8px;
+    font-size:.68rem;
+    line-height:1.4;
+    font-weight:850;
+    text-transform:uppercase;
+    letter-spacing:.09em;
+    color:#a15335;
+}
+.as-inspiration__tile strong{
+    display:block;
+    margin:0 11px;
+    max-width:20ch;
+    font-size:clamp(.95rem,1.25vw,1.22rem);
+    letter-spacing:-.04em;
+    line-height:1.3;
+    color:#1e382f;
+}
+.as-inspiration__arrow{
+    margin:16px 11px 0;
+    display:grid;
+    place-items:center;
+    width:30px;
+    height:30px;
+    border-radius:50%;
+    background:#d8e8be;
+    color:#244834;
+    font-size:1rem;
+}
+.as-inspiration__footnote{font-size:.75rem;color:#667869;line-height:1.6;margin-top:22px;}
+/* Asset placement above the fold and in specialised sections. */
+.as-d-beyond__illustration{
+    display:block;
+    width:100%;
+    height:clamp(140px,14vw,190px);
+    margin:24px 0;
+    border-radius:14px;
+    object-fit:cover;
+    border:1px solid #c6e7b53b;
+}
+.as-d-beyond__steps article:nth-child(1) .as-d-beyond__illustration{object-position:50% 44%;}
+.as-d-beyond__steps article:nth-child(2) .as-d-beyond__illustration{object-position:50% 50%;}
+.as-d-beyond__steps article:nth-child(3) .as-d-beyond__illustration{object-position:50% 55%;}
+.as-d-method__mascot{
+    display:block;
+    width:100%;
+    max-height:155px;
+    margin:22px auto;
+    object-fit:contain;
+    mix-blend-mode:multiply;
+}
+.as-d-method__grid article>img + h3{margin-top:8px;}
+.as-d-method__grid article>span{position:relative;z-index:1;}
+/* Quiet design-system reminders: texture instead of repetitive gradients. */
+.as-d-lane{
+    background-image:
+      linear-gradient(90deg,#e8f4edee,#e8f4edcc),
+      url('/images/artwork/pattern-botanical.jpg');
+    background-size:cover,380px auto;
+    background-position:center,right 8% top 6%;
+    background-repeat:no-repeat;
+}
+.as-d-beyond{
+    background-image:
+      radial-gradient(ellipse at 80% 30%,#214f3ac7,transparent 55%),
+      linear-gradient(125deg,#142c28f5,#1b3027ed),
+      url('/images/artwork/pattern-green-contours.jpg');
+    background-size:cover,cover,480px auto;
+    background-repeat:no-repeat,no-repeat,repeat;
+}
+.as-d-method{
+    background-image:
+      linear-gradient(#fff9dfdd,#fff3dcca),
+      url('/images/artwork/pattern-planning-grid.jpg');
+    background-size:cover,260px auto;
+}
+.as-d-paths{
+    background-image:
+      url('/images/artwork/pattern-torn-yellow.jpg');
+    background-size:270px 240px;
+    background-repeat:no-repeat;
+    background-position:right 0 top 0;
+}
+.as-d-stories{
+    background-image:
+      linear-gradient(115deg,#eef4e8ef,#f5f8f1f2),
+      url('/images/artwork/pattern-sun-mountains.jpg');
+    background-repeat:no-repeat;
+    background-position:right bottom;
+    background-size:cover,34% auto;
+}
+.as-team-imagine{
+    background-image:
+      linear-gradient(135deg,#fff8e6f2,#eef7e9ec),
+      url('/images/artwork/pattern-botanical.jpg');
+    background-position:center,right bottom;
+    background-repeat:no-repeat;
+    background-size:cover,34% auto;
+}
+.as-story-detail__hero{
+    background-image:
+      linear-gradient(110deg,#1d392cef,#315641ed),
+      url('/images/artwork/pattern-green-contours.jpg');
+    background-size:cover,450px;
+}
+.as-vision-ribbon{
+    background-image:
+      linear-gradient(120deg,#173e2be8,#315441e3),
+      url('/images/artwork/pattern-terracotta.jpg');
+    background-size:cover,390px;
+}
+.as-footer{
+    background-image:
+      linear-gradient(125deg,#123029ef,#1c3d32eb),
+      url('/images/artwork/pattern-green-contours.jpg');
+    background-size:cover,550px;
+}
+.as-playlab-app--hub .hub-hero{
+    position:relative;
+    isolation:isolate;
+}
+.as-playlab-app--hub .hub-hero::before{
+    content:'';
+    position:absolute;
+    z-index:-1;
+    inset:-30px -20px -12px;
+    background:url('/images/artwork/hero-play-lab.jpg') center 53% / cover no-repeat;
+    opacity:.24;
+    border-radius:24px;
+    -webkit-mask-image:linear-gradient(180deg,#000 12%,transparent 100%);
+    mask-image:linear-gradient(180deg,#000 12%,transparent 100%);
+    pointer-events:none;
+}
+.as-team-hero__media img,.as-course-hero__media img{
+    filter:saturate(.98);
+}
+@media(max-width:1150px){
+  .as-inspiration__rail{grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+@media(max-width:740px){
+  .as-inspiration__intro{grid-template-columns:1fr;gap:15px;}
+  .as-inspiration__rail{
+    display:flex;
+    overflow-x:auto;
+    scroll-snap-type:x mandatory;
+    gap:14px;
+    padding:3px 2px 16px;
+    margin-right:calc(-1 * var(--as-gutter));
+    scrollbar-color:#8fb187 transparent;
+  }
+  .as-inspiration__tile{flex:0 0 min(66vw,280px);scroll-snap-align:start;}
+  .as-inspiration__image{aspect-ratio:1.55;}
+  .as-inspiration__tile strong{font-size:1.12rem;}
+  .as-d-beyond__illustration{height:190px;}
+  .as-d-method__mascot{max-height:135px;}
+}
+@media(max-width:480px){
+  .as-inspiration__tile{flex-basis:min(74vw,265px);}
+  .as-inspiration__intro h2{font-size:clamp(2.35rem,9vw,3.5rem);}
+}
+@media(prefers-reduced-motion:reduce){
+  .as-inspiration__tile,.as-inspiration__image img{transition:none!important;}
+}
+
+
+/* Newly generated artwork should be clearly identified when used as a fallback. */
+.as-card__media,.as-course-hero__media,.as-stories-feature__media{position:relative;}
+.as-card__art-note,.as-course-hero__art-note{
+  position:absolute;
+  right:12px;
+  bottom:12px;
+  z-index:2;
+  border-radius:999px;
+  padding:7px 11px;
+  border:1px solid #ffffffe0;
+  background:#244436db;
+  color:#fffdf3;
+  font-size:.62rem;
+  font-weight:800;
+  letter-spacing:.02em;
+  box-shadow:0 4px 13px #14281835;
+}
+.as-course-hero__media--illustration img{display:block;width:100%;height:100%;object-fit:cover;}
+.as-team-imagine__art--insights{padding:0;display:block;background:#eff4e8;}
+.as-team-imagine__art--insights img,
+.as-team-imagine__art--flow img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.as-team-imagine__art--flow{padding:0;display:block;background:#dfebc7;}
+.as-course-hero__art-note{background:#41634ad6;}
+.as-story-detail__caption{
+  position:absolute;
+  bottom:14px;
+  right:14px;
+  background:#1d4136dd;
+  color:white;
+  font-size:.69rem;
+  padding:8px 12px;
+  border-radius:99px;
+}

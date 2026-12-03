@@ -9,7 +9,10 @@
 @import './asah/visual-assets.css';
 @import './asah/home-refinement.css';
 @import './asah/motion.css';
-@import './asah/mobile-hero.css';
+@import './asah/discovery.css';
+@import './asah/experience.css';
+@import './asah/chroma.css';
+@import './asah/inspiration.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

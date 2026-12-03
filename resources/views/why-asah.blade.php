@@ -1,20 +1,20 @@
 @extends('layouts.app')
 
 @section('content')
-    <section class="as-page-hero" aria-labelledby="why-title">
+    <section class="as-page-hero as-page-hero--why" aria-labelledby="why-title">
         <div class="as-container as-manifesto">
             <div data-reveal>
                 <p class="as-eyebrow">Why ASAH exists</p>
-                <h1 id="why-title">The advantage is not access to AI. It is knowing what to do with it.</h1>
-                <p class="as-lead as-mt-5">Almost everyone can open the same tools. The difference is the quality of the question, the judgement behind the decision and the confidence to keep improving.</p>
-                <p class="as-prose as-mt-5">ASAH is a practical AI learning brand for people and organisations doing real work. We create space to understand, experiment and apply, without pretending that a new tool is the same thing as new capability.</p>
+                <h1 id="why-title">The next version of what you can do is worth discovering.</h1>
+                <p class="as-lead as-mt-5">Technology opens doors. Curiosity makes us walk through them. ASAH exists to help people turn the things they wonder about into skills they can use, share and keep sharpening.</p>
+                <p class="as-prose as-mt-5">We bring together practical AI learning, playful exploration and the human judgement to know what is worth making. New tools matter; your ability to make something meaningful with them matters more.</p>
                 <div class="as-page-hero__actions">
                     <a href="{{ route('courses.index') }}" wire:navigate class="as-btn as-btn--primary as-btn--lg">Find where to start <x-ui.icon name="arrow-right" :size="16" /></a>
                     <a href="#beliefs" class="as-btn as-btn--secondary as-btn--lg">What we believe <span aria-hidden="true">↓</span></a>
                 </div>
             </div>
 
-            <div class="as-manifesto__panel as-manifesto__panel--photo" style="background-image: url('{{ asset('images/generated/asah-why-portrait-v3.webp') }}');" data-reveal data-reveal-delay="80">
+            <div class="as-manifesto__panel as-manifesto__panel--photo" style="background-image: url('{{ asset('images/artwork/hero-exploration.jpg') }}');" data-reveal data-reveal-delay="80">
                 <span class="as-manifesto__photo-wash" aria-hidden="true"></span>
                 <div class="as-manifesto__content">
                     <p class="as-eyebrow as-eyebrow--light">Our belief</p>
@@ -29,10 +29,19 @@
     <section class="as-why-artwork" aria-label="From fragments to a sharper perspective">
         <div class="as-container">
             <figure class="as-why-artwork__figure" data-reveal data-asah-motion="editorial-image">
-                <img src="{{ asset('images/visuals/hero-transformation.webp') }}" alt="Six-colour geometric pieces converging into a sharply defined illuminated form" width="1440" height="810" loading="lazy" decoding="async">
+                <img src="{{ asset('images/artwork/hero-possibility-mountain.jpg') }}" alt="Abstract layered green hills beneath a terracotta sun, representing the journey of learning" width="1440" height="810" loading="lazy" decoding="async">
             </figure>
         </div>
     </section>
+
+    @include('partials.vision-ribbon', [
+        'ribbonEyebrow' => 'The ASAH belief',
+        'ribbonLead' => 'The future does not come with instructions.',
+        'ribbonAccent' => 'You learn to create your own.',
+        'ribbonCopy' => 'We believe practice should feel alive: try something, question it, change it, and discover what you can do next.',
+        'ribbonHref' => route('play-lab'),
+        'ribbonAction' => 'Try the Play Lab',
+    ])
 
     <section class="as-section" aria-labelledby="name-title">
         <div class="as-container as-name-section">
@@ -197,7 +206,7 @@
             <div class="as-formats">
                 <article class="as-format" data-reveal>
                     <div class="as-format__media">
-                        <img src="{{ asset('images/generated/asah-online-learning-v2.webp') }}" alt="Illustrative photograph of a professional taking part in a live online AI training session" loading="lazy">
+                        <img src="{{ asset('images/artwork/scene-tech-learner.jpg') }}" alt="Illustrative photograph of a professional taking part in a live online AI training session" loading="lazy">
                     </div>
                     <div class="as-format__body">
                         <p class="as-eyebrow">Online training</p>
@@ -209,7 +218,7 @@
 
                 <article class="as-format" data-reveal data-reveal-delay="70">
                     <div class="as-format__media">
-                        <img src="{{ asset('images/generated/asah-inperson-learning-v2.webp') }}" alt="Illustrative photograph of a facilitator helping participants during an in-person AI training session" loading="lazy">
+                        <img src="{{ asset('images/artwork/scene-mentor.jpg') }}" alt="Illustrative photograph of a facilitator helping participants during an in-person AI training session" loading="lazy">
                     </div>
                     <div class="as-format__body">
                         <p class="as-eyebrow">In-person training</p>

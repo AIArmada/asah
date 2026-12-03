@@ -1,8 +1,13 @@
 import './asah-kinetic.js';
+import { initialiseIdeaStudios, initialiseSoundSketch, unmountSoundSketch } from './asah-experiences.js';
+import { initialiseAgentDemos, unmountAgentDemos } from './asah-agent-demo.js';
+import { initialiseDiscovery } from './asah-discovery.js';
 
 // GSAP is split into a separate Vite chunk and fetched only on pages that need it.
 // The CSS/vanilla effects remain usable if that chunk cannot be loaded.
 let gsapMotionModule;
+let universeModule;
+let universeRequest = 0;
 let motionRequest = 0;
 let revealObserver;
 let menuController;
@@ -27,7 +32,27 @@ const initialiseMotion = () => {
     });
 };
 
+const initialiseUniverse = () => {
+    const request = ++universeRequest;
+    if (!document.querySelector('[data-asah-universe]')) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 680px)').matches) return;
+    if (navigator.connection?.saveData) return;
+
+    universeModule ||= import('./asah-universe.js');
+    universeModule.then(({ mountUniverse }) => {
+        if (request !== universeRequest || !document.querySelector('[data-asah-universe]')) return;
+        mountUniverse();
+    }).catch((error) => {
+        console.warn('Optional ASAH 3D scene unavailable:', error);
+        universeModule = null;
+    });
+};
+
 document.addEventListener('livewire:navigating', () => {
+    ++universeRequest;
+    universeModule?.then(({ unmountUniverse }) => unmountUniverse()).catch(() => {});
+    unmountSoundSketch();
+    unmountAgentDemos();
     ++motionRequest;
     activeRoot = null;
     revealObserver?.disconnect();
@@ -171,6 +196,11 @@ const initialiseSiteExperience = () => {
     document.documentElement.classList.add('js-ready');
     initialiseMenu();
     initialiseReveal();
+    initialiseDiscovery();
+    initialiseIdeaStudios();
+    initialiseSoundSketch();
+    initialiseAgentDemos();
+    initialiseUniverse();
     initialiseMotion();
 };
 

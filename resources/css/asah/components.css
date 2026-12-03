@@ -1228,36 +1228,15 @@ a.as-session:hover {
     transform: translateX(3px);
 }
 
-/* ---------- Hero proof ---------- */
 
-.as-hero__proof {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 18px;
-    padding: 8px 12px;
-    border: 1px solid var(--as-line);
-    border-radius: 8px;
-    background: rgb(255 255 255 / 72%);
-    color: var(--as-text-muted);
-    font-size: 0.82rem;
-    font-weight: 600;
-    text-decoration: none;
-    transition: border-color 160ms var(--as-ease), color 160ms var(--as-ease);
-}
 
-.as-hero__proof:hover {
-    border-color: var(--as-blue);
-    color: var(--as-blue-strong);
-}
 
-.as-hero__proof .as-icon:first-child {
-    color: var(--as-green-strong);
-}
 
-.as-hero__proof .as-icon:last-child {
-    color: var(--as-blue-strong);
-}
+
+
+
+
+
 
 .as-reflection__top {
     display: inline-flex;

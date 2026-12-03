@@ -6,7 +6,7 @@
         $isIllustration = $heroMedia === null;
         $coverImage = $heroMedia
             ? route('past-trainings.media', [$event, $heroMedia])
-            : (config('asah.story_covers.'.$event->slug) ? asset(config('asah.story_covers.'.$event->slug)) : null);
+            : (config('asah.story_covers.'.$event->slug) ? asset(config('asah.story_covers.'.$event->slug)) : asset('images/artwork/scene-team-learning.jpg'));
         $outcomes = is_array($event->outcomes) ? $event->outcomes : [];
         $gallery = $event->publishedImages;
         $videos = $event->publishedMedia->filter(fn ($media): bool => $media->safe_external_url !== null);
@@ -46,6 +46,7 @@
             <div class="as-story-detail__grid">
                 <div class="as-story-detail__copy" data-reveal>
                     <p class="as-eyebrow as-eyebrow--light">{{ $event->organization ?: 'Real AI story' }}</p>
+                    <p class="as-story-detail__intro-tag">One real session. Many moments of discovery.</p>
                     <h1>{{ $event->title }}</h1>
                     @if ($event->summary)
                         <p class="as-lead as-mt-5">{{ $event->summary }}</p>
@@ -63,7 +64,7 @@
 
                 <div class="as-story-detail__media" data-reveal data-reveal-delay="80">
                     @if ($coverImage)
-                        <img src="{{ $coverImage }}" alt="{{ $heroMedia ? ($heroMedia->alt_text ?: $event->title) : 'Editorial illustration for '.$event->title }}" fetchpriority="high">
+                        <img src="{{ $coverImage }}" alt="{{ $heroMedia ? ($heroMedia->alt_text ?: $event->title) : 'Editorial illustration of a learning workshop' }}" fetchpriority="high">
                         @if ($isIllustration)
                             <span class="as-story-detail__caption">Editorial illustration</span>
                         @endif
@@ -183,6 +184,15 @@
             </div>
         </section>
     @endif
+
+    @include('partials.vision-ribbon', [
+        'ribbonEyebrow' => 'The next discovery',
+        'ribbonLead' => 'Imagine what a room full of curious people',
+        'ribbonAccent' => 'could explore together.',
+        'ribbonCopy' => 'Bring your team\'s questions, ambitions and real work. We will shape an experience around them.',
+        'ribbonHref' => route('for-teams'),
+        'ribbonAction' => 'Explore team training',
+    ])
 
     <section class="as-closing">
         <div class="as-container as-closing__inner">

@@ -92,7 +92,7 @@ class TrainingController extends Controller
             ->get();
 
         return view('home', compact('featuredCourses', 'upcomingSessions', 'featuredPastTrainings'))
-            ->with('title', 'Asah | Practical AI training for real work')
-            ->with('metaDescription', 'Practical AI training for people and organisations doing real work. Build the judgement, confidence and skills to use AI on the work in front of you.');
+            ->with('title', 'ASAH | What could you do if you knew how?')
+            ->with('metaDescription', 'Discover what you can create with AI, from finance and design to music, games, websites and helpful agents. Explore hands-on AI training with ASAH.');
     }
 }

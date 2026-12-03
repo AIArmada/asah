@@ -63,8 +63,12 @@ test('a detached node is not measured or mutated', () => {
     assert.equal(values.size, 0);
 });
 
-const appSource = readFileSync(new URL('../../resources/js/app.js', import.meta.url), 'utf8')
-    .replace("import './asah-kinetic.js';", '');
+const moduleSource = name => readFileSync(new URL('../../resources/js/'+name+'.js', import.meta.url), 'utf8')
+    .replace(/^export /gm, '');
+
+const appSource = ['asah-experiences', 'asah-agent-demo', 'asah-discovery'].map(moduleSource).join('\n')
+    + '\n' + readFileSync(new URL('../../resources/js/app.js', import.meta.url), 'utf8')
+        .replace(/^import .*;$/gm, '');
 
 function setupSite({ reduced = false, hasMotion = false, readyState = 'loading' } = {}) {
     const listeners = new Map();
@@ -108,7 +112,7 @@ function setupSite({ reduced = false, hasMotion = false, readyState = 'loading' 
                 }
                 return null;
             },
-            querySelectorAll: () => [element],
+            querySelectorAll: selector => selector === '[data-reveal]' ? [element] : [],
             documentElement: { classList: { add() {} } },
             addEventListener: (type, callback) => listeners.set(type, callback),
         },
