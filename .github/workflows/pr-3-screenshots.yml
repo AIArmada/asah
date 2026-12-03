@@ -1,0 +1,158 @@
+name: Capture PR 3 screenshots
+
+on:
+  push:
+    branches: [preview/pr-3-screenshots]
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      COMMERCE_REF: 35ef0c65ac93aa59074ed67188a8ec9e0634ae8f
+      APP_ENV: testing
+      APP_URL: http://127.0.0.1:8000
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: error
+      APP_KEY: 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+      CACHE_STORE: array
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ${{ github.workspace }}/database/preview.sqlite
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Checkout Commerce packages
+        run: |
+          git init ../commerce
+          git -C ../commerce remote add origin https://github.com/AIArmada/commerce.git
+          git -C ../commerce fetch --depth 1 origin "$COMMERCE_REF"
+          git -C ../commerce checkout --detach FETCH_HEAD
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          tools: composer:2.11.3
+          coverage: none
+          extensions: bcmath, exif, gd, intl, mbstring, pcntl, pdo_pgsql, pdo_sqlite, sqlite3, zip
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Locate Composer cache
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-${{ runner.arch }}-php-8.5-composer-${{ hashFiles('composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-php-8.5-composer-
+
+      - name: Prepare Laravel runtime
+        run: |
+          mkdir -p bootstrap/cache storage/framework/{cache/data,sessions,views} storage/logs
+          test -f .env || cp .env.example .env
+
+      - name: Validate Composer manifest and lock
+        run: composer validate --no-check-publish
+
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Install frontend dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build frontend assets
+        run: |
+          npm run build
+          test -f public/build/manifest.json
+
+      - name: Seed isolated preview database
+        run: |
+          touch "$DB_DATABASE"
+          php artisan migrate:fresh --seed --force
+          php artisan serve --host=127.0.0.1 --port=8000 > "$RUNNER_TEMP/asah-server.log" 2>&1 &
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8000/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/asah-server.log"
+          exit 1
+
+      - name: Install isolated screenshot browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/asah-visual" --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/asah-visual/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Capture desktop and mobile
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/screenshots"
+          cat > "$RUNNER_TEMP/asah-visual/capture.cjs" <<'JS'
+          const { chromium } = require('playwright');
+          const fs = require('node:fs');
+          const out = process.env.GITHUB_WORKSPACE + '/screenshots';
+          const routes = {
+            'home': '/',
+            'courses': '/courses',
+            'course-detail': '/courses/ai-data-masterclass',
+            'teams': '/for-teams',
+            'why-asah': '/why-asah',
+            'stories': '/past-trainings',
+            'play-lab': '/play-lab',
+          };
+          (async () => {
+            const browser = await chromium.launch({ args: ['--no-sandbox'] });
+            const report = [];
+            for (const [device, viewport] of Object.entries({desktop: {width: 1440, height: 1000}, mobile: {width: 390, height: 844}})) {
+              const page = await browser.newPage({ viewport, deviceScaleFactor: 1, reducedMotion: 'reduce', isMobile: device === 'mobile', hasTouch: device === 'mobile' });
+              for (const [name, route] of Object.entries(routes)) {
+                const response = await page.goto('http://127.0.0.1:8000' + route, {waitUntil: 'networkidle', timeout: 30000});
+                if (!response || !response.ok()) throw new Error(route + ': HTTP ' + response?.status());
+                await page.evaluate(async () => {
+                  await document.fonts.ready;
+                  for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * 0.8) {
+                    scrollTo(0, y);
+                    await new Promise(resolve => setTimeout(resolve, 70));
+                  }
+                  await Promise.race([Promise.all([...document.images].map(img => img.decode().catch(() => {}))), new Promise(resolve => setTimeout(resolve, 5000))]);
+                  scrollTo(0, 0);
+                });
+                await page.waitForTimeout(300);
+                await page.screenshot({path: out + '/' + name + '-' + device + '.png', fullPage: true, animations: 'disabled', timeout: 60000});
+                if (name === 'home') await page.screenshot({path: out + '/home-' + device + '-viewport.png', animations: 'disabled'});
+                report.push({name, device, http: response.status(), width: viewport.width, height: await page.evaluate(() => document.documentElement.scrollHeight), horizontalOverflow: await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), brokenImages: await page.evaluate(() => [...document.images].filter(img => img.complete && !img.naturalWidth).map(img => img.currentSrc || img.src))});
+              }
+              await page.close();
+            }
+            await browser.close();
+            fs.writeFileSync(out + '/capture-report.json', JSON.stringify(report, null, 2));
+            console.log(JSON.stringify(report, null, 2));
+          })().catch(error => { console.error(error); process.exitCode = 1; });
+          JS
+          node "$RUNNER_TEMP/asah-visual/capture.cjs"
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: asah-pr-3-screenshots
+          path: screenshots/
+          retention-days: 7
+          if-no-files-found: warn
