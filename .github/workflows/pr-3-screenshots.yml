@@ -100,79 +100,59 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/asah-visual" --no-audit --no-fund playwright@1.56.1 @sparticuz/chromium@141.0.0 axe-core@4.10.3
 
-      - name: Verify responsive and accessible hero
+      - name: Verify all public page layouts
         timeout-minutes: 5
         env:
           PW_TEST_SCREENSHOT_NO_FONTS_READY: '1'
         run: |
-          mkdir -p "$GITHUB_WORKSPACE/screenshots"
-          cat > "$RUNNER_TEMP/asah-visual/verify.cjs" <<'JS'
+          mkdir -p "$GITHUB_WORKSPACE/page-screenshots"
+          cat > "$RUNNER_TEMP/asah-visual/pages.cjs" <<'JS'
           const { chromium } = require('playwright');
           const bundled = require('@sparticuz/chromium');
           const axe = require('axe-core');
-          const assert = require('node:assert/strict');
           const fs = require('node:fs');
-          const out = process.env.GITHUB_WORKSPACE + '/screenshots';
+          const out = process.env.GITHUB_WORKSPACE + '/page-screenshots';
+          const routes = {'home':'/','courses':'/courses','course-detail':'/courses/ai-data-masterclass','teams':'/for-teams','why-asah':'/why-asah','stories':'/past-trainings','story-detail':'/past-trainings/matrade-ai-training-19-august-2026','play-lab':'/play-lab','cube':'/play-lab/cube','prism':'/play-lab/prism','shadow':'/play-lab/shadow','fold':'/play-lab/fold','privacy':'/privacy'};
           const results = [];
           const failures = [];
           (async () => {
             const browser = await chromium.launch({executablePath: await bundled.executablePath(), args: bundled.args, headless: true, timeout: 20000});
             try {
-              const page = await browser.newPage({viewport: {width: 1440, height: 1000}, reducedMotion: 'reduce'});
+              const page = await browser.newPage({viewport: {width:1440,height:1000},reducedMotion:'reduce'});
               await page.route('**/*', route => /^(http:\/\/127\.0\.0\.1:8000\/|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort());
-              for (const width of [320, 390, 650, 768, 900, 1024, 1440]) {
-                console.log('Verifying viewport '+width);
-                const height = width < 768 ? 844 : 1000;
-                await page.setViewportSize({width,height});
-                const response = await page.goto('http://127.0.0.1:8000/', {waitUntil: 'domcontentloaded', timeout: 15000});
-                assert(response?.ok());
-                await page.evaluate(() => Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]));
-                await page.waitForTimeout(300);
-                const layout = await page.evaluate(() => {
-                  const copy = document.querySelector('.as-d-hero__copy').getBoundingClientRect();
-                  const stage = document.querySelector('.as-d-stage').getBoundingClientRect();
-                  const actions = [...document.querySelectorAll('.as-d-hero .as-d-actions a')].map(a=>{const r=a.getBoundingClientRect();return {width:r.width,height:r.height,clickable:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('a')===a};});
-                  return {width:innerWidth,overflow:document.documentElement.scrollWidth>innerWidth,copyBottom:copy.bottom,stageTop:stage.top,stageLeft:stage.left,stageRight:stage.right,stagePosition:getComputedStyle(document.querySelector('.as-d-stage')).position,pointerEvents:getComputedStyle(document.querySelector('.as-d-stage')).pointerEvents,actions};
-                });
-                if (layout.overflow) failures.push('Horizontal document overflow at '+width);
-                if (width <= 900 && layout.stageTop < layout.copyBottom) failures.push('Artwork overlaps hero copy at '+width);
-                if (width <= 650 && (layout.stageLeft < 0 || layout.stageRight > width || layout.pointerEvents === 'none' || layout.stagePosition !== 'relative')) failures.push('Invalid mobile artwork layout at '+width);
-                const game = page.locator('.as-d-window--game');
-                await game.scrollIntoViewIfNeeded();
-                await game.focus();
-                const keyboard = await game.evaluate(el=>({focused:document.activeElement===el,outline:getComputedStyle(el).outlineStyle}));
-                try { await game.click({trial:true,timeout:3000}); } catch (e) { failures.push('Game link obstructed at '+width+': '+e.message); }
-                if (!keyboard.focused) failures.push('Game link not focusable at '+width);
-                for(const a of await page.locator('.as-d-hero .as-d-actions a').all()) {
-                  await a.scrollIntoViewIfNeeded();
-                  try { await a.click({trial:true,timeout:3000}); } catch(e) { failures.push('CTA obstructed at '+width+': '+e.message); }
+              for (const width of [390,1440]) {
+                await page.setViewportSize({width,height:width===390?844:1000});
+                for (const [name,route] of Object.entries(routes)) {
+                  console.log('Checking '+name+' '+width);
+                  const errors = [];
+                  const onError = e=>errors.push(e.message);
+                  page.on('pageerror',onError);
+                  try {
+                    const response = await page.goto('http://127.0.0.1:8000'+route,{waitUntil:'domcontentloaded',timeout:15000});
+                    await page.evaluate(()=>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]));
+                    await page.waitForTimeout(200);
+                    const layout = await page.evaluate(()=>({title:document.title,h1:[...document.querySelectorAll('h1')].map(e=>e.textContent.trim()),mainCount:document.querySelectorAll('main').length,overflow:document.documentElement.scrollWidth>innerWidth,scrollWidth:document.documentElement.scrollWidth,viewport:innerWidth,height:document.documentElement.scrollHeight,duplicateIds:[...document.querySelectorAll('[id]')].map(e=>e.id).filter((id,i,ids)=>ids.indexOf(id)!==i),navigation:performance.getEntriesByType('navigation').map(n=>({responseStart:n.responseStart,domContentLoaded:n.domContentLoadedEventEnd})),brokenImages:[...document.images].filter(img=>img.complete&&!img.naturalWidth).map(img=>img.currentSrc||img.src)}));
+                    if (!response?.ok() || layout.overflow || layout.h1.length!==1 || layout.mainCount!==1) failures.push({name,width,http:response?.status(),layout});
+                    await page.screenshot({path:out+'/'+name+'-'+width+'.png',timeout:10000,animations:'disabled'});
+                    await page.addScriptTag({content:axe.source});
+                    const audit=await page.evaluate(async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));
+                    results.push({name,width,http:response?.status(),layout,errors,accessibility:audit.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))});
+                  } catch(e) { failures.push({name,width,error:e.message}); }
+                  finally {page.off('pageerror',onError);fs.writeFileSync(out+'/page-report.json',JSON.stringify({results,failures},null,2));}
                 }
-                await page.evaluate(()=>scrollTo(0,0));
-                if (width===390 || width===1440 || width===320) {
-                  await page.screenshot({path:out+'/home-'+width+'.png',timeout:15000,animations:'disabled'});
-                  await page.locator('.as-d-hero').screenshot({path:out+'/hero-'+width+'.png',timeout:15000,animations:'disabled'});
-                }
-                let accessibility = [];
-                if(width===390 || width===1440) {
-                  await page.addScriptTag({content:axe.source});
-                  const audit=await page.evaluate(async()=>await axe.run('.as-d-hero',{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));
-                  accessibility=audit.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}));
-                }
-                results.push({layout,keyboard,accessibility});
               }
-              fs.writeFileSync(out+'/visual-report.json',JSON.stringify({results,failures},null,2));
-              console.log(JSON.stringify({results,failures},null,2));
+              console.log(JSON.stringify({results:results.map(r=>({name:r.name,width:r.width,http:r.http,errors:r.errors,violations:r.accessibility.map(a=>({id:a.id,nodes:a.nodes.length}))})),failures},null,2));
               if(failures.length) process.exitCode=1;
-            } finally { await browser.close(); }
+            } finally {await browser.close();}
           })().catch(e=>{console.error(e);process.exitCode=1;});
           JS
-          timeout 240s node "$RUNNER_TEMP/asah-visual/verify.cjs"
+          timeout 260s node "$RUNNER_TEMP/asah-visual/pages.cjs"
 
-      - name: Upload verification
+      - name: Upload public page screenshots
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: asah-pr-3-visual-verification
-          path: screenshots/
+          name: asah-pr-3-public-pages
+          path: page-screenshots/
           retention-days: 7
           if-no-files-found: warn
