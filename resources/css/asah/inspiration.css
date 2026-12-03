@@ -2,7 +2,7 @@
 .as-inspiration{
     padding:clamp(72px,8vw,124px) 0;
     background:
-      url('/images/asah-v2/pattern-confetti.jpg') right 2% top 9% / 200px auto no-repeat,
+      url('/images/artwork/pattern-confetti.jpg') right 2% top 9% / 200px auto no-repeat,
       linear-gradient(165deg,#f5f7e9,#fffaf0 50%,#f8efe2);
     color:#1e3831;
 }
@@ -117,7 +117,7 @@
 .as-d-lane{
     background-image:
       linear-gradient(90deg,#e8f4edee,#e8f4edcc),
-      url('/images/asah-v2/pattern-botanical.jpg');
+      url('/images/artwork/pattern-botanical.jpg');
     background-size:cover,380px auto;
     background-position:center,right 8% top 6%;
     background-repeat:no-repeat;
@@ -126,19 +126,19 @@
     background-image:
       radial-gradient(ellipse at 80% 30%,#214f3ac7,transparent 55%),
       linear-gradient(125deg,#142c28f5,#1b3027ed),
-      url('/images/asah-v2/pattern-green-contours.jpg');
+      url('/images/artwork/pattern-green-contours.jpg');
     background-size:cover,cover,480px auto;
     background-repeat:no-repeat,no-repeat,repeat;
 }
 .as-d-method{
     background-image:
       linear-gradient(#fff9dfdd,#fff3dcca),
-      url('/images/asah-v2/pattern-planning-grid.jpg');
+      url('/images/artwork/pattern-planning-grid.jpg');
     background-size:cover,260px auto;
 }
 .as-d-paths{
     background-image:
-      url('/images/asah-v2/pattern-torn-yellow.jpg');
+      url('/images/artwork/pattern-torn-yellow.jpg');
     background-size:270px 240px;
     background-repeat:no-repeat;
     background-position:right 0 top 0;
@@ -146,7 +146,7 @@
 .as-d-stories{
     background-image:
       linear-gradient(115deg,#eef4e8ef,#f5f8f1f2),
-      url('/images/asah-v2/pattern-sun-mountains.jpg');
+      url('/images/artwork/pattern-sun-mountains.jpg');
     background-repeat:no-repeat;
     background-position:right bottom;
     background-size:cover,34% auto;
@@ -154,7 +154,7 @@
 .as-team-imagine{
     background-image:
       linear-gradient(135deg,#fff8e6f2,#eef7e9ec),
-      url('/images/asah-v2/pattern-botanical.jpg');
+      url('/images/artwork/pattern-botanical.jpg');
     background-position:center,right bottom;
     background-repeat:no-repeat;
     background-size:cover,34% auto;
@@ -162,19 +162,19 @@
 .as-story-detail__hero{
     background-image:
       linear-gradient(110deg,#1d392cef,#315641ed),
-      url('/images/asah-v2/pattern-green-contours.jpg');
+      url('/images/artwork/pattern-green-contours.jpg');
     background-size:cover,450px;
 }
 .as-vision-ribbon{
     background-image:
       linear-gradient(120deg,#173e2be8,#315441e3),
-      url('/images/asah-v2/pattern-terracotta.jpg');
+      url('/images/artwork/pattern-terracotta.jpg');
     background-size:cover,390px;
 }
 .as-footer{
     background-image:
       linear-gradient(125deg,#123029ef,#1c3d32eb),
-      url('/images/asah-v2/pattern-green-contours.jpg');
+      url('/images/artwork/pattern-green-contours.jpg');
     background-size:cover,550px;
 }
 .as-playlab-app--hub .hub-hero{
@@ -186,7 +186,7 @@
     position:absolute;
     z-index:-1;
     inset:-30px -20px -12px;
-    background:url('/images/asah-v2/hero-play-lab.jpg') center 53% / cover no-repeat;
+    background:url('/images/artwork/hero-play-lab.jpg') center 53% / cover no-repeat;
     opacity:.24;
     border-radius:24px;
     -webkit-mask-image:linear-gradient(180deg,#000 12%,transparent 100%);

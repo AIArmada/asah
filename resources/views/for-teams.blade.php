@@ -13,7 +13,7 @@
                 </div>
             </div>
             <div class="as-team-hero__media" data-reveal data-reveal-delay="80" data-asah-motion="editorial-image">
-                <img src="{{ asset('images/asah-v2/hero-teams.jpg') }}" alt="Concept illustration of a team exploring colourful geometric ideas together during a collaborative workshop" width="1440" height="810" fetchpriority="high" decoding="async">
+                <img src="{{ asset('images/artwork/hero-teams.jpg') }}" alt="Concept illustration of a team exploring colourful geometric ideas together during a collaborative workshop" width="1440" height="810" fetchpriority="high" decoding="async">
                 <span class="as-team-hero__art-note">Concept illustration</span>
             </div>
         </div>

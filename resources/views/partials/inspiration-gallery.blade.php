@@ -24,7 +24,7 @@
         <div class="as-inspiration__rail" aria-label="More creative AI possibilities">
             @foreach ($inspirations as $idea)
                 <a href="{{ route('courses.index') }}" wire:navigate class="as-inspiration__tile" data-reveal data-reveal-delay="{{ ($loop->index % 5) * 35 }}">
-                    <span class="as-inspiration__image"><img src="{{ asset('images/asah-v2/'.$idea['image'].'.jpg') }}" alt="" loading="lazy" decoding="async"></span>
+                    <span class="as-inspiration__image"><img src="{{ asset('images/artwork/'.$idea['image'].'.jpg') }}" alt="" loading="lazy" decoding="async"></span>
                     <span class="as-inspiration__category">{{ $idea['name'] }}</span>
                     <strong>{{ $idea['subject'] }}</strong>
                     <span class="as-inspiration__arrow" aria-hidden="true">↗</span>

@@ -11,7 +11,7 @@
                 </div>
             </div>
             <div class="as-page-hero__art as-catalog-hero-art" data-reveal data-reveal-delay="80" data-asah-motion="editorial-image">
-                <img src="{{ asset('images/asah-v2/hero-community.jpg') }}" alt="A practical AI training table with laptops, notes and printed diagrams" fetchpriority="high">
+                <img src="{{ asset('images/artwork/hero-community.jpg') }}" alt="A practical AI training table with laptops, notes and printed diagrams" fetchpriority="high">
                 <div class="as-catalog-hero-art__facets" aria-hidden="true">
                     <x-facets.six :labelled="false" />
                 </div>

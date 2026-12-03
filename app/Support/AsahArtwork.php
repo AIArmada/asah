@@ -19,16 +19,16 @@ final class AsahArtwork
         $subject = Str::lower(trim(($category ?? '').' '.$title));
 
         $subjects = [
-            'images/asah-v2/project-finance.jpg' => ['finance', 'financial', 'analysis', 'analytics', 'spreadsheet', 'data'],
-            'images/asah-v2/project-video.jpg' => ['film', 'filmmaking', 'video', 'cinema'],
-            'images/asah-v2/project-music.jpg' => ['music', 'song', 'audio', 'sound'],
-            'images/asah-v2/project-3d.jpg' => ['3d', 'three-dimensional', 'modelling', 'modeling', 'spatial', 'visualisation', 'visualization'],
-            'images/asah-v2/project-games.jpg' => ['game', 'interactive', 'quiz', 'gamification'],
-            'images/asah-v2/project-ai-integrations.jpg' => ['agent', 'automation', 'workflow', 'mcp', 'integration'],
-            'images/asah-v2/project-websites.jpg' => ['code', 'coding', 'developer', 'website', 'web ', 'vibe', 'app building', 'application'],
-            'images/asah-v2/project-branding.jpg' => ['brand', 'design', 'visual art', 'drawing', 'creative', 'image', 'content', 'storytelling'],
-            'images/asah-v2/project-ecommerce.jpg' => ['business', 'marketing', 'commerce', 'entrepreneur', 'social media'],
-            'images/asah-v2/scene-collaborative-learning.jpg' => ['team', 'organisation', 'organization', 'leadership'],
+            'images/artwork/project-finance.jpg' => ['finance', 'financial', 'analysis', 'analytics', 'spreadsheet', 'data'],
+            'images/artwork/project-video.jpg' => ['film', 'filmmaking', 'video', 'cinema'],
+            'images/artwork/project-music.jpg' => ['music', 'song', 'audio', 'sound'],
+            'images/artwork/project-3d.jpg' => ['3d', 'three-dimensional', 'modelling', 'modeling', 'spatial', 'visualisation', 'visualization'],
+            'images/artwork/project-games.jpg' => ['game', 'interactive', 'quiz', 'gamification'],
+            'images/artwork/project-ai-integrations.jpg' => ['agent', 'automation', 'workflow', 'mcp', 'integration'],
+            'images/artwork/project-websites.jpg' => ['code', 'coding', 'developer', 'website', 'web ', 'vibe', 'app building', 'application'],
+            'images/artwork/project-branding.jpg' => ['brand', 'design', 'visual art', 'drawing', 'creative', 'image', 'content', 'storytelling'],
+            'images/artwork/project-ecommerce.jpg' => ['business', 'marketing', 'commerce', 'entrepreneur', 'social media'],
+            'images/artwork/scene-collaborative-learning.jpg' => ['team', 'organisation', 'organization', 'leadership'],
         ];
 
         foreach ($subjects as $path => $keywords) {
@@ -37,6 +37,6 @@ final class AsahArtwork
             }
         }
 
-        return 'images/asah-v2/scene-hands-on-creative.jpg';
+        return 'images/artwork/scene-hands-on-creative.jpg';
     }
 }

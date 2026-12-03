@@ -69,7 +69,7 @@
     position:absolute;
     inset:5% -8% 0 -6%;
     z-index:-2;
-    background:url('/images/asah-v2/hero-possibilities.jpg') 46% center / cover no-repeat;
+    background:url('/images/artwork/hero-possibilities.jpg') 46% center / cover no-repeat;
     border-radius:32px 90px 32px 100px;
     -webkit-mask-image:radial-gradient(ellipse at center,#000 37%,#000b 63%,transparent 78%);
     mask-image:radial-gradient(ellipse at center,#000 37%,#000b 63%,transparent 78%);
@@ -119,7 +119,7 @@
 /* Soft blue daybreak / paper-collage interlude. */
 .as-d-lane{
     background:
-        url('/images/asah-v2/hero-open-sky.jpg') right top / 34% auto no-repeat,
+        url('/images/artwork/hero-open-sky.jpg') right top / 34% auto no-repeat,
         radial-gradient(circle at 0 70%,#d4f0e8,transparent 45%),
         #eaf6ef;
 }
@@ -143,7 +143,7 @@
 /* Learning should feel warm and hand-crafted, not like an enterprise dashboard. */
 .as-d-method{
     background:
-        url('/images/asah-v2/hero-possibility-mountain.jpg') left bottom / 42% auto no-repeat,
+        url('/images/artwork/hero-possibility-mountain.jpg') left bottom / 42% auto no-repeat,
         linear-gradient(135deg,#fff5de,#f5f0e0 68%,#fdfcf3);
 }
 .as-d-method__grid article{border-color:#d8d2b9;box-shadow:0 12px 34px #857a431b;}
@@ -160,7 +160,7 @@
 .as-d-stories h2 em{color:#a65b3d;}
 .as-d-stories__feature{background:#284b40;}
 .as-d-final{
-    background:#25473b url('/images/asah-v2/hero-play-lab.jpg') center 54% / cover no-repeat;
+    background:#25473b url('/images/artwork/hero-play-lab.jpg') center 54% / cover no-repeat;
 }
 .as-d-final::before{background:linear-gradient(116deg,#1b332ce6,#2b4938bd 60%,#2e2a29da);}
 .as-d-final h2 em{color:#ffda8b;}
@@ -168,7 +168,7 @@
 /* The Idea Studio alternates linen, forest and citrus rather than violet. */
 .as-idea-studio{
     background:
-        url('/images/asah-v2/hero-possibility-mountain.jpg') right top / 29% auto no-repeat,
+        url('/images/artwork/hero-possibility-mountain.jpg') right top / 29% auto no-repeat,
         radial-gradient(circle at 3% 95%,#fae5ca 0,transparent 35%),
         #fffdf6;
 }
@@ -220,7 +220,7 @@
 .as-vision-ribbon h2 em{color:#f7d37f;}
 .as-vision-ribbon__eyebrow{color:#f4e48e;}
 .as-team-imagine{
-    background:url('/images/asah-v2/hero-possibility-mountain.jpg') right bottom / 34% auto no-repeat,#faf5e8;
+    background:url('/images/artwork/hero-possibility-mountain.jpg') right bottom / 34% auto no-repeat,#faf5e8;
 }
 .as-team-imagine__head h2 em{color:#c86b43;}
 .as-team-imagine__index{color:#a45333;}
@@ -229,7 +229,7 @@
 .as-team-imagine__art--flow span:nth-of-type(2){background:#ffe59c;}
 .as-agent-playground{
     background:
-        url('/images/asah-v2/hero-open-sky.jpg') right top / 25% auto no-repeat,
+        url('/images/artwork/hero-open-sky.jpg') right top / 25% auto no-repeat,
         #eef6e9;
 }
 .as-agent-playground h2 em{color:#b86139;}
@@ -269,7 +269,7 @@
  }
  .as-d-hero__copy{z-index:4;}
  .as-d-stage{top:285px;opacity:.6;filter:none;}
- .as-d-stage::before{inset:0;background-image:url('/images/asah-v2/hero-mobile/hero-possibilities.jpg');background-position:42% center;}
+ .as-d-stage::before{inset:0;background-image:url('/images/artwork/hero-mobile/hero-possibilities.jpg');background-position:42% center;}
  .as-d-hero__lead{color:#334e42;text-shadow:none;}
  .as-d-hero__footnote{color:#425b4c;text-shadow:none;}
  .as-d-hero h1{font-size:clamp(2.7rem,11vw,4.5rem);}

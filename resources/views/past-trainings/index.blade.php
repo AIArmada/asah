@@ -10,7 +10,7 @@
             ? route('past-trainings.media', [$featuredStory, $featuredMedia])
             : ($featuredStory && config('asah.story_covers.'.$featuredStory->slug)
                 ? asset(config('asah.story_covers.'.$featuredStory->slug))
-                : asset('images/asah-v2/scene-team-learning.jpg'));
+                : asset('images/artwork/scene-team-learning.jpg'));
 
         $heroMedia = $featuredStory?->publishedImages->get(1) ?? $featuredMedia;
         $hasRealHeroPhoto = $heroMedia?->media_type === 'image';
@@ -57,7 +57,7 @@
                         @elseif (config('asah.story_covers.'.$featuredStory->slug))
                             <img src="{{ asset(config('asah.story_covers.'.$featuredStory->slug)) }}" alt="" loading="lazy">
                         @else
-                            <img src="{{ asset('images/asah-v2/scene-team-learning.jpg') }}" alt="" loading="lazy">
+                            <img src="{{ asset('images/artwork/scene-team-learning.jpg') }}" alt="" loading="lazy">
                             <span class="as-card__art-note">Editorial illustration</span>
                         @endif
                     </div>
@@ -99,7 +99,7 @@
                                 @if ($cover)
                                     <img src="{{ $cover }}" alt="" loading="lazy">
                                 @else
-                                    <img src="{{ asset('images/asah-v2/scene-workshop-discussion.jpg') }}" alt="" loading="lazy">
+                                    <img src="{{ asset('images/artwork/scene-workshop-discussion.jpg') }}" alt="" loading="lazy">
                                     <span class="as-card__art-note">Illustrative visual</span>
                                 @endif
                                 @if ($event->organization)

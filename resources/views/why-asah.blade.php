@@ -14,7 +14,7 @@
                 </div>
             </div>
 
-            <div class="as-manifesto__panel as-manifesto__panel--photo" style="background-image: url('{{ asset('images/asah-v2/hero-exploration.jpg') }}');" data-reveal data-reveal-delay="80">
+            <div class="as-manifesto__panel as-manifesto__panel--photo" style="background-image: url('{{ asset('images/artwork/hero-exploration.jpg') }}');" data-reveal data-reveal-delay="80">
                 <span class="as-manifesto__photo-wash" aria-hidden="true"></span>
                 <div class="as-manifesto__content">
                     <p class="as-eyebrow as-eyebrow--light">Our belief</p>
@@ -29,7 +29,7 @@
     <section class="as-why-artwork" aria-label="From fragments to a sharper perspective">
         <div class="as-container">
             <figure class="as-why-artwork__figure" data-reveal data-asah-motion="editorial-image">
-                <img src="{{ asset('images/asah-v2/hero-possibility-mountain.jpg') }}" alt="Abstract layered green hills beneath a terracotta sun, representing the journey of learning" width="1440" height="810" loading="lazy" decoding="async">
+                <img src="{{ asset('images/artwork/hero-possibility-mountain.jpg') }}" alt="Abstract layered green hills beneath a terracotta sun, representing the journey of learning" width="1440" height="810" loading="lazy" decoding="async">
             </figure>
         </div>
     </section>
@@ -206,7 +206,7 @@
             <div class="as-formats">
                 <article class="as-format" data-reveal>
                     <div class="as-format__media">
-                        <img src="{{ asset('images/asah-v2/scene-tech-learner.jpg') }}" alt="Illustrative photograph of a professional taking part in a live online AI training session" loading="lazy">
+                        <img src="{{ asset('images/artwork/scene-tech-learner.jpg') }}" alt="Illustrative photograph of a professional taking part in a live online AI training session" loading="lazy">
                     </div>
                     <div class="as-format__body">
                         <p class="as-eyebrow">Online training</p>
@@ -218,7 +218,7 @@
 
                 <article class="as-format" data-reveal data-reveal-delay="70">
                     <div class="as-format__media">
-                        <img src="{{ asset('images/asah-v2/scene-mentor.jpg') }}" alt="Illustrative photograph of a facilitator helping participants during an in-person AI training session" loading="lazy">
+                        <img src="{{ asset('images/artwork/scene-mentor.jpg') }}" alt="Illustrative photograph of a facilitator helping participants during an in-person AI training session" loading="lazy">
                     </div>
                     <div class="as-format__body">
                         <p class="as-eyebrow">In-person training</p>

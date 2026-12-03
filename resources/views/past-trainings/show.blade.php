@@ -6,7 +6,7 @@
         $isIllustration = $heroMedia === null;
         $coverImage = $heroMedia
             ? route('past-trainings.media', [$event, $heroMedia])
-            : (config('asah.story_covers.'.$event->slug) ? asset(config('asah.story_covers.'.$event->slug)) : asset('images/asah-v2/scene-team-learning.jpg'));
+            : (config('asah.story_covers.'.$event->slug) ? asset(config('asah.story_covers.'.$event->slug)) : asset('images/artwork/scene-team-learning.jpg'));
         $outcomes = is_array($event->outcomes) ? $event->outcomes : [];
         $gallery = $event->publishedImages;
         $videos = $event->publishedMedia->filter(fn ($media): bool => $media->safe_external_url !== null);
