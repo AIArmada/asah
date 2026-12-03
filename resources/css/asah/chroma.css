@@ -135,9 +135,6 @@
 .as-d-beyond .as-d-eyebrow{color:#e8f48d;}
 .as-d-beyond h2 em{color:#fbca72;}
 .as-d-beyond__steps article{background:#ffffff0b;border-color:#82a38d63;}
-.as-d-beyond__symbol{color:#f5a663;text-shadow:none;}
-.as-d-beyond__steps article:nth-child(2) .as-d-beyond__symbol{color:#a7d5b5;}
-.as-d-beyond__steps article:nth-child(3) .as-d-beyond__symbol{color:#ebef85;}
 .as-d-beyond__stack{background:#e8f28a0e;}
 .as-d-beyond__stack>div span{border-color:#bfd19a66;}
 /* Learning should feel warm and hand-crafted, not like an enterprise dashboard. */
@@ -150,7 +147,6 @@
 .as-d-method__grid article:nth-child(2){background:#e4f2cf;}
 .as-d-method__grid article:nth-child(3){background:#ffe2ce;}
 .as-d-method__grid article:nth-child(4){background:#dbf0eb;}
-.as-d-method__grid article > div{color:#bd6844;}
 .as-d-paths{background:#f9fbf7;}
 .as-d-path{background:#27594c;}
 .as-d-path::after{background:linear-gradient(0deg,#102e29df 0%,#163d3742 67%,transparent);}

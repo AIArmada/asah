@@ -108,7 +108,7 @@ it('ships referenced ASAH artwork and presents actual illustrations across the p
         ->toContain("@import './asah/inspiration.css';");
 
     $chroma = file_get_contents(resource_path('css/asah/chroma.css'));
-    expect($chroma)->toContain('A diversified editorial art direction')->not->toContain('all purple');
+    expect($chroma)->toContain('hero-mobile/hero-possibilities.jpg');
 });
 
 it('selects editorial course covers by subject instead of pretending they are learner results', function (): void {

@@ -1,5 +1,6 @@
 /* An honest, illustrative agent workflow: local UI state, no network calls. */
 const timers = new Set();
+const running = new Set();
 
 const after = (callback, delay) => {
     const timer = window.setTimeout(() => {
@@ -12,6 +13,8 @@ const after = (callback, delay) => {
 export function unmountAgentDemos() {
     timers.forEach((timer) => clearTimeout(timer));
     timers.clear();
+    running.forEach(reset => reset());
+    running.clear();
 }
 
 export function initialiseAgentDemos() {
@@ -24,8 +27,19 @@ export function initialiseAgentDemos() {
         const status = root.querySelector('[data-asah-agent-status]');
         if (!button || !status || steps.length !== 3) return;
 
+        const reset = () => {
+            button.disabled = false;
+            button.removeAttribute('aria-busy');
+            steps.forEach(step => {
+                step.classList.remove('is-running', 'is-done');
+                step.querySelector('[data-asah-agent-state]').textContent = 'Ready';
+            });
+            status.textContent = 'Start the example to see each step.';
+        };
+
         button.addEventListener('click', () => {
             if (button.disabled) return;
+            running.add(reset);
             button.disabled = true;
             button.setAttribute('aria-busy', 'true');
 
@@ -56,6 +70,7 @@ export function initialiseAgentDemos() {
                     step.querySelector('[data-asah-agent-state]').textContent = 'Illustrated ✓';
 
                     if (index === steps.length - 1) {
+                        running.delete(reset);
                         button.disabled = false;
                         button.removeAttribute('aria-busy');
                         button.innerHTML = '<span aria-hidden="true">↻</span> Replay the example';

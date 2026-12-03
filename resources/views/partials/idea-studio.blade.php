@@ -1,5 +1,5 @@
 {{-- A small, explorable idea studio. Examples are illustrative; all destinations are existing routes. --}}
-<section class="as-idea-studio" id="idea-studio" aria-labelledby="idea-studio-title" data-asah-idea-studio
+<section class="as-idea-studio" id="idea-studio" wire:ignore aria-labelledby="idea-studio-title" data-asah-idea-studio
     data-asah-img-game="{{ asset('images/artwork/project-games.jpg') }}"
     data-asah-img-brand="{{ asset('images/artwork/project-branding.jpg') }}"
     data-asah-img-data="{{ asset('images/artwork/project-finance.jpg') }}"
