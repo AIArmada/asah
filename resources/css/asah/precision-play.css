@@ -70,7 +70,7 @@ body.as-body{overflow-x:clip}
 .as-method__step:nth-child(3){--facet:#ff821c}
 .as-method__step:nth-child(4){--facet:#12b93f}
 .as-method__step:hover{background:#f7faff}
-.as-method__num{font-weight:900;color:var(--facet)!important}
+.as-method__num{font-weight:900;color:var(--as-text-muted)}
 .as-path{position:relative;overflow:hidden}
 .as-path:after{content:"";position:absolute;top:18px;right:20px;width:66px;height:44px;background:linear-gradient(125deg,transparent 18%,var(--as-yellow) 18% 34%,transparent 35% 45%,var(--as-orange) 46% 57%,transparent 58%);opacity:.55;pointer-events:none}
 .as-page-hero,.as-team-hero{position:relative;isolation:isolate}
