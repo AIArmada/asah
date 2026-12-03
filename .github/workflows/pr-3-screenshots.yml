@@ -98,8 +98,7 @@ jobs:
 
       - name: Install isolated screenshot browser
         run: |
-          npm install --prefix "$RUNNER_TEMP/asah-visual" --no-audit --no-fund playwright@1.56.1
-          "$RUNNER_TEMP/asah-visual/node_modules/.bin/playwright" install --with-deps chromium
+          npm install --prefix "$RUNNER_TEMP/asah-visual" --no-audit --no-fund playwright@1.56.1 @sparticuz/chromium@141.0.0
 
       - name: Capture desktop and mobile
         run: |
@@ -118,12 +117,13 @@ jobs:
             'play-lab': '/play-lab',
           };
           (async () => {
-            const browser = await chromium.launch({ args: ['--no-sandbox'] });
+            const bundled = require('@sparticuz/chromium');
+            const browser = await chromium.launch({ executablePath: await bundled.executablePath(), args: bundled.args, headless: true });
             const report = [];
             for (const [device, viewport] of Object.entries({desktop: {width: 1440, height: 1000}, mobile: {width: 390, height: 844}})) {
               const page = await browser.newPage({ viewport, deviceScaleFactor: 1, reducedMotion: 'reduce', isMobile: device === 'mobile', hasTouch: device === 'mobile' });
               for (const [name, route] of Object.entries(routes)) {
-                const response = await page.goto('http://127.0.0.1:8000' + route, {waitUntil: 'networkidle', timeout: 30000});
+                const response = await page.goto('http://127.0.0.1:8000' + route, {waitUntil: 'domcontentloaded', timeout: 30000});
                 if (!response || !response.ok()) throw new Error(route + ': HTTP ' + response?.status());
                 await page.evaluate(async () => {
                   await document.fonts.ready;
