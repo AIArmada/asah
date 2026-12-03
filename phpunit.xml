@@ -28,6 +28,11 @@
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="CHIP_ENVIRONMENT" value="sandbox" force="true"/>
+        <env name="CHIP_COLLECT_API_KEY" value="test-api-key" force="true"/>
+        <env name="CHIP_COLLECT_BRAND_ID" value="00000000-0000-4000-8000-000000000001" force="true"/>
+        <env name="CHIP_LOG_REQUESTS" value="false" force="true"/>
+        <env name="CHIP_LOG_RESPONSES" value="false" force="true"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="ADDRESSING_OWNER_ENABLED" value="false"/>
         <env name="EVENTS_OWNER_ENABLED" value="false"/>

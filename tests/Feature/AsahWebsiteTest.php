@@ -1,9 +1,10 @@
 <?php
 
 use AIArmada\Checkout\Models\CheckoutSession;
+use AIArmada\Checkout\Persistence\CheckoutSessionStore;
 use AIArmada\Chip\Testing\WebhookFactory;
-use AIArmada\Events\Models\Event;
-use AIArmada\Events\Models\EventRegistration;
+use AIArmada\Events\Features\Catalog\Models\Event;
+use AIArmada\Events\Features\Registrations\Models\EventRegistration;
 use AIArmada\Orders\Events\OrderFulfillmentRequired;
 use AIArmada\Orders\Models\Order;
 use App\Livewire\Checkout;
@@ -413,6 +414,16 @@ it('shows a truthful empty state when no courses are published', function (): vo
         ->assertSee('Ask for guidance');
 });
 
+it('safely encodes category values containing apostrophes in livewire actions', function (): void {
+    $category = "Leaders' AI";
+    $course = $this->createCourse(['category' => $category]);
+
+    Livewire::test(CourseCatalog::class)
+        ->assertSee('Leaders\\u0027 AI', false)
+        ->set('category', $category)
+        ->assertViewHas('courses', fn ($courses): bool => $courses->sole()->event->getKey() === $course->getKey());
+});
+
 it('filters the course catalogue by level', function (): void {
     $beginner = $this->createCourse(['level' => 'beginner', 'category' => 'AI Foundations']);
     $beginner->update(['title' => 'Beginner Course']);
@@ -427,6 +438,172 @@ it('filters the course catalogue by level', function (): void {
         ->set('level', 'Intermediate')
         ->assertSee('Intermediate Course')
         ->assertDontSee('Beginner Course');
+});
+
+it('preserves catalogue facet counts and ordering independently of combined filters', function (): void {
+    $first = $this->createCourse(['category' => 'Leadership', 'level' => 'beginner']);
+    $first->update(['title' => 'A programme']);
+    $second = $this->createCourse(['category' => 'Leadership', 'level' => 'advanced']);
+    $second->update(['title' => 'B programme']);
+    $third = $this->createCourse(['category' => 'AI Foundations', 'level' => 'beginner']);
+    $third->update(['title' => 'C programme']);
+    $this->createCourse(['category' => null, 'level' => null]);
+    $this->createCourse(['category' => 'Private', 'level' => 'intermediate'], 'draft');
+
+    Livewire::test(CourseCatalog::class)
+        ->set('category', 'Leadership')
+        ->set('level', 'Beginner')
+        ->assertViewHas('totalCourses', 4)
+        ->assertViewHas('categoryCounts', fn ($counts): bool => $counts == ['Leadership' => 2, 'AI Foundations' => 1, 'Other' => 1])
+        ->assertViewHas('categories', fn ($categories): bool => $categories->all() === ['AI Foundations', 'Leadership'])
+        ->assertViewHas('levels', fn ($levels): bool => $levels->all() === ['Advanced', 'Beginner'])
+        ->assertViewHas('courses', fn ($courses): bool => $courses->sole()->event->getKey() === $first->getKey())
+        ->call('clearFilters')
+        ->assertViewHas('courses', fn ($courses): bool => $courses->count() === 4);
+});
+
+it('loads only the next eligible occurrence and selected ticket per catalogue card', function (): void {
+    $course = $this->createCourse();
+    $first = $this->createSession($course);
+    $second = $this->createSession($course, ['starts_at' => now()->addDays(10), 'ends_at' => now()->addDays(10)->addHours(3)]);
+
+    foreach ([$first, $second] as $occurrence) {
+        $occurrence->ticketTypes()->update(['sort_order' => 10]);
+
+        foreach ([
+            ['sort_order' => 20, 'visibility' => 'public', 'status' => 'active'],
+            ['sort_order' => 0, 'visibility' => 'hidden', 'status' => 'active'],
+            ['sort_order' => 0, 'visibility' => 'public', 'status' => 'cancelled'],
+        ] as $attributes) {
+            \AIArmada\Ticketing\Features\TicketTypes\Models\TicketType::factory()
+                ->forHost($occurrence)
+                ->create(['price' => 100, ...$attributes]);
+        }
+    }
+
+    Livewire::test(CourseCatalog::class)
+        ->assertViewHas('courses', function ($courses) use ($first): bool {
+            $event = $courses->sole()->event;
+            $sessions = $event->occurrences;
+
+            return ! array_key_exists('description', $event->getAttributes())
+                && $sessions->modelKeys() === [$first->getKey()]
+                && $sessions->every(fn ($session): bool => ! array_key_exists('metadata', $session->getAttributes())
+                    && $session->ticketTypes->count() === 1
+                    && \App\Support\OccurrenceBooking::priceCents($session) === 59000);
+        })
+        ->assertSee('RM 590');
+});
+
+it('loads only the display attributes and first eligible ticket for each homepage session', function (): void {
+    $course = $this->createCourse();
+    $first = $this->createSession($course);
+    $second = $this->createSession($course, ['starts_at' => now()->addDays(10), 'ends_at' => now()->addDays(10)->addHours(3)]);
+
+    foreach ([$first, $second] as $occurrence) {
+        $occurrence->ticketTypes()->update(['sort_order' => 10]);
+
+        foreach ([
+            ['sort_order' => 20, 'visibility' => 'public', 'status' => 'active'],
+            ['sort_order' => 0, 'visibility' => 'hidden', 'status' => 'active'],
+            ['sort_order' => 0, 'visibility' => 'public', 'status' => 'cancelled'],
+        ] as $attributes) {
+            \AIArmada\Ticketing\Features\TicketTypes\Models\TicketType::factory()
+                ->forHost($occurrence)
+                ->create(['price' => 100, ...$attributes]);
+        }
+    }
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertViewHas('upcomingSessions', function ($sessions) use ($first, $second): bool {
+            return $sessions->modelKeys() === [$first->getKey(), $second->getKey()]
+                && $sessions->every(fn ($session): bool => ! array_key_exists('description', $session->event->getAttributes())
+                    && ! array_key_exists('metadata', $session->event->getAttributes())
+                    && ! array_key_exists('ends_at', $session->getAttributes())
+                    && array_key_exists('blocking_participant_count', $session->getAttributes())
+                    && $session->ticketTypes->count() === 1
+                    && \App\Support\OccurrenceBooking::priceCents($session) === 59000);
+        })
+        ->assertSee('RM 590');
+});
+
+it('selects tickets within their sales window consistently on every storefront entry point', function (): void {
+    $course = $this->createCourse();
+    $session = $this->createSession($course);
+    $session->ticketTypes()->update(['sort_order' => 10]);
+
+    foreach ([
+        ['sales_starts_at' => now()->addHour()],
+        ['sales_ends_at' => now()->subHour()],
+    ] as $window) {
+        \AIArmada\Ticketing\Features\TicketTypes\Models\TicketType::factory()
+            ->forHost($session)
+            ->create(['price' => 100, 'sort_order' => 0, ...$window]);
+    }
+
+    expect(\App\Support\OccurrenceBooking::priceCents($session->fresh()))->toBe(59000)
+        ->and(\App\Support\OccurrenceBooking::priceCents($session->fresh()->load('ticketTypes')))->toBe(59000);
+
+    $this->get(route('home'))->assertOk()->assertSee('RM 590');
+    $this->get(route('courses.show', $course->slug))->assertOk()->assertSee('RM 590');
+    Livewire::test(CourseCatalog::class)->assertSee('RM 590');
+    Livewire::test(Checkout::class, ['occurrence' => $session->getKey()])->assertSee('RM 590.00');
+
+    $session->ticketTypes()->where('sort_order', 10)->update(['sales_ends_at' => now()->subMinute()]);
+
+    $this->get(route('checkout', $session->getKey()))->assertNotFound();
+    $this->get(route('home'))->assertOk()->assertViewHas('upcomingSessions', fn ($sessions): bool => $sessions->isEmpty());
+    Livewire::test(CourseCatalog::class)
+        ->assertViewHas('courses', fn ($courses): bool => $courses->sole()->event->occurrences->isEmpty());
+});
+
+it('fills the homepage session limit with explicitly priced tickets and skips unpriced tickets consistently', function (): void {
+    $course = $this->createCourse(['price_cents' => 0]);
+    $course->update(['pricing_mode' => 'free']);
+
+    foreach (range(1, 4) as $days) {
+        $occurrence = $this->createSession($course, [
+            'pricing_mode' => 'free',
+            'price_cents' => 0,
+            'starts_at' => now()->addDays($days),
+            'ends_at' => now()->addDays($days)->addHours(3),
+        ]);
+        $occurrence->ticketTypes()->update(['price' => null]);
+
+        expect(\App\Support\OccurrenceBooking::ticketType($occurrence->fresh()))->toBeNull();
+    }
+
+    $sessions = collect(range(5, 8))->map(function (int $days) use ($course) {
+        $occurrence = $this->createSession($course, [
+            'pricing_mode' => 'free',
+            'price_cents' => 0,
+            'starts_at' => now()->addDays($days),
+            'ends_at' => now()->addDays($days)->addHours(3),
+        ]);
+        $occurrence->ticketTypes()->update(['sort_order' => 10]);
+
+        \AIArmada\Ticketing\Features\TicketTypes\Models\TicketType::factory()
+            ->forHost($occurrence)
+            ->create(['price' => null, 'sort_order' => 0, 'visibility' => 'public', 'status' => 'active']);
+
+        return $occurrence;
+    });
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertViewHas('upcomingSessions', fn ($result): bool => $result->modelKeys() === $sessions->map(fn ($session) => $session->getKey())->all());
+
+    $selected = $sessions->first();
+
+    Livewire::test(CourseCatalog::class)
+        ->assertViewHas('courses', fn ($courses): bool => $courses->sole()->event->occurrences->modelKeys() === [$selected->getKey()]);
+
+    expect(\App\Support\OccurrenceBooking::priceCents($selected->fresh()))->toBe(0)
+        ->and(\App\Support\OccurrenceBooking::priceCents($selected->fresh()->load('ticketTypes')))->toBe(0);
+
+    Livewire::test(Checkout::class, ['occurrence' => $selected->getKey()])
+        ->assertSee('RM 0.00');
 });
 
 it('renders the team training page with a working enquiry form', function (): void {
@@ -464,6 +641,28 @@ it('stores and emails a team training enquiry', function (): void {
         ->and($enquiry->status)->toBe('new');
 
     Mail::assertSent(TeamEnquiryReceived::class);
+});
+
+it('validates enquiry confirmation parameters without trusting malformed query values', function (): void {
+    $enquiry = TeamEnquiry::factory()->create();
+    $token = hash_hmac('sha256', (string) $enquiry->getKey(), (string) config('app.key'));
+
+    $this->get(route('for-teams', ['submitted' => 1, 'enquiry' => $enquiry->getKey(), 'token' => $token]))
+        ->assertOk()
+        ->assertSee('Your enquiry has been recorded.');
+
+    foreach ([
+        ['submitted' => 1, 'enquiry' => [$enquiry->getKey()], 'token' => $token],
+        ['submitted' => 1, 'enquiry' => $enquiry->getKey(), 'token' => [$token]],
+        ['submitted' => [1], 'enquiry' => $enquiry->getKey(), 'token' => $token],
+        ['submitted' => 1, 'enquiry' => $enquiry->getKey(), 'token' => 'invalid'],
+        ['submitted' => 1, 'enquiry' => 'not-an-id', 'token' => hash_hmac('sha256', 'not-an-id', (string) config('app.key'))],
+    ] as $query) {
+        $this->get(route('for-teams', $query))
+            ->assertOk()
+            ->assertDontSee('Your enquiry has been recorded.')
+            ->assertSee('Send enquiry');
+    }
 });
 
 it('validates a team training enquiry before storing it', function (): void {
@@ -538,6 +737,69 @@ it('renders a course detail page with its upcoming sessions', function (): void 
         ->assertDontSee('Confirm Your Place');
 });
 
+it('loads only display fields and the selected ticket for every public course session', function (): void {
+    $course = $this->createCourse();
+    $first = $this->createSession($course);
+    $second = $this->createSession($course, ['starts_at' => now()->addDays(10), 'ends_at' => now()->addDays(10)->addHours(3)]);
+    $past = $this->createSession($course, ['starts_at' => now()->subDays(2), 'ends_at' => now()->subDays(2)->addHours(3)]);
+    $withoutTicket = $this->createSession($course, ['starts_at' => now()->addDays(12), 'ends_at' => now()->addDays(12)->addHours(3)]);
+    $withoutTicket->ticketTypes()->update(['visibility' => 'hidden']);
+    $expiredTicket = $this->createSession($course, ['starts_at' => now()->addDays(13), 'ends_at' => now()->addDays(13)->addHours(3)]);
+    $expiredTicket->ticketTypes()->update(['sales_ends_at' => now()->subHour()]);
+
+    foreach ([$first, $second] as $occurrence) {
+        $occurrence->ticketTypes()->update(['sort_order' => 10]);
+
+        foreach ([
+            ['sort_order' => 20, 'visibility' => 'public', 'status' => 'active'],
+            ['sort_order' => 0, 'visibility' => 'hidden', 'status' => 'active'],
+            ['sort_order' => 0, 'visibility' => 'public', 'status' => 'cancelled'],
+        ] as $attributes) {
+            \AIArmada\Ticketing\Features\TicketTypes\Models\TicketType::factory()
+                ->forHost($occurrence)
+                ->create(['price' => 100, ...$attributes]);
+        }
+    }
+
+    Livewire::test(\App\Livewire\CourseShow::class, ['slug' => $course->slug])
+        ->assertViewHas('course', fn ($presenter): bool => ! array_key_exists('type', $presenter->event->getAttributes())
+            && $presenter->description() === $course->description
+            && $presenter->event->occurrences->modelKeys() === [$first->getKey(), $second->getKey()])
+        ->assertViewHas('sessions', function ($sessions) use ($first, $second): bool {
+            return $sessions->modelKeys() === [$first->getKey(), $second->getKey()]
+                && $sessions->every(fn ($session): bool => ! array_key_exists('ends_at', $session->getAttributes())
+                    && array_key_exists('blocking_participant_count', $session->getAttributes())
+                    && $session->ticketTypes->count() === 1
+                    && \App\Support\OccurrenceBooking::priceCents($session) === 59000);
+        })
+        ->assertSee('RM 590')
+        ->assertDontSee(route('checkout', $past->getKey()))
+        ->assertDontSee(route('checkout', $withoutTicket->getKey()))
+        ->assertDontSee(route('checkout', $expiredTicket->getKey()));
+});
+
+it('encodes structured data safely without losing its original content', function (): void {
+    $title = 'Example </script><script>window.asahInjected = true</script>';
+    $course = $this->createCourse();
+    $course->update(['title' => $title, 'slug' => 'ai-data-masterclass']);
+    $this->createSession($course);
+
+    $story = TrainingEvent::factory()->create(['title' => $title, 'is_published' => true]);
+
+    foreach ([
+        route('courses.show', $course->slug),
+        route('courses.letter', $course->slug),
+        route('past-trainings.show', $story),
+    ] as $url) {
+        $response = $this->get($url)->assertOk()->assertDontSee($title, false);
+        preg_match_all('~<script type="application/ld\\+json">\\s*(.*?)\\s*</script>~s', $response->getContent(), $matches);
+
+        $records = collect($matches[1])->map(fn (string $json): array => json_decode($json, true, flags: JSON_THROW_ON_ERROR));
+
+        expect($records->contains(fn (array $record): bool => ($record['headline'] ?? $record['name'] ?? null) === $title))->toBeTrue();
+    }
+});
+
 it('presents the Data to Decisions with AI curriculum', function (): void {
     $event = Event::factory()->create([
         'title' => 'Data to Decisions with AI',
@@ -592,6 +854,9 @@ it('presents the masterclass letter as a single-column sales page', function ():
     ]);
     $this->createSession($event);
 
+    \Illuminate\Support\Facades\DB::enableQueryLog();
+    \Illuminate\Support\Facades\DB::flushQueryLog();
+
     $this->get(route('courses.letter', 'ai-data-masterclass'))
         ->assertOk()
         ->assertSee('You already have the data.')
@@ -600,6 +865,11 @@ it('presents the masterclass letter as a single-column sales page', function ():
         ->assertSee('Good questions.')
         ->assertSee('RM 997')
         ->assertSee('Save My Seat');
+
+    $queries = \Illuminate\Support\Facades\DB::getQueryLog();
+    \Illuminate\Support\Facades\DB::disableQueryLog();
+
+    expect(collect($queries)->filter(fn (array $query): bool => str_contains($query['query'], 'from "'.$event->getTable().'"') && str_contains($query['query'], 'order by "title"')))->toBeEmpty();
 });
 
 it('only serves the letter page for the data masterclass', function (): void {
@@ -684,6 +954,38 @@ it('presents AI Brand Makeover 101 with its local visual playbook', function ():
         ->assertSee('Brand-to-Growth');
 });
 
+it('loads only the selected checkout ticket and queries display capacity once', function (): void {
+    $event = $this->createCourse();
+    $session = $this->createSession($event, ['capacity' => 5]);
+    $session->ticketTypes()->update(['sort_order' => 10]);
+
+    \AIArmada\Ticketing\Features\TicketTypes\Models\TicketType::factory()
+        ->forHost($session)
+        ->create(['price' => 100, 'sort_order' => 20, 'visibility' => 'public', 'status' => 'active']);
+
+    $this->createRegistration($event, $session, ['status' => 'confirmed', 'total_participants' => 2]);
+
+    \Illuminate\Support\Facades\DB::flushQueryLog();
+    \Illuminate\Support\Facades\DB::enableQueryLog();
+
+    try {
+        Livewire::test(Checkout::class, ['occurrence' => $session->getKey()])
+            ->assertViewHas('session', fn ($loaded): bool => $loaded->ticketTypes->count() === 1
+                && ! array_key_exists('description', $loaded->event->getAttributes())
+                && \App\Support\OccurrenceBooking::priceCents($loaded) === 59000)
+            ->assertSee('3 places still available.');
+
+        $capacityQueries = collect(\Illuminate\Support\Facades\DB::getQueryLog())
+            ->filter(fn (array $query): bool => str_contains(strtolower($query['query']), 'sum(')
+                && str_contains($query['query'], 'total_participants'));
+
+        expect($capacityQueries)->toHaveCount(1);
+    } finally {
+        \Illuminate\Support\Facades\DB::disableQueryLog();
+        \Illuminate\Support\Facades\DB::flushQueryLog();
+    }
+});
+
 it('rejects a checkout that exceeds the remaining capacity', function (): void {
     $event = $this->createCourse();
     $session = $this->createSession($event, ['capacity' => 3]);
@@ -702,6 +1004,118 @@ it('rejects a checkout that exceeds the remaining capacity', function (): void {
         ->assertHasErrors(['pax']);
 
     expect(EventRegistration::query()->count())->toBe(1);
+});
+
+it('bounds checkout participant allocation by the ticket and commerce cart limits', function (): void {
+    config(['ticketing.cart.max_participants' => 4]);
+    $session = $this->createSession($this->createCourse(), ['capacity' => 10]);
+    $session->ticketTypes()->update(['max_quantity' => 3]);
+
+    Livewire::test(Checkout::class, ['occurrence' => $session->getKey()])
+        ->assertSee('Maximum 3 participants per booking.')
+        ->set('name', 'Aina Rahman')
+        ->set('email', 'aina@example.com')
+        ->set('phone', '+60123456789')
+        ->set('pax', 4)
+        ->call('submit')
+        ->assertHasErrors(['pax' => 'max']);
+
+    $session->ticketTypes()->update(['max_quantity' => 8]);
+
+    Livewire::test(Checkout::class, ['occurrence' => $session->getKey()])
+        ->assertSee('Maximum 4 participants per booking.')
+        ->set('name', 'Aina Rahman')
+        ->set('email', 'aina@example.com')
+        ->set('phone', '+60123456789')
+        ->set('pax', 5)
+        ->call('submit')
+        ->assertHasErrors(['pax' => 'max']);
+
+    expect(Order::query()->count())->toBe(0)
+        ->and(CheckoutSession::query()->count())->toBe(0);
+});
+
+it('does not offer unavailable sessions as bookable in storefront links or structured data', function (): void {
+    $course = $this->createCourse();
+    $course->update(['slug' => 'ai-data-masterclass']);
+    $session = $this->createSession($course, ['capacity' => 5]);
+    $session->ticketTypes()->update(['min_quantity' => 3]);
+    $this->createRegistration($course, $session, ['status' => 'confirmed', 'total_participants' => 3]);
+
+    $url = route('checkout', $session->getKey());
+
+    $this->get(route('home'))->assertOk()
+        ->assertSee('Unavailable')
+        ->assertDontSee('href="'.$url.'"', false);
+
+    $this->get(route('courses.show', $course->slug))->assertOk()
+        ->assertSee('https://schema.org/SoldOut', false)
+        ->assertSee('Unavailable')
+        ->assertDontSee('href="'.$url.'"', false);
+
+    $this->get(route('courses.letter', $course->slug))->assertOk()
+        ->assertSee('https://schema.org/SoldOut', false)
+        ->assertSee('Ask about the next session')
+        ->assertDontSee('href="'.$url.'"', false);
+
+    $this->get($url)->assertNotFound();
+});
+
+it('respects ticket inventory independently of event capacity on storefront and checkout', function (): void {
+    $course = $this->createCourse();
+    $course->update(['slug' => 'ai-data-masterclass']);
+    $session = $this->createSession($course, ['capacity' => 5]);
+    $ticket = $session->ticketTypes()->firstOrFail();
+    $inventory = app(\AIArmada\Inventory\Features\Stock\Services\InventoryService::class);
+    $inventory->shipFromDefault($ticket, 3, reason: 'test-sold');
+    $url = route('checkout', $session->getKey());
+
+    Livewire::test(Checkout::class, ['occurrence' => $session->getKey()])
+        ->assertSee('2 places still available.')
+        ->assertViewHas('session', fn ($loaded): bool => (int) $loaded->ticketTypes->first()->available_inventory_quantity === 2)
+        ->set('name', 'Aina Rahman')
+        ->set('email', 'aina@example.com')
+        ->set('phone', '+60123456789')
+        ->set('pax', 3)
+        ->call('submit')
+        ->assertHasErrors(['pax' => 'max']);
+
+    $inventory->shipFromDefault($ticket, 2, reason: 'test-sold');
+
+    $this->get(route('home'))->assertOk()->assertSee('0 places left')->assertDontSee('href="'.$url.'"', false);
+    $this->get(route('courses.show', $course->slug))->assertOk()->assertSee('https://schema.org/SoldOut', false)->assertDontSee('href="'.$url.'"', false);
+    $this->get(route('courses.letter', $course->slug))->assertOk()->assertSee('https://schema.org/SoldOut', false)->assertDontSee('href="'.$url.'"', false);
+    $this->get($url)->assertNotFound();
+
+    expect(Order::query()->count())->toBe(0);
+});
+
+it('honours the minimum ticket quantity and explains free registration', function (): void {
+    $session = $this->createSession($this->createCourse(['price_cents' => 0]), [
+        'capacity' => 5,
+        'pricing_mode' => 'free',
+        'price_cents' => 0,
+    ]);
+    $session->ticketTypes()->update(['min_quantity' => 3]);
+
+    Livewire::test(Checkout::class, ['occurrence' => $session->getKey()])
+        ->assertSet('pax', 3)
+        ->assertSee('Minimum 3 participants per booking.')
+        ->assertSee('This session is free; no payment is required.')
+        ->assertDontSee('Pay and confirm your place')
+        ->set('name', 'Aina Rahman')
+        ->set('email', 'aina@example.com')
+        ->set('phone', '+60123456789')
+        ->set('pax', 2)
+        ->call('submit')
+        ->assertHasErrors(['pax' => 'min']);
+
+    expect(CheckoutSession::query()->count())->toBe(0)
+        ->and(Order::query()->count())->toBe(0);
+
+    $this->createRegistration($session->event, $session, ['status' => 'confirmed', 'total_participants' => 3]);
+
+    $this->get(route('checkout', $session->getKey()))->assertNotFound();
 });
 
 it('validates checkout participant details before starting payment', function (): void {
@@ -751,6 +1165,7 @@ it('completes a checkout into an order and registrations', function (): void {
         ->set('email', 'aina@example.com')
         ->set('phone', '+60123456789')
         ->set('pax', 2)
+        ->set('notes', 'Please provide step-free access.')
         ->call('submit');
 
     $response
@@ -764,13 +1179,24 @@ it('completes a checkout into an order and registrations', function (): void {
             ->where('external_order_id', $order?->getKey())
             ->where('external_order_type', Order::class)
             ->count())->toBe(2);
+
+    $participants = EventRegistration::query()
+        ->where('external_order_id', $order->getKey())
+        ->with('participants')
+        ->get()
+        ->flatMap(fn (EventRegistration $registration) => $registration->participants)
+        ->keyBy('name');
+
+    expect($participants->get('Aina Rahman')->notes)->toBe('Please provide step-free access.')
+        ->and($participants->get('Attendee 2')->notes)->toBeNull();
 });
 
 it('sends a paid checkout to the CHIP hosted payment page', function (): void {
-    config([
-        'chip.collect.api_key' => 'test-api-key',
-        'chip.collect.brand_id' => (string) Str::uuid(),
-    ]);
+    expect(config('chip.environment'))->toBe('sandbox')
+        ->and(config('chip.collect.api_key'))->toBe('test-api-key')
+        ->and(config('chip.collect.brand_id'))->toBe('00000000-0000-4000-8000-000000000001');
+
+    Http::preventStrayRequests();
 
     $purchaseId = (string) Str::uuid();
     $redirectUrl = 'https://gate.chip-in.asia/p/'.$purchaseId.'/invoice/';
@@ -806,10 +1232,7 @@ it('sends a paid checkout to the CHIP hosted payment page', function (): void {
 });
 
 it('shows a safe error when CHIP rejects a checkout', function (): void {
-    config([
-        'chip.collect.api_key' => 'test-api-key',
-        'chip.collect.brand_id' => (string) Str::uuid(),
-    ]);
+    Http::preventStrayRequests();
 
     Http::fake([
         'https://gate.chip-in.asia/api/v1/purchases/' => Http::response([
@@ -833,9 +1256,9 @@ it('shows a safe error when CHIP rejects a checkout', function (): void {
 });
 
 it('fulfills a hosted checkout once when CHIP sends a paid webhook', function (): void {
+    Http::preventStrayRequests();
+
     config([
-        'chip.collect.api_key' => 'test-api-key',
-        'chip.collect.brand_id' => (string) Str::uuid(),
         'chip.webhooks.verify_signature' => false,
     ]);
 
@@ -896,9 +1319,9 @@ it('fulfills a hosted checkout once when CHIP sends a paid webhook', function ()
 });
 
 it('marks a hosted checkout failed when CHIP sends a payment failure webhook', function (): void {
+    Http::preventStrayRequests();
+
     config([
-        'chip.collect.api_key' => 'test-api-key',
-        'chip.collect.brand_id' => (string) Str::uuid(),
         'chip.webhooks.verify_signature' => false,
     ]);
 
@@ -1021,7 +1444,16 @@ it('renders a confirmation page for a paid order', function (): void {
         ->assertOk()
         ->assertSee($registration->fresh()->registration_no)
         ->assertSee('AI untuk organisasi')
-        ->assertSee('Aina Rahman');
+        ->assertSee('Aina Rahman')
+        ->assertViewHas('registrations', function ($registrations) use ($registration): bool {
+            $record = $registrations->sole();
+
+            return $record->getKey() === $registration->getKey()
+                && ! array_key_exists('metadata', $record->getAttributes())
+                && ! array_key_exists('capacity', $record->occurrence->getAttributes())
+                && ! array_key_exists('description', $record->occurrence->event->getAttributes())
+                && ! array_key_exists('notes', $record->participants->sole()->getAttributes());
+        });
 });
 
 it('throttles repeated checkout page requests', function (): void {
@@ -1047,6 +1479,36 @@ it('rejects a CHIP webhook with an invalid signature', function (): void {
     ])->assertUnauthorized();
 });
 
+it('rejects malformed order and media identifiers before querying their tables', function (): void {
+    $event = TrainingEvent::factory()->create(['is_published' => true]);
+
+    $urls = [
+        URL::temporarySignedRoute('checkout.confirmation', now()->addMinutes(10), ['order' => 'invalid-uuid']),
+        route('checkout.confirmation.session', ['order' => 'invalid-uuid']),
+        route('past-trainings.media', [$event, 'invalid-uuid']),
+    ];
+
+    $tables = [(new Order)->getTable(), (new CheckoutSession)->getTable(), (new TrainingEventMedia)->getTable(), $event->getTable()];
+
+    \Illuminate\Support\Facades\DB::flushQueryLog();
+    \Illuminate\Support\Facades\DB::enableQueryLog();
+
+    try {
+        foreach ($urls as $url) {
+            $this->get($url)->assertNotFound();
+        }
+
+        $queries = collect(\Illuminate\Support\Facades\DB::getQueryLog())->pluck('query');
+
+        foreach ($tables as $table) {
+            expect($queries->contains(fn (string $query): bool => str_contains($query, '"'.$table.'"')))->toBeFalse();
+        }
+    } finally {
+        \Illuminate\Support\Facades\DB::disableQueryLog();
+        \Illuminate\Support\Facades\DB::flushQueryLog();
+    }
+});
+
 it('requires a matching checkout session for the hosted confirmation callback', function (): void {
     $event = $this->createCourse();
     $occurrence = $this->createSession($event);
@@ -1064,7 +1526,7 @@ it('requires a matching checkout session for the hosted confirmation callback', 
     $checkoutSession = CheckoutSession::create([
         'cart_id' => 'cart-test',
     ]);
-    $checkoutSession->persistState(['order_id' => $order->getKey()]);
+    CheckoutSessionStore::persist($checkoutSession, ['order_id' => $order->getKey()]);
 
     $this->get('/confirmation-session/'.$order->getKey())
         ->assertNotFound();
@@ -1075,7 +1537,137 @@ it('requires a matching checkout session for the hosted confirmation callback', 
 
     $this->withSession(['checkout_confirmation_session_id' => $checkoutSession->getKey()])
         ->get('/confirmation-session/'.$order->getKey())
-        ->assertOk();
+        ->assertOk()
+        ->assertSessionMissing('checkout_confirmation_session_id');
+});
+
+it('keeps a pending hosted confirmation available without claiming success', function (): void {
+    $event = $this->createCourse();
+    $occurrence = $this->createSession($event);
+    $order = Order::create(['order_number' => 'ORD-TEST-PENDING', 'currency' => 'MYR']);
+    $registration = $this->createRegistration($event, $occurrence, [
+        'status' => 'pending',
+        'external_order_id' => $order->getKey(),
+        'external_order_type' => Order::class,
+    ]);
+
+    $checkoutSession = CheckoutSession::create(['cart_id' => 'cart-pending']);
+    CheckoutSessionStore::persist($checkoutSession, ['order_id' => $order->getKey()]);
+
+    $url = route('checkout.confirmation.session', $order->getKey());
+
+    $response = $this->withSession(['checkout_confirmation_session_id' => $checkoutSession->getKey()])
+        ->get($url)
+        ->assertOk()
+        ->assertSee('Your registration is pending.')
+        ->assertDontSee('Your place in this AI session is confirmed.')
+        ->assertSessionHas('checkout_confirmation_session_id', $checkoutSession->getKey())
+        ->assertHeader('Referrer-Policy', 'no-referrer')
+        ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+
+    expect($response->headers->get('Cache-Control'))->toContain('private', 'no-store');
+
+    $registration->transitionStatus('confirmed');
+
+    $this->get($url)
+        ->assertOk()
+        ->assertSee('Your place in this AI session is confirmed.')
+        ->assertSessionMissing('checkout_confirmation_session_id');
+});
+
+it('preserves standard ticket configuration and stock when course price or occurrence capacity changes', function (): void {
+    $event = $this->createCourse();
+    $session = $this->createSession($event, ['capacity' => 10]);
+    $standard = $session->ticketTypes()->where('code', $session->getKey())->firstOrFail();
+    $standard->update([
+        'min_quantity' => 2,
+        'max_quantity' => 4,
+        'sales_starts_at' => now()->subDay(),
+        'sales_ends_at' => now()->addDay(),
+        'sort_order' => 5,
+        'metadata' => ['custom' => true],
+    ]);
+    $custom = \AIArmada\Ticketing\Features\TicketTypes\Models\TicketType::factory()
+        ->forHost($session)
+        ->create(['price' => 12300, 'status' => 'active']);
+    $inventory = app(\AIArmada\Inventory\Features\Stock\Services\InventoryService::class);
+    $inventory->shipFromDefault($standard, 3, reason: 'test-sold');
+
+    $event->update(['metadata' => array_merge($event->metadata, ['price_cents' => 77700])]);
+
+    $fresh = $standard->fresh();
+    expect($fresh->price)->toBe(77700)
+        ->and($fresh->min_quantity)->toBe(2)
+        ->and($fresh->max_quantity)->toBe(4)
+        ->and($fresh->sort_order)->toBe(5)
+        ->and($fresh->metadata)->toBe(['custom' => true])
+        ->and($fresh->sales_ends_at->getTimestamp())->toBe($standard->sales_ends_at->getTimestamp())
+        ->and($inventory->getTotalOnHand($fresh))->toBe(7)
+        ->and($custom->fresh()->price)->toBe(12300);
+
+    $session->update(['capacity' => 12]);
+    expect($inventory->getTotalOnHand($standard->fresh()))->toBe(9)
+        ->and($standard->fresh()->max_quantity)->toBe(4);
+
+    $event->update(['metadata' => array_diff_key($event->metadata, ['price_cents' => true])]);
+    expect($standard->fresh()->status)->toBe('cancelled')
+        ->and($standard->fresh()->price)->toBe(77700)
+        ->and($custom->fresh()->status)->toBe('active');
+
+    $session->update(['capacity' => 13]);
+    expect($inventory->getTotalOnHand($standard->fresh()))->toBe(10);
+
+    $session->update(['title' => 'Renamed session']);
+    expect($standard->fresh()->status)->toBe('cancelled');
+
+    $event->update(['metadata' => array_merge($event->metadata, ['price_cents' => 88800])]);
+    expect($standard->fresh()->status)->toBe('active')
+        ->and($standard->fresh()->price)->toBe(88800)
+        ->and($inventory->getTotalOnHand($standard->fresh()))->toBe(10);
+});
+
+it('keeps existing tickets synchronized during a postponement without creating draft tickets', function (): void {
+    $event = $this->createCourse();
+    $session = $this->createSession($event, ['capacity' => 10]);
+    $ticket = $session->ticketTypes()->where('code', $session->getKey())->firstOrFail();
+    $draft = \AIArmada\Events\Features\Catalog\Models\EventOccurrence::factory()
+        ->for($event)
+        ->create(['status' => 'draft', 'capacity' => 8, 'pricing_mode' => 'paid']);
+    $inventory = app(\AIArmada\Inventory\Features\Stock\Services\InventoryService::class);
+    $inventory->shipFromDefault($ticket, 3, reason: 'test-sold');
+
+    $draft->load('event');
+
+    $session->update(['status' => 'postponed']);
+    $session->update(['capacity' => 8]);
+    $event->update(['metadata' => array_merge($event->metadata, ['price_cents' => 77700])]);
+
+    expect($ticket->fresh()->price)->toBe(77700)
+        ->and($ticket->fresh()->max_quantity)->toBe(8)
+        ->and($inventory->getTotalOnHand($ticket))->toBe(5)
+        ->and($draft->ticketTypes()->exists())->toBeFalse();
+
+    $session->update(['status' => 'scheduled']);
+    $draft->update(['status' => 'scheduled']);
+
+    expect($ticket->fresh()->price)->toBe(77700)
+        ->and($inventory->getTotalOnHand($ticket))->toBe(5)
+        ->and($draft->ticketTypes()->firstOrFail()->price)->toBe(77700);
+});
+
+it('displays exact ticket prices including sen consistently across public booking pages', function (): void {
+    $event = $this->createCourse(['price_cents' => 59050]);
+    $session = $this->createSession($event);
+
+    expect(\App\Support\OccurrenceBooking::priceLabel($session))->toBe('RM 590.50')
+        ->and(\App\Support\OccurrenceBooking::formatPrice(59000))->toBe('RM 590')
+        ->and(\App\Support\OccurrenceBooking::formatPrice(0))->toBe('RM 0')
+        ->and(\App\Support\OccurrenceBooking::formatPrice(null))->toBe('Price to be announced');
+
+    $this->get(route('home'))->assertOk()->assertSee('RM 590.50');
+    $this->get(route('courses.show', $event->slug))->assertOk()->assertSee('RM 590.50');
+    Livewire::test(CourseCatalog::class)->assertSee('RM 590.50');
+    Livewire::test(Checkout::class, ['occurrence' => $session->getKey()])->assertSee('RM 590.50');
 });
 
 it('syncs the public ticket price when an event price changes', function (): void {
@@ -1142,6 +1734,35 @@ it('shows a published past training story with its local media', function (): vo
         ->assertHeader('X-Content-Type-Options', 'nosniff');
 });
 
+it('revalidates cached training media against its current publication status', function (): void {
+    Storage::fake('local');
+    Storage::disk('local')->put('events/revalidate.jpg', 'local-image');
+
+    $event = TrainingEvent::factory()->create(['is_published' => true]);
+    $media = TrainingEventMedia::factory()->image('events/revalidate.jpg')->for($event, 'trainingEvent')->create([
+        'is_published' => true,
+    ]);
+    $url = route('past-trainings.media', [$event, $media]);
+
+    $response = $this->get($url)->assertOk();
+    $lastModified = $response->headers->get('Last-Modified');
+    $cacheControl = $response->headers->get('Cache-Control');
+
+    expect($lastModified)->not->toBeNull()
+        ->and($cacheControl)->toContain('private', 'no-cache', 'must-revalidate')
+        ->not->toContain('immutable');
+
+    $headers = ['If-Modified-Since' => $lastModified];
+    $this->get($url, $headers)->assertStatus(304);
+
+    $media->update(['is_published' => false]);
+    $this->get($url, $headers)->assertNotFound();
+
+    $media->update(['is_published' => true]);
+    $event->update(['is_published' => false]);
+    $this->get($url, $headers)->assertNotFound();
+});
+
 it('scopes published media to its parent training event and safe media types', function (): void {
     Storage::fake('local');
     Storage::disk('local')->put('events/allowed.jpg', 'local-image');
@@ -1195,4 +1816,118 @@ it('redirects only to an allow-listed external video host', function (): void {
 
     $this->get(route('past-trainings.media', [$event, $media]))
         ->assertRedirect('https://www.youtube.com/watch?v=asah');
+});
+
+it('does not expose checkout for unpublished courses', function (): void {
+    $event = $this->createCourse(status: 'draft');
+    $occurrence = $this->createSession($event);
+
+    $this->get(route('checkout', $occurrence->getKey()))->assertNotFound();
+});
+
+it('bounds public story previews while retaining published image order', function (): void {
+    $event = TrainingEvent::factory()->create(['is_published' => true, 'is_featured' => true]);
+
+    $first = TrainingEventMedia::factory()->image('events/first.jpg')->for($event, 'trainingEvent')->create([
+        'is_published' => true,
+        'is_featured' => true,
+        'sort_order' => 1,
+    ]);
+
+    $second = TrainingEventMedia::factory()->image('events/second.jpg')->for($event, 'trainingEvent')->create([
+        'is_published' => true,
+        'is_featured' => false,
+        'sort_order' => 2,
+    ]);
+
+    TrainingEventMedia::factory()->count(12)->image('events/other.jpg')->for($event, 'trainingEvent')->create([
+        'is_published' => true,
+        'is_featured' => false,
+        'sort_order' => 3,
+    ]);
+
+    TrainingEventMedia::factory()->image('events/private.jpg')->for($event, 'trainingEvent')->create([
+        'is_published' => false,
+        'is_featured' => true,
+        'sort_order' => 0,
+    ]);
+
+    TrainingEventMedia::factory()->video('https://www.youtube.com/watch?v=featured')->for($event, 'trainingEvent')->create([
+        'is_published' => true,
+        'is_featured' => true,
+        'sort_order' => 0,
+    ]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('src="'.route('past-trainings.media', [$event, $first]).'"', false)
+        ->assertViewHas('featuredPastTrainings', function ($stories) use ($first, $second): bool {
+            $story = $stories->first();
+
+            return ! $story->relationLoaded('publishedMedia')
+                && $story->publishedImages->modelKeys() === [$first->getKey(), $second->getKey()]
+                && $story->publishedImages->every(fn ($media): bool => ! array_key_exists('storage_path', $media->getAttributes()));
+        });
+
+    $this->get(route('past-trainings.index'))
+        ->assertOk()
+        ->assertSee('src="'.route('past-trainings.media', [$event, $first]).'"', false)
+        ->assertSee('src="'.route('past-trainings.media', [$event, $second]).'"', false)
+        ->assertViewHas('events', function ($events) use ($first, $second): bool {
+            $story = $events->getCollection()->first();
+
+            return ! array_key_exists('story', $story->getAttributes())
+                && ! array_key_exists('outcomes', $story->getAttributes())
+                && ! $story->relationLoaded('publishedMedia')
+                && $story->publishedImages->modelKeys() === [$first->getKey(), $second->getKey()];
+        });
+
+    $this->get(route('past-trainings.show', $event))
+        ->assertOk()
+        ->assertViewHas('event', fn ($story): bool => $story->publishedImages->count() === 9
+            && $story->publishedImages->every(fn ($media): bool => ! array_key_exists('storage_path', $media->getAttributes())));
+});
+
+it('shows safe published story videos even without gallery images', function (): void {
+    $event = TrainingEvent::factory()->create(['is_published' => true]);
+
+    TrainingEventMedia::factory()->video('https://www.youtube.com/watch?v=asah')->for($event, 'trainingEvent')->create([
+        'caption' => 'Published session recording',
+        'is_published' => true,
+    ]);
+    TrainingEventMedia::factory()->video('https://www.youtube.com/watch?v=private')->for($event, 'trainingEvent')->create([
+        'caption' => 'Private recording',
+        'is_published' => false,
+    ]);
+    TrainingEventMedia::factory()->video('https://example.com/video')->for($event, 'trainingEvent')->create([
+        'caption' => 'Untrusted recording',
+        'is_published' => true,
+    ]);
+
+    $this->get(route('past-trainings.show', $event))
+        ->assertOk()
+        ->assertSee('Published session recording')
+        ->assertSee('https://www.youtube.com/watch?v=asah')
+        ->assertDontSee('Private recording')
+        ->assertDontSee('Untrusted recording')
+        ->assertViewHas('event', fn ($story): bool => $story->publishedImages->isEmpty()
+            && $story->publishedMedia->every(fn ($media): bool => ! array_key_exists('storage_path', $media->getAttributes())));
+});
+
+it('keeps the environment template free of application and payment credentials', function (): void {
+    $template = file_get_contents(base_path('.env.example'));
+
+    foreach ([
+        'APP_KEY',
+        'ASAH_ADMIN_PASSWORD',
+        'CHIP_COLLECT_API_KEY',
+        'CHIP_COLLECT_BRAND_ID',
+        'CHIP_COLLECT_PUBLIC_KEY',
+        'CHIP_COLLECT_WEBHOOK_PUBLIC_KEYS',
+    ] as $key) {
+        expect(preg_match('/^'.preg_quote($key, '/').'=\\s*$/m', $template))->toBe(1);
+    }
+
+    expect($template)
+        ->toContain('CHIP_LOG_REQUESTS=false', 'CHIP_LOG_RESPONSES=false', 'CHIP_WEBHOOK_VERIFY_SIGNATURE=true');
 });

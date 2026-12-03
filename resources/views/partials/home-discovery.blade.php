@@ -1,6 +1,6 @@
 @php
     $featuredStory = $featuredPastTrainings->first();
-    $featuredStoryMedia = $featuredStory?->featuredMedia;
+    $featuredStoryMedia = $featuredStory?->publishedImages->first();
     $featuredStoryImage = $featuredStoryMedia?->media_type === 'image'
         ? route('past-trainings.media', [$featuredStory, $featuredStoryMedia])
         : null;
@@ -210,13 +210,21 @@
                 @if ($upcomingSessions->isNotEmpty())
                     <div class="as-sessions">
                         @foreach ($upcomingSessions as $session)
-                            @php($sessionCourse = new \App\Support\EventPresenter($session->event))
-                            <a href="{{ route('checkout', $session->getKey()) }}" wire:navigate class="as-session">
+                            @php($bookable = \App\Support\OccurrenceBooking::displayBookable($session))
+                            @if ($bookable)
+                                <a href="{{ route('checkout', $session->getKey()) }}" wire:navigate class="as-session">
+                            @else
+                                <div class="as-session">
+                            @endif
                                 <span class="as-session__date"><strong>{{ $session->starts_at->format('d') }}</strong><span>{{ $session->starts_at->format('M') }}</span></span>
-                                <span><span class="as-session__title">{{ $sessionCourse->title() }}</span><span class="as-session__meta"><x-ui.icon name="map-pin" :size="14" /> {{ \App\Support\OccurrenceBooking::modeLabel($session) }} · {{ \App\Support\OccurrenceBooking::location($session) }}</span></span>
-                                <span class="as-session__price"><strong>{{ $sessionCourse->priceLabel() }}</strong><span>{{ \App\Support\OccurrenceBooking::remainingSlots($session) }} places left</span></span>
-                                <span class="as-session__action">Reserve <x-ui.icon name="arrow-right" :size="16" /></span>
-                            </a>
+                                <span><span class="as-session__title">{{ $session->event->title }}</span><span class="as-session__meta"><x-ui.icon name="map-pin" :size="14" /> {{ \App\Support\OccurrenceBooking::modeLabel($session) }} · {{ \App\Support\OccurrenceBooking::location($session) }}</span></span>
+                                <span class="as-session__price"><strong>{{ \App\Support\OccurrenceBooking::priceLabel($session) }}</strong><span>{{ \App\Support\OccurrenceBooking::displayAvailableSlots($session) }} places left</span></span>
+                                <span class="as-session__action">@if ($bookable)Reserve <x-ui.icon name="arrow-right" :size="16" />@else Unavailable @endif</span>
+                            @if ($bookable)
+                                </a>
+                            @else
+                                </div>
+                            @endif
                         @endforeach
                     </div>
                 @else

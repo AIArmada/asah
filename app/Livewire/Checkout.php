@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Livewire;
 
-use AIArmada\Cart\Contracts\CartManagerInterface;
+use AIArmada\Cart\Runtime\CartManagerInterface;
 use AIArmada\Checkout\Facades\Checkout as CheckoutFacade;
-use AIArmada\Events\Actions\AddEventTicketTypeToCartAction;
+use AIArmada\Events\Features\Commerce\Actions\AddEventTicketTypeToCartAction;
 use AIArmada\Events\Exceptions\EventCapacityExceededException;
-use AIArmada\Events\Models\Event;
-use AIArmada\Events\Models\EventOccurrence;
+use AIArmada\Events\Features\Catalog\Models\Event;
+use AIArmada\Events\Features\Catalog\Models\EventOccurrence;
 use AIArmada\Inventory\Exceptions\InsufficientInventoryException;
+use AIArmada\Ticketing\Features\TicketTypes\Models\TicketType;
 use App\Support\EventPresenter;
 use App\Support\OccurrenceBooking;
 use Illuminate\Contracts\View\View;
@@ -19,6 +20,8 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Throwable;
 
@@ -32,6 +35,7 @@ class Checkout extends Component
 
     private const SUBMISSION_DECAY_SECONDS = 60;
 
+    #[Locked]
     public string $occurrenceId = '';
 
     public int $pax = 1;
@@ -52,15 +56,26 @@ class Checkout extends Component
 
         $session = $this->session;
 
-        abort_unless($session instanceof EventOccurrence && OccurrenceBooking::isBookable($session), 404);
+        abort_unless($session instanceof EventOccurrence
+            && OccurrenceBooking::acceptsBookings($session)
+            && $this->maximumParticipants >= $this->minimumParticipants, 404);
+
+        $this->pax = $this->minimumParticipants;
     }
 
-    public function getSessionProperty(): ?EventOccurrence
+    #[Computed]
+    public function session(): ?EventOccurrence
     {
-        return EventOccurrence::query()->with(['event', 'ticketTypes'])->whereKey($this->occurrenceId)->first();
+        return EventOccurrence::query()
+            ->whereKey($this->occurrenceId)
+            ->where('visibility', 'public')
+            ->whereHas('event', fn ($query) => $query->published()->public())
+            ->with(['event:id,slug,title,metadata', 'ticketTypes' => OccurrenceBooking::constrainSelectedTicket(...)])
+            ->first();
     }
 
-    public function getCourseProperty(): ?EventPresenter
+    #[Computed]
+    public function course(): ?EventPresenter
     {
         $session = $this->session;
 
@@ -69,7 +84,8 @@ class Checkout extends Component
             : null;
     }
 
-    public function getTotalProperty(): float
+    #[Computed]
+    public function total(): float
     {
         $session = $this->session;
 
@@ -78,14 +94,36 @@ class Checkout extends Component
         return $cents === null ? 0.0 : ($cents / 100) * $this->pax;
     }
 
-    public function getRemainingSlotsProperty(): int
+    #[Computed]
+    public function remainingSlots(): int
     {
         $session = $this->session;
 
-        return $session instanceof EventOccurrence ? OccurrenceBooking::remainingSlots($session) : 0;
+        return $session instanceof EventOccurrence
+            ? OccurrenceBooking::availableSlots(OccurrenceBooking::ticketType($session), OccurrenceBooking::remainingSlots($session))
+            : 0;
     }
 
-    public function getCapacityProperty(): int
+    #[Computed]
+    public function minimumParticipants(): int
+    {
+        $session = $this->session;
+        $ticket = $session instanceof EventOccurrence ? OccurrenceBooking::ticketType($session) : null;
+
+        return OccurrenceBooking::minimumParticipants($ticket);
+    }
+
+    #[Computed]
+    public function maximumParticipants(): int
+    {
+        $session = $this->session;
+        $ticket = $session instanceof EventOccurrence ? OccurrenceBooking::ticketType($session) : null;
+
+        return OccurrenceBooking::maximumParticipants($ticket, $this->remainingSlots);
+    }
+
+    #[Computed]
+    public function capacity(): int
     {
         $session = $this->session;
 
@@ -101,7 +139,7 @@ class Checkout extends Component
         $this->ensureSubmissionRateLimit();
 
         $data = $this->validate([
-            'pax' => ['required', 'integer', 'min:1', 'max:'.$this->remainingSlots],
+            'pax' => ['required', 'integer', 'min:'.$this->minimumParticipants, 'max:'.$this->maximumParticipants],
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:120'],
             'phone' => ['required', 'string', 'max:30'],
@@ -128,17 +166,17 @@ class Checkout extends Component
         }
 
         try {
-            $this->processCheckout($session, $ticketType, $data, $participants);
+            $this->processCheckout($ticketType, $data, $participants);
         } finally {
             $lock->release();
         }
     }
 
     /**
-     * @param  array{name: string, email: string, phone: string, company?: ?string}  $data
-     * @param  array<int, array{name: string, email: string, phone: string, company: ?string}>  $participants
+     * @param  array{name: string, email: string, phone: string, company?: ?string, notes?: ?string}  $data
+     * @param  array<int, array{name: string, email: string, phone: string, company: ?string, notes: ?string}>  $participants
      */
-    private function processCheckout(EventOccurrence $session, mixed $ticketType, array $data, array $participants): void
+    private function processCheckout(TicketType $ticketType, array $data, array $participants): void
     {
         $cartManager = app(CartManagerInterface::class);
         $cart = $cartManager->getCartInstance(
@@ -179,7 +217,7 @@ class Checkout extends Component
                 ],
             ]);
 
-            $result = CheckoutFacade::processCheckout($checkoutSession->fresh() ?? $checkoutSession);
+            $result = CheckoutFacade::processCheckout($checkoutSession);
         } catch (InsufficientInventoryException|EventCapacityExceededException $exception) {
             report($exception);
 
@@ -194,7 +232,7 @@ class Checkout extends Component
         if ($result->success && is_string($result->orderId) && $result->orderId !== '') {
             $this->redirect(URL::temporarySignedRoute(
                 'checkout.confirmation',
-                now()->addMinutes((int) config('checkout.confirmation_link_ttl', 1440)),
+                now()->addMinutes((int) config('asah.checkout.confirmation_link_ttl', 1440)),
                 ['order' => $result->orderId],
             ), navigate: true);
 
@@ -233,8 +271,8 @@ class Checkout extends Component
     }
 
     /**
-     * @param  array{name: string, email: string, phone: string, company?: ?string}  $data
-     * @return array<int, array{name: string, email: string, phone: string, company: ?string}>
+     * @param  array{name: string, email: string, phone: string, company?: ?string, notes?: ?string}  $data
+     * @return array<int, array{name: string, email: string, phone: string, company: ?string, notes: ?string}>
      */
     private function buildParticipants(array $data, int $pax): array
     {
@@ -246,6 +284,7 @@ class Checkout extends Component
                 'email' => $data['email'],
                 'phone' => $data['phone'],
                 'company' => $data['company'] ?? null,
+                'notes' => $i === 0 ? ($data['notes'] ?? null) : null,
             ];
         }
 

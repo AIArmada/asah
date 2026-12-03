@@ -3,10 +3,16 @@
 @section('content')
     <section class="as-confirmation">
         <div class="as-container as-container--narrow">
-            <div class="as-confirmation__icon" data-reveal aria-hidden="true">✓</div>
-            <p class="as-eyebrow as-mt-5" data-reveal>AI training / Registration confirmed</p>
-            <h1 data-reveal>One step closer to what's next.</h1>
-            <p class="as-lead as-mt-4" data-reveal>Your place in this AI session is confirmed. Keep your registration number for your records.</p>
+            @if ($confirmed)
+                <div class="as-confirmation__icon" data-reveal aria-hidden="true">✓</div>
+                <p class="as-eyebrow as-mt-5" data-reveal>AI training / Registration confirmed</p>
+                <h1 data-reveal>One step closer to what's next.</h1>
+                <p class="as-lead as-mt-4" data-reveal>Your place in this AI session is confirmed. Keep your registration number for your records.</p>
+            @else
+                <p class="as-eyebrow as-mt-5" data-reveal>AI training / Registration status</p>
+                <h1 data-reveal>{{ $pending ? 'Your registration is pending.' : 'Check your registration status.' }}</h1>
+                <p class="as-lead as-mt-4" data-reveal>{{ $pending ? 'Confirmation is not complete yet. Refresh this page to check the current status.' : 'Review the current status below and contact us if you need assistance.' }}</p>
+            @endif
 
             @foreach ($registrations as $record)
                 <div class="as-confirmation-card" data-reveal>
@@ -15,7 +21,7 @@
                             <small>Registration</small>
                             <strong>{{ $record->registration_no }}</strong>
                         </div>
-                        <span class="as-confirmation-status">{{ ucfirst($record->status::name()) }}</span>
+                        <span class="as-confirmation-status">{{ $record->status->label() }}</span>
                     </div>
                     <div class="as-confirmation-details">
                         <div class="as-confirmation-detail">

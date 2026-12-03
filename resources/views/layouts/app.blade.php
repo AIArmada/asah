@@ -64,7 +64,7 @@
                 'logo' => asset('images/brand/asah-logo-stacked.svg'),
                 'email' => config('services.asah.contact_email'),
                 'description' => 'Practical AI training for people and organisations doing real work.',
-            ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+            ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
         </script>
 
         @livewireScripts

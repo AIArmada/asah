@@ -53,17 +53,22 @@ class TrainingEvent extends Model
 
     public function media(): HasMany
     {
-        return $this->hasMany(TrainingEventMedia::class)->orderByDesc('is_featured')->orderBy('sort_order');
+        return $this->hasMany(TrainingEventMedia::class)->orderByDesc('is_featured')->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function publishedMedia(): HasMany
+    {
+        return $this->media()->where('is_published', true);
+    }
+
+    public function publishedImages(): HasMany
+    {
+        return $this->publishedMedia()->where('media_type', 'image');
     }
 
     public function scopePublished(Builder $query): void
     {
         $query->where('is_published', true);
-    }
-
-    public function getFeaturedMediaAttribute(): ?TrainingEventMedia
-    {
-        return $this->media->first();
     }
 
     public function getRouteKeyName(): string

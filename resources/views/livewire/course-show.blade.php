@@ -2,14 +2,14 @@
     $image = $course->imageUrl();
     $nextSession = $sessions->first();
     $modes = $sessions->map(fn ($session): string => \App\Support\OccurrenceBooking::modeLabel($session))->unique();
-    $outcomes = $course->outcomes;
-    $modules = $course->modules;
+    $outcomes = $course->outcomes();
+    $modules = $course->modules();
     $structuredData = $sessions->isNotEmpty() ? [
         '@'.'context' => 'https://schema.org',
         '@type' => 'Course',
-        'name' => $course->title,
+        'name' => $course->title(),
         'description' => $course->shortDescription(),
-        'url' => route('courses.show', $course->slug),
+        'url' => route('courses.show', $course->slug()),
         'provider' => [
             '@type' => 'Organization',
             'name' => 'Asah',
@@ -19,17 +19,17 @@
             '@type' => 'Offer',
             'price' => number_format((\App\Support\OccurrenceBooking::priceCents($session) ?? 0) / 100, 2, '.', ''),
             'priceCurrency' => 'MYR',
-            'availability' => \App\Support\OccurrenceBooking::remainingSlots($session) > 0
+            'availability' => \App\Support\OccurrenceBooking::displayBookable($session)
                 ? 'https://schema.org/InStock'
                 : 'https://schema.org/SoldOut',
-            'url' => route('checkout', $session->getKey()),
+            'url' => \App\Support\OccurrenceBooking::displayBookable($session) ? route('checkout', $session->getKey()) : route('courses.show', $course->slug()),
         ])->values()->all(),
     ] : null;
 @endphp
 
 @push('head')
     @if ($structuredData)
-        <script type="application/ld+json">{!! json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+        <script type="application/ld+json">{!! json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
     @endif
 @endpush
 
@@ -41,21 +41,21 @@
                 <span aria-hidden="true">/</span>
                 <a href="{{ route('courses.index') }}" wire:navigate>AI Training</a>
                 <span aria-hidden="true">/</span>
-                <span aria-current="page">{{ $course->title }}</span>
+                <span aria-current="page">{{ $course->title() }}</span>
             </nav>
 
             <div class="as-course-hero__inner">
                 <div class="as-course-hero__copy" data-reveal>
-                    <p class="as-eyebrow">{{ $course->category ?: 'AI training' }}</p>
+                    <p class="as-eyebrow">{{ $course->category() ?: 'AI training' }}</p>
                     <p class="as-course-hero__prelude">The next thing you learn could change the next thing you make.</p>
-                    <h1>{{ $course->title }}</h1>
+                    <h1>{{ $course->title() }}</h1>
                     @if ($course->shortDescription())
                         <p class="as-course-hero__summary">{{ $course->shortDescription() }}</p>
                     @endif
 
                     <div class="as-course-hero__facts">
-                        @if ($course->duration_label)
-                            <div class="as-course-hero__fact"><small><x-ui.icon name="clock" :size="13" /> Duration</small><strong>{{ $course->duration_label }}</strong></div>
+                        @if ($course->durationLabel())
+                            <div class="as-course-hero__fact"><small><x-ui.icon name="clock" :size="13" /> Duration</small><strong>{{ $course->durationLabel() }}</strong></div>
                         @endif
                         @if ($course->levelLabel())
                             <div class="as-course-hero__fact"><small><x-ui.icon name="layers" :size="13" /> Level</small><strong>{{ $course->levelLabel() }}</strong></div>
@@ -70,7 +70,7 @@
                         @if ($sessions->isNotEmpty())
                             <a href="#sessions" class="as-btn as-btn--primary as-btn--lg">Choose your session <span aria-hidden="true">↓</span></a>
                         @else
-                            <a href="mailto:{{ config('services.asah.contact_email') }}?subject={{ rawurlencode($course->title.' interest') }}" class="as-btn as-btn--primary as-btn--lg">Register your interest <x-ui.icon name="arrow-right" :size="16" /></a>
+                            <a href="mailto:{{ config('services.asah.contact_email') }}?subject={{ rawurlencode($course->title().' interest') }}" class="as-btn as-btn--primary as-btn--lg">Register your interest <x-ui.icon name="arrow-right" :size="16" /></a>
                         @endif
                         <a href="{{ route('for-teams') }}" wire:navigate class="as-btn as-btn--secondary as-btn--lg">Ask about team training</a>
                     </div>
@@ -80,7 +80,7 @@
                     @if ($image)
                         <img src="{{ $image }}" alt="" fetchpriority="high">
                     @else
-                        <img src="{{ asset(\App\Support\AsahArtwork::course($course->category, $course->title)) }}" alt="" fetchpriority="high">
+                        <img src="{{ asset(\App\Support\AsahArtwork::course($course->category(), $course->title())) }}" alt="" fetchpriority="high">
                         <span class="as-course-hero__art-note">Illustrative learning concept</span>
                     @endif
                 </div>
@@ -91,12 +91,12 @@
     <section class="as-section">
         <div class="as-container as-course-layout">
             <div>
-                @if ($course->description)
+                @if ($course->description())
                     <div data-reveal>
                         <p class="as-eyebrow">The work this addresses</p>
                         <h2>Practical learning for the work in front of you.</h2>
                         <div class="as-prose as-mt-5">
-                            <p>{{ $course->description }}</p>
+                            <p>{{ $course->description() }}</p>
                         </div>
                     </div>
                 @endif
@@ -145,18 +145,27 @@
                     @if ($sessions->isNotEmpty())
                         <div class="as-sessions as-mt-5">
                             @foreach ($sessions as $session)
-                                <a href="{{ route('checkout', $session->getKey()) }}" wire:navigate class="as-session">
+                                @php($bookable = \App\Support\OccurrenceBooking::displayBookable($session))
+                                @if ($bookable)
+                                    <a href="{{ route('checkout', $session->getKey()) }}" wire:navigate class="as-session">
+                                @else
+                                    <div class="as-session">
+                                @endif
                                     <span class="as-session__date"><strong>{{ $session->starts_at->format('d') }}</strong><span>{{ $session->starts_at->format('M') }}</span></span>
                                     <span>
                                         <span class="as-session__title">{{ $session->starts_at->format('l, d M Y') }}</span>
                                         <span class="as-session__meta"><x-ui.icon name="map-pin" :size="14" /> {{ \App\Support\OccurrenceBooking::modeLabel($session) }} · {{ \App\Support\OccurrenceBooking::location($session) }}</span>
                                     </span>
                                     <span class="as-session__price">
-                                        <strong>{{ $course->price_label }}</strong>
-                                        <span>{{ \App\Support\OccurrenceBooking::remainingSlots($session) }} places left</span>
+                                        <strong>{{ \App\Support\OccurrenceBooking::priceLabel($session) }}</strong>
+                                        <span>{{ \App\Support\OccurrenceBooking::displayAvailableSlots($session) }} places left</span>
                                     </span>
-                                    <span class="as-session__action">Reserve <x-ui.icon name="arrow-right" :size="16" /></span>
-                                </a>
+                                    <span class="as-session__action">@if ($bookable)Reserve <x-ui.icon name="arrow-right" :size="16" />@else Unavailable @endif</span>
+                                @if ($bookable)
+                                    </a>
+                                @else
+                                    </div>
+                                @endif
                             @endforeach
                         </div>
                     @else
@@ -164,7 +173,7 @@
                             <h3>The next public session is being prepared.</h3>
                             <p>You can register your interest or ask about bringing this programme to your team.</p>
                             <div class="as-empty__actions">
-                                <a href="mailto:{{ config('services.asah.contact_email') }}?subject={{ rawurlencode($course->title.' interest') }}" class="as-btn as-btn--primary">Register your interest</a>
+                                <a href="mailto:{{ config('services.asah.contact_email') }}?subject={{ rawurlencode($course->title().' interest') }}" class="as-btn as-btn--primary">Register your interest</a>
                                 <a href="{{ route('for-teams') }}" wire:navigate class="as-btn as-btn--secondary">Ask about team training</a>
                             </div>
                         </div>
@@ -210,16 +219,16 @@
 
             <aside class="as-course-aside" data-reveal data-reveal-delay="60">
                 <div class="as-course-aside__card">
-                    <p class="as-course-aside__price">{{ $course->price_label }} <small>per participant</small></p>
+                    <p class="as-course-aside__price">{{ $course->priceLabel() }} <small>per participant</small></p>
                     <div class="as-course-aside__meta">
-                        @if ($course->duration_label)<div><span><x-ui.icon name="clock" :size="14" /> Duration</span><strong>{{ $course->duration_label }}</strong></div>@endif
+                        @if ($course->durationLabel())<div><span><x-ui.icon name="clock" :size="14" /> Duration</span><strong>{{ $course->durationLabel() }}</strong></div>@endif
                         @if ($course->levelLabel())<div><span><x-ui.icon name="layers" :size="14" /> Level</span><strong>{{ $course->levelLabel() }}</strong></div>@endif
                         <div><span><x-ui.icon name="calendar" :size="14" /> Next session</span><strong>{{ $nextSession?->starts_at?->format('d M Y') ?? 'To be announced' }}</strong></div>
                     </div>
                     @if ($nextSession)
                         <a href="#sessions" class="as-btn as-btn--primary as-btn--block">Choose your session <x-ui.icon name="arrow-right" :size="16" /></a>
                     @else
-                        <a href="mailto:{{ config('services.asah.contact_email') }}?subject={{ rawurlencode($course->title.' interest') }}" class="as-btn as-btn--primary as-btn--block">Register your interest <x-ui.icon name="arrow-right" :size="16" /></a>
+                        <a href="mailto:{{ config('services.asah.contact_email') }}?subject={{ rawurlencode($course->title().' interest') }}" class="as-btn as-btn--primary as-btn--block">Register your interest <x-ui.icon name="arrow-right" :size="16" /></a>
                     @endif
                     <p class="as-summary__secure as-mt-4">Secure registration. If you have a question before booking, email <a href="mailto:{{ config('services.asah.contact_email') }}">{{ config('services.asah.contact_email') }}</a>.</p>
                 </div>

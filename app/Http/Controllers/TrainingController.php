@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use AIArmada\Events\Models\EventOccurrence;
+use AIArmada\Events\Features\Catalog\Models\EventOccurrence;
 use App\Models\TrainingEvent;
 use App\Models\TrainingEventMedia;
 use App\Support\EventPresenter;
@@ -17,16 +17,15 @@ class TrainingController extends Controller
     public function why(): View
     {
         $story = TrainingEvent::query()
+            ->select(['id', 'slug', 'title', 'organization'])
             ->published()
             ->where('is_featured', true)
-            ->with(['media' => fn ($query) => $query->where('is_published', true)])
+            ->with(['publishedImages' => fn ($query) => $query->forPublicDisplay()->limit(3)])
             ->orderByDesc('event_date')
+            ->orderBy('id')
             ->first();
 
-        $media = $story?->media
-            ?->where('media_type', 'image')
-            ->values()
-            ->get(2);
+        $media = $story?->publishedImages->get(2);
 
         $storyPhoto = $media instanceof TrainingEventMedia
             ? route('past-trainings.media', [$story, $media])
@@ -43,43 +42,53 @@ class TrainingController extends Controller
 
     public function home(): View
     {
-        $activeCourses = EventPresenter::activeQuery()
-            ->with(['occurrences' => fn ($query) => $query
-                ->where('status', 'scheduled')
-                ->where('starts_at', '>', now())
-                ->with('ticketTypes')
-                ->orderBy('starts_at')])
+        $featuredCourses = EventPresenter::cardQuery()
+            ->where('metadata->is_featured', true)
             ->orderBy('title')
+            ->orderBy('id')
+            ->take(3)
             ->get();
 
-        $featuredCourses = $activeCourses
-            ->filter(fn ($event): bool => (bool) data_get($event->metadata, 'is_featured', false))
-            ->take(3);
-
         if ($featuredCourses->isEmpty()) {
-            $featuredCourses = $activeCourses->take(3);
+            $featuredCourses = EventPresenter::cardQuery()
+                ->orderBy('title')
+                ->orderBy('id')
+                ->take(3)
+                ->get();
         }
+
+        $featuredCourses->load(['occurrences' => EventPresenter::constrainCardOccurrences(...)]);
 
         $featuredCourses = $featuredCourses
             ->map(fn ($event): EventPresenter => new EventPresenter($event));
 
         $upcomingSessions = EventOccurrence::query()
-            ->with(['event', 'ticketTypes'])
-            ->where('status', 'scheduled')
+            ->select(['id', 'event_id', 'starts_at', 'capacity', 'metadata'])
+            ->with([
+                'event:id,title',
+                'ticketTypes' => EventPresenter::constrainDisplayTicket(...),
+            ])
+            ->withSum(['registrations as blocking_participant_count' => fn (Builder $query) => $query->whereIn('status', config('events.lifecycle.registration.capacity_blocking_statuses'))], 'total_participants')
+            ->whereIn('status', ['scheduled', 'published', 'live'])
+            ->where('visibility', 'public')
             ->where('starts_at', '>', now())
             ->whereHas('event', fn (Builder $query) => $query->where('status', 'published')->public())
+            ->whereHas('ticketTypes', OccurrenceBooking::constrainEligibleTickets(...))
             ->orderBy('starts_at')
+            ->orderBy('id')
             ->take(4)
             ->get()
             ->filter(fn (EventOccurrence $occurrence): bool => OccurrenceBooking::priceCents($occurrence) !== null)
             ->values();
 
         $featuredPastTrainings = TrainingEvent::query()
+            ->select(['id', 'slug', 'title', 'organization', 'event_date', 'event_period', 'format', 'summary'])
             ->published()
             ->where('is_featured', true)
-            ->with(['media' => fn ($query) => $query->where('is_published', true)])
+            ->with(['publishedImages' => fn ($query) => $query->forPublicDisplay()->limit(2)])
             ->orderByDesc('event_date')
-            ->take(3)
+            ->orderBy('id')
+            ->take(1)
             ->get();
 
         return view('home', compact('featuredCourses', 'upcomingSessions', 'featuredPastTrainings'))

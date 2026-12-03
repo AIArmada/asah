@@ -75,7 +75,8 @@
 .as-d-scroll { position: absolute; bottom: 28px; left: max(var(--as-gutter),calc((100% - var(--as-container))/2)); color: #a9b4d0; font-size: .75rem; font-weight: 700; letter-spacing: .09em; text-decoration: none; text-transform: uppercase; display: flex; align-items: center; gap: 18px; }
 .as-d-scroll:hover { color: white; }
 .as-d-stage { height: clamp(430px, 46vw, 640px); position: relative; isolation: isolate; margin-right: -2vw; }
-.as-d-stage__prism { position: absolute; width: 82%; height: 76%; top: 12%; left: 12%; object-fit: cover; border-radius: 50%; opacity: .32; mix-blend-mode: screen; filter: saturate(1.35); mask-image: radial-gradient(ellipse, #000 20%, transparent 73%); pointer-events: none; }\n.as-d-stage__halo { position: absolute; width: 80%; height: 80%; top: 9%; left: 16%; border-radius: 50%; filter: blur(50px); opacity: .42; z-index: -1; background: conic-gradient(from 25deg,#f580a7,#648dff,#ab84ed,#f2be8f,#f580a7); }
+.as-d-stage__prism { position: absolute; width: 82%; height: 76%; top: 12%; left: 12%; object-fit: cover; border-radius: 50%; opacity: .32; mix-blend-mode: screen; filter: saturate(1.35); mask-image: radial-gradient(ellipse, #000 20%, transparent 73%); pointer-events: none; }
+.as-d-stage__halo { position: absolute; width: 80%; height: 80%; top: 9%; left: 16%; border-radius: 50%; filter: blur(50px); opacity: .42; z-index: -1; background: conic-gradient(from 25deg,#f580a7,#648dff,#ab84ed,#f2be8f,#f580a7); }
 .as-d-window {
     position: absolute;
     display: block;
@@ -113,7 +114,14 @@
 .as-d-stage__spark { position: absolute; color: var(--d-lime); text-shadow: 0 0 30px #dfff70; font-size: 3rem; pointer-events: none; }
 .as-d-stage__spark--one { top: 42%; left: 3%; } .as-d-stage__spark--two { top: 52%; right: 4%; color: #ffb1d5; }
 
-@media (prefers-reduced-motion: no-preference) and (min-width: 901px) {\n    .as-d-window--art { animation: as-d-float 8s ease-in-out infinite; }\n    .as-d-window--chart { animation: as-d-float 7s ease-in-out -3s infinite; }\n    .as-d-window--web { animation: as-d-float 9s ease-in-out -4s infinite; }\n}\n@keyframes as-d-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -9px; } }\n\n/* A varied gallery with real project previews and explorable learning threads. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 901px) {
+    .as-d-window--art { animation: as-d-float 8s ease-in-out infinite; }
+    .as-d-window--chart { animation: as-d-float 7s ease-in-out -3s infinite; }
+    .as-d-window--web { animation: as-d-float 9s ease-in-out -4s infinite; }
+}
+@keyframes as-d-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -9px; } }
+
+/* A varied gallery with real project previews and explorable learning threads. */
 .as-d-possibilities { padding: clamp(75px, 9vw, 125px) 0; background: var(--d-midnight); color: white; }
 .as-d-possibilities .as-d-eyebrow { color: var(--d-lime); }
 .as-d-possibilities h2 em { display: block; color: #d6b9ff; }
