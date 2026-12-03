@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   capture:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       COMMERCE_REF: 35ef0c65ac93aa59074ed67188a8ec9e0634ae8f
