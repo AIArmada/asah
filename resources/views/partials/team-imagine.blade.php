@@ -11,8 +11,8 @@
         <div class="as-team-imagine__grid">
             <article class="as-team-imagine__card as-team-imagine__card--one" data-reveal>
                 <span class="as-team-imagine__index">01 / FIND CLARITY</span>
-                <div class="as-team-imagine__art as-team-imagine__art--insights" aria-label="Illustrative analytics dashboard">
-                    <img src="{{ asset('images/artwork/project-finance.jpg') }}" alt="" loading="lazy">
+                <div class="as-team-imagine__art as-team-imagine__art--insights">
+                    <img src="{{ asset('images/artwork/project-finance.jpg') }}" alt="Illustrative analytics dashboard" loading="lazy">
                 </div>
                 <h3>Make better sense of what you already know.</h3>
                 <p>Reports, documents and research become easier to explore, question and share.</p>

@@ -142,7 +142,7 @@ jobs:
                 }
               }
               console.log(JSON.stringify({results:results.map(r=>({name:r.name,width:r.width,http:r.http,errors:r.errors,violations:r.accessibility.map(a=>({id:a.id,nodes:a.nodes.length}))})),failures},null,2));
-              if(failures.length) process.exitCode=1;
+              if(failures.length || results.length!==26 || results.some(r=>r.accessibility.length || r.errors.length || r.layout.duplicateIds.length || r.layout.brokenImages.length)) process.exitCode=1;
             } finally {await browser.close();}
           })().catch(e=>{console.error(e);process.exitCode=1;});
           JS
