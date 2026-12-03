@@ -31,49 +31,6 @@ const animateEntry = (target, trigger, options = {}) => {
     );
 };
 
-function mountHero(root) {
-    const hero = root.querySelector('[data-asah-motion="hero"]');
-    if (!hero) return;
-
-    const image = hero.querySelector('.as-hero__photo--brand-art img');
-    const edge = hero.querySelector('.as-hero__motion-glint');
-    const compact = window.matchMedia('(max-width: 720px)').matches;
-
-    // The portrait image is a mobile background, not an entering card.
-    // Leave it visible from first paint; only the desktop illustration animates.
-    if (compact) return;
-
-    if (image) {
-        gsap.fromTo(image,
-            { scale: compact ? 1.014 : 1.065, xPercent: compact ? 0 : 1.7 },
-            {
-                scale: 1,
-                xPercent: 0,
-                duration: compact ? 0.56 : 1.5,
-                ease: 'power3.out',
-                clearProps: 'transform',
-                scrollTrigger: { trigger: hero, start: 'top 90%', once: true },
-            }
-        );
-    }
-
-    // Mobile puts the image near the top of the page: skip the long light sweep.
-    if (edge && !compact) {
-        gsap.fromTo(edge,
-            { xPercent: -125, autoAlpha: 0 },
-            {
-                xPercent: 155,
-                autoAlpha: 0.65,
-                duration: 1.02,
-                delay: 0.42,
-                ease: 'power2.inOut',
-                clearProps: 'transform,opacity,visibility',
-                scrollTrigger: { trigger: hero, start: 'top 90%', once: true },
-            }
-        );
-    }
-}
-
 function mountEditorialImages(root) {
     root.querySelectorAll('[data-asah-motion="editorial-image"]').forEach(figure => {
         const image = figure.querySelector('img');
@@ -230,7 +187,6 @@ export function mountMotion() {
         const cleanup = [];
 
         const context = gsap.context(() => {
-            mountHero(root);
             mountEditorialImages(root);
             mountPlayGallery(root);
             mountForge(root, cleanup);

@@ -1,6 +1,6 @@
 # ASAH GSAP Motion System
 
-Updated: 12 November 2026
+Updated: 3 December 2026
 
 ## Why
 
@@ -19,7 +19,6 @@ This is a deliberately small, reversible system, not a full-page animation theme
 
 | Surface | Mechanic | Intensity |
 |---|---|---|
-| Homepage artwork | Slow scale settle + short golden glint | Low |
 | Why ASAH hero art | Small image drift and reveal | Low |
 | Nothing clicks | Six floating facets converge, crossfade to the crisp image, golden light sweep | Medium, triggered only by visitor |
 | Homepage Play Lab gallery | Staggered cards, once when visible | Medium |
@@ -36,13 +35,13 @@ This is a deliberately small, reversible system, not a full-page animation theme
 4. `gsap.matchMedia()` runs animations only while `(prefers-reduced-motion: no-preference)` matches. Users preferring reduced motion keep ordinary content and the functional CSS before/after interaction.
 5. The existing native `asah-kinetic.js` remains the source of truth for `data-state`, button text and accessible live status of the forge. It dispatches `asah:forge-state`; GSAP only reacts to the state.
 6. The victory overlays are watched with scoped MutationObservers; no puzzle engine needs to import or call GSAP.
-7. All generated illustrations, SVG wordmarks, game controls, routes, and marketing content remain unchanged.
+7. Motion does not change game controls, routes, or source data.
 
 ## Test manually
 
 - `npm ci && npm run build` to validate the lockfile, dynamic imports and Vite chunk.
 - `php artisan test --filter=AsahWebsiteTest` to verify page hooks, route integrity and the package contract.
-- In Chromium at 1440, 1024, 768, 390 and 320 widths, verify the hero does not flash blank or clip its glint into the copy.
+- In Chromium at 1440, 1024, 768, 390 and 320 widths, verify the artwork remains readable and the optional 3D scene does not block the copy.
 - Click `Bring it together`, `Watch it again`, and `See the fragments` repeatedly; the transition must reverse without flicker. Test at different scroll positions and after Livewire navigation.
 - Verify four Play Lab cards link to their existing games and all four games remain playable.
 - Win Prism, Shadow, Fold and Cube Shift; check the victory cards animate without blocking `Next challenge`.
@@ -54,7 +53,7 @@ This is a deliberately small, reversible system, not a full-page animation theme
 
 - Follow the official [GSAP AI skills](https://github.com/greensock/gsap-skills), particularly gsap-timeline, gsap-scrolltrigger, gsap-performance and gsap-core.
 - Do not animate layout-affecting dimensions, text heights or large box shadows on scroll. Prefer transforms and opacity.
-- Never add a second broad `[data-reveal]` animation system. Legacy reveal is maintained for non-GSAP elements; opt in through `data-asah-motion`.
+- Never add a second broad `[data-reveal]` animation system. Native reveal handles non-GSAP elements; opt in through `data-asah-motion`.
 - Don't introduce scroll hijacking, auto-scrolling, animation walls, looping hero objects, glitter or continuous confetti.
 - Avoid overwriting CSS hover transforms at the end of a tween. Explicitly clear animated inline props.
 - Use short sequences rather than nested timeouts. Do not tie visual effects to correctness or scoring rules.

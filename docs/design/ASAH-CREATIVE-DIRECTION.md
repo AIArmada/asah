@@ -7,3 +7,6 @@ Use the canonical artwork library in `public/images/artwork/`. Keep only assets 
 Maintain live course and occurrence data, checkout availability, working Play Lab games and team enquiries. Interactive demonstrations must remain clearly identified as local simulations, optional, keyboard accessible and compatible with reduced motion.
 
 Review responsive layouts, contrast, keyboard navigation, image loading and booking functionality before publishing visual changes.
+
+
+The shared `public/images/visuals/hero-precision.webp` and `hero-transformation.webp` images remain in the interactive brand demonstration. The four `game-*.webp` images remain in the Play Lab invitation. Preserve the approved master SVG. Keep editorial JPEGs within 400 KiB each; use desktop hero artwork up to 1600 pixels wide, card and scene artwork up to 1280 pixels, and mascot artwork up to 512 pixels. Prioritize the primary hero and lazy-load below-fold imagery.
