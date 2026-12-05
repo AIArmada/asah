@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 30
     services:
       postgres:
-        image: postgres:17
+        image: postgres:19
         env:
           POSTGRES_DB: asah_test
           POSTGRES_USER: asah_test
@@ -32,7 +32,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      COMMERCE_REF: 35ef0c65ac93aa59074ed67188a8ec9e0634ae8f
+      COMMERCE_REF: c78acb5d905c4758751c1a0eba3c5fd9a68af74e
       APP_ENV: testing
       LOG_CHANNEL: stderr
       LOG_LEVEL: error
@@ -41,8 +41,13 @@ jobs:
       SESSION_DRIVER: array
       QUEUE_CONNECTION: sync
       MAIL_MAILER: array
-      DB_CONNECTION: sqlite
-      DB_DATABASE: ':memory:'
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: '5432'
+      DB_DATABASE: asah_test
+      DB_USERNAME: asah_test
+      DB_PASSWORD: asah_test
+      DB_URL: ''
 
     steps:
       - name: Checkout code
@@ -63,7 +68,7 @@ jobs:
           php-version: '8.5'
           tools: composer:2.11.3
           coverage: none
-          extensions: bcmath, exif, gd, intl, mbstring, pcntl, pdo_pgsql, pdo_sqlite, sqlite3, zip
+          extensions: bcmath, exif, gd, intl, mbstring, pcntl, pdo_pgsql, zip
 
       - name: Set up Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -106,16 +111,5 @@ jobs:
       - name: Frontend regression tests
         run: node --test tests/js/*.test.mjs
 
-      - name: SQLite tests
-        run: composer test
-
       - name: PostgreSQL tests
-        env:
-          DB_CONNECTION: pgsql
-          DB_HOST: 127.0.0.1
-          DB_PORT: '5432'
-          DB_DATABASE: asah_test
-          DB_USERNAME: asah_test
-          DB_PASSWORD: asah_test
-          DB_URL: ''
         run: composer test
