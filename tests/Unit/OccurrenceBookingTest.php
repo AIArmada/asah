@@ -86,6 +86,19 @@ final class OccurrenceBookingTest extends TestCase
         $this->assertSame($ticket->getKey(), OccurrenceBooking::ticketType($occurrence->fresh()->load('ticketTypes'))?->getKey());
     }
 
+    public function test_bookability_enforces_ticket_quantity_limits(): void
+    {
+        $occurrence = $this->createSession($this->createCourse(), ['capacity' => 10]);
+        $ticket = OccurrenceBooking::ticketType($occurrence);
+        $this->assertNotNull($ticket);
+        $ticket->update(['min_quantity' => 2, 'max_quantity' => 4]);
+
+        $this->assertFalse(OccurrenceBooking::isBookable($occurrence->fresh(), 1));
+        $this->assertTrue(OccurrenceBooking::isBookable($occurrence->fresh(), 2));
+        $this->assertTrue(OccurrenceBooking::isBookable($occurrence->fresh(), 4));
+        $this->assertFalse(OccurrenceBooking::isBookable($occurrence->fresh(), 5));
+    }
+
     public function test_hidden_tickets_are_not_available_to_public_checkout(): void
     {
         $occurrence = $this->createSession($this->createCourse());

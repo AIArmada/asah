@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use AIArmada\Events\Contracts\EventLifecycleWorkflow;
 use AIArmada\Events\Features\Catalog\Actions\CreateEventOccurrenceAction;
 use AIArmada\Events\Features\Catalog\Actions\UpdateEventOccurrenceAction;
 use AIArmada\Events\Features\Catalog\Models\Event;
@@ -263,31 +264,36 @@ class DatabaseSeeder extends Seeder
 
             $priceCents = isset($courseData['price_per_pax']) ? (int) round($courseData['price_per_pax'] * 100) : null;
 
-            $event = Event::query()->updateOrCreate(
-                ['slug' => $courseData['slug']],
-                [
-                    'title' => $courseData['title'],
-                    'summary' => $courseData['short_description'],
-                    'description' => $courseData['description'],
-                    'type' => 'course',
-                    'status' => ($courseData['is_published'] ?? false) ? 'published' : 'draft',
-                    'visibility' => 'public',
-                    'timezone' => 'Asia/Kuala_Lumpur',
-                    'pricing_mode' => 'paid',
-                    'registration_mode' => 'required',
-                    'metadata' => [
-                        'category' => $courseData['category'] ?? null,
-                        'level' => $courseData['level'] ?? 'beginner',
-                        'duration_hours' => $courseData['duration_hours'] ?? null,
-                        'price_cents' => $priceCents,
-                        'hero_image_url' => $courseData['hero_image_url'] ?? null,
-                        'is_featured' => (bool) ($courseData['is_featured'] ?? false),
-                        'modules' => $courseData['modules'] ?? [],
-                        'outcomes' => $courseData['outcomes'] ?? [],
-                        'gallery' => $courseData['gallery'] ?? [],
-                    ],
+            $event = Event::query()->firstOrNew(['slug' => $courseData['slug']]);
+            $publish = ! $event->exists && ($courseData['is_published'] ?? false);
+
+            $event->fill([
+                'title' => $courseData['title'],
+                'summary' => $courseData['short_description'],
+                'description' => $courseData['description'],
+                'type' => 'course',
+                'visibility' => 'public',
+                'timezone' => 'Asia/Kuala_Lumpur',
+                'pricing_mode' => 'paid',
+                'registration_mode' => 'required',
+                'metadata' => [
+                    'category' => $courseData['category'] ?? null,
+                    'level' => $courseData['level'] ?? 'beginner',
+                    'duration_hours' => $courseData['duration_hours'] ?? null,
+                    'price_cents' => $priceCents,
+                    'hero_image_url' => $courseData['hero_image_url'] ?? null,
+                    'is_featured' => (bool) ($courseData['is_featured'] ?? false),
+                    'modules' => $courseData['modules'] ?? [],
+                    'outcomes' => $courseData['outcomes'] ?? [],
+                    'gallery' => $courseData['gallery'] ?? [],
                 ],
-            );
+            ]);
+
+            if (! $event->exists) {
+                $event->status = $publish ? 'scheduled' : 'draft';
+            }
+
+            $event->save();
 
             foreach ($sessions as $index => $session) {
                 $seedKey = $courseData['slug'].'-'.$index;
@@ -336,6 +342,10 @@ class DatabaseSeeder extends Seeder
                         ],
                     );
                 }
+            }
+
+            if ($publish) {
+                app(EventLifecycleWorkflow::class)->publish((string) $event->getKey());
             }
         }
 
