@@ -125,11 +125,11 @@ return [
             'default_registration_mode' => env('EVENTS_DEFAULT_REGISTRATION_MODE', 'required'),
             'auto_issue_passes_for_free' => env('EVENTS_AUTO_ISSUE_PASSES_FOR_FREE', true),
             'auto_derive_pricing_from_ticket_types' => env('EVENTS_AUTO_DERIVE_PRICING', true),
-            'default_pricing_mode' => env('EVENTS_DEFAULT_PRICING_MODE', 'free'),
             'open_door_mode' => env('EVENTS_OPEN_DOOR_MODE', 'block'),
         ],
         'enforce_scope_capacity_on_paid_registrations' => (bool) env('EVENTS_ENFORCE_SCOPE_CAPACITY_PAID', false),
         'commerce' => [
+            'default_pricing_mode' => env('EVENTS_DEFAULT_PRICING_MODE', 'free'),
             'refunds_enabled_by_default' => (bool) env('EVENTS_REFUNDS_ENABLED_BY_DEFAULT', false),
             'refund_self_service_hours' => (int) env('EVENTS_REFUND_SELF_SERVICE_HOURS', 48),
         ],
