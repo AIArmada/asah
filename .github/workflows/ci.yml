@@ -32,7 +32,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      COMMERCE_REF: 68f9fa653ea2f6d61ba1da507d3cd21702b71cad
+      COMMERCE_REF: ea142e10b651f8a470b26e9b44a47d4f514f64de
       APP_ENV: testing
       LOG_CHANNEL: stderr
       LOG_LEVEL: error
