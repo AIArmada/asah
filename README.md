@@ -64,7 +64,7 @@ The public website is currently English-only. Set `ASAH_CONTACT_EMAIL` to the ad
 
        php artisan test
 
-CI verifies the locked dependency installation, production frontend build, JavaScript regression tests, and the PHP suite on both SQLite and PostgreSQL 17. PostgreSQL uses an isolated ephemeral test database. To run locally against PostgreSQL, set `DB_CONNECTION=pgsql` and the connection variables for a dedicated disposable test database before running the suite. Never use the production database.
+CI verifies the locked dependency installation, production frontend build, JavaScript regression tests, and the PHP 8.6 suite on PostgreSQL 19. PostgreSQL uses an isolated ephemeral test database. To run locally against PostgreSQL, set `DB_CONNECTION=pgsql` and the connection variables for a dedicated disposable test database before running the suite. Never use the production database.
 
 The PostgreSQL session timezone follows `APP_TIMEZONE` (default UTC), matching Laravel's datetime serialization. Keep this setting consistent across web, worker and scheduler processes. Existing timestamps written under mismatched session and application timezones may require a separate data audit; this change does not rewrite existing rows.
 
