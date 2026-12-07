@@ -41,7 +41,6 @@ return [
     ],
 
     'database' => [
-        'json_column_type' => env('EVENTS_JSON_COLUMN_TYPE', 'jsonb'),
         'tables' => [
             'events' => env('EVENTS_TABLE_EVENTS', $tablePrefix . 'events'),
             'event_occurrences' => env('EVENTS_TABLE_OCCURRENCES', $tablePrefix . 'event_occurrences'),
@@ -126,6 +125,7 @@ return [
             'default_registration_mode' => env('EVENTS_DEFAULT_REGISTRATION_MODE', 'required'),
             'auto_issue_passes_for_free' => env('EVENTS_AUTO_ISSUE_PASSES_FOR_FREE', true),
             'auto_derive_pricing_from_ticket_types' => env('EVENTS_AUTO_DERIVE_PRICING', true),
+            'default_pricing_mode' => env('EVENTS_DEFAULT_PRICING_MODE', 'free'),
             'open_door_mode' => env('EVENTS_OPEN_DOOR_MODE', 'block'),
         ],
         'enforce_scope_capacity_on_paid_registrations' => (bool) env('EVENTS_ENFORCE_SCOPE_CAPACITY_PAID', false),
