@@ -86,13 +86,13 @@ class Checkout extends Component
     }
 
     #[Computed]
-    public function total(): float
+    public function totalMinor(): int
     {
         $session = $this->session;
 
         $cents = $session instanceof EventOccurrence ? OccurrenceBooking::priceCents($session) : null;
 
-        return $cents === null ? 0.0 : ($cents / 100) * $this->pax;
+        return ($cents ?? 0) * $this->pax;
     }
 
     #[Computed]

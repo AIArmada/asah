@@ -100,8 +100,8 @@
                             <div><span><x-ui.icon name="map-pin" :size="14" /> Location</span><strong>{{ \App\Support\OccurrenceBooking::location($session) }}</strong></div>
                         </div>
                         <div class="as-summary__total">
-                            <span>RM {{ number_format(($priceCents ?? 0) / 100, 2) }} × {{ $pax }} {{ $pax === 1 ? 'participant' : 'participants' }}</span>
-                            <strong>RM {{ number_format($this->total, 2) }}</strong>
+                            <span>RM {{ \AIArmada\CommerceSupport\Support\MoneyFormatter::decimalFromMinor($priceCents ?? 0, 'MYR') }} × {{ $pax }} {{ $pax === 1 ? 'participant' : 'participants' }}</span>
+                            <strong>RM {{ \AIArmada\CommerceSupport\Support\MoneyFormatter::decimalFromMinor($this->totalMinor, 'MYR') }}</strong>
                         </div>
                         <button type="submit" form="checkout-form" wire:loading.attr="disabled" wire:target="submit" class="as-btn as-btn--primary as-btn--block">
                             <span wire:loading.remove wire:target="submit">{{ $isFree ? 'Confirm your place' : 'Pay and confirm your place' }}</span>
