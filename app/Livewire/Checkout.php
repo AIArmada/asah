@@ -6,6 +6,7 @@ namespace App\Livewire;
 
 use AIArmada\Cart\Runtime\CartManagerInterface;
 use AIArmada\Checkout\Facades\Checkout as CheckoutFacade;
+use AIArmada\Checkout\Persistence\CheckoutSessionStore;
 use AIArmada\Events\Features\Commerce\Actions\AddEventTicketTypeToCartAction;
 use AIArmada\Events\Exceptions\EventCapacityExceededException;
 use AIArmada\Events\Features\Catalog\Models\Event;
@@ -207,7 +208,7 @@ class Checkout extends Component
             [$firstName, $lastName] = $this->splitName($data['name']);
 
             $checkoutSession = CheckoutFacade::startCheckout($cartId);
-            $checkoutSession->update([
+            CheckoutSessionStore::persist($checkoutSession, [
                 'billing_data' => [
                     'first_name' => $firstName,
                     'last_name' => $lastName,

@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use AIArmada\Events\Features\Catalog\Actions\CreateEventOccurrenceAction;
+use AIArmada\Events\Features\Catalog\Actions\UpdateEventOccurrenceAction;
 use AIArmada\Events\Features\Catalog\Models\Event;
 use AIArmada\Events\Features\Catalog\Models\EventOccurrence;
 use AIArmada\Events\Features\Commerce\Actions\EnsureTicketTypeForOccurrenceAction;
@@ -314,9 +316,12 @@ class DatabaseSeeder extends Seeder
                     ->where('metadata->seed_key', $seedKey)
                     ->first();
 
-                $occurrence = $existing instanceof EventOccurrence
-                    ? tap($existing)->update($attributes)
-                    : $event->occurrences()->create($attributes);
+                if ($existing instanceof EventOccurrence) {
+                    unset($attributes['status']);
+                    $occurrence = app(UpdateEventOccurrenceAction::class)->handle($existing, $attributes)['occurrence'];
+                } else {
+                    $occurrence = app(CreateEventOccurrenceAction::class)->handle($event, $attributes);
+                }
 
                 if ($priceCents !== null) {
                     app(EnsureTicketTypeForOccurrenceAction::class)->handle(

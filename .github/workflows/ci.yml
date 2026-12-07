@@ -116,8 +116,5 @@ jobs:
       - name: Frontend regression tests
         run: node --test tests/js/*.test.mjs
 
-      - name: Commerce source inventory (temporary audit)
-        run: php tools/commerce-source-inventory.php
-
       - name: PostgreSQL tests
         run: composer test
