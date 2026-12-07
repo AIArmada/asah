@@ -1680,7 +1680,10 @@ it('displays exact ticket prices including sen consistently across public bookin
     $this->get(route('home'))->assertOk()->assertSee('RM 590.50');
     $this->get(route('courses.show', $event->slug))->assertOk()->assertSee('RM 590.50');
     Livewire::test(CourseCatalog::class)->assertSee('RM 590.50');
-    Livewire::test(Checkout::class, ['occurrence' => $session->getKey()])->assertSee('RM 590.50');
+    Livewire::test(Checkout::class, ['occurrence' => $session->getKey()])
+        ->assertSee('RM 590.50')
+        ->set('pax', 3)
+        ->assertSee('RM 1,771.50');
 });
 
 it('syncs the public ticket price when an event price changes', function (): void {
