@@ -532,6 +532,7 @@ it('loads only the display attributes and first eligible ticket for each homepag
                 && $sessions->every(fn ($session): bool => ! array_key_exists('description', $session->event->getAttributes())
                     && ! array_key_exists('metadata', $session->event->getAttributes())
                     && ! array_key_exists('ends_at', $session->getAttributes())
+                    && array_key_exists('status', $session->getAttributes())
                     && array_key_exists('blocking_participant_count', $session->getAttributes())
                     && $session->ticketTypes->count() === 1
                     && \App\Support\OccurrenceBooking::priceCents($session) === 59000);
@@ -779,6 +780,7 @@ it('loads only display fields and the selected ticket for every public course se
         ->assertViewHas('sessions', function ($sessions) use ($first, $second): bool {
             return $sessions->modelKeys() === [$first->getKey(), $second->getKey()]
                 && $sessions->every(fn ($session): bool => ! array_key_exists('ends_at', $session->getAttributes())
+                    && array_key_exists('status', $session->getAttributes())
                     && array_key_exists('blocking_participant_count', $session->getAttributes())
                     && $session->ticketTypes->count() === 1
                     && \App\Support\OccurrenceBooking::priceCents($session) === 59000);

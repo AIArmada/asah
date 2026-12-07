@@ -63,7 +63,7 @@ class TrainingController extends Controller
             ->map(fn ($event): EventPresenter => new EventPresenter($event));
 
         $upcomingSessions = EventOccurrence::query()
-            ->select(['id', 'event_id', 'starts_at', 'capacity', 'metadata'])
+            ->select(['id', 'event_id', 'starts_at', 'status', 'capacity', 'metadata'])
             ->with([
                 'event:id,title',
                 'ticketTypes' => EventPresenter::constrainDisplayTicket(...),
