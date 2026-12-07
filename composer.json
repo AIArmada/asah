@@ -38,7 +38,7 @@
         }
     ],
     "require": {
-        "php": "^8.5",
+        "php": "^8.6",
         "aiarmada/cart": "dev-main",
         "aiarmada/checkout": "dev-main",
         "aiarmada/chip": "dev-main",
