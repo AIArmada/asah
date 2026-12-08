@@ -532,6 +532,7 @@ it('loads only the display attributes and first eligible ticket for each homepag
                 && $sessions->every(fn ($session): bool => ! array_key_exists('description', $session->event->getAttributes())
                     && ! array_key_exists('metadata', $session->event->getAttributes())
                     && ! array_key_exists('ends_at', $session->getAttributes())
+                    && array_key_exists('status', $session->getAttributes())
                     && array_key_exists('blocking_participant_count', $session->getAttributes())
                     && $session->ticketTypes->count() === 1
                     && \App\Support\OccurrenceBooking::priceCents($session) === 59000);
@@ -779,6 +780,7 @@ it('loads only display fields and the selected ticket for every public course se
         ->assertViewHas('sessions', function ($sessions) use ($first, $second): bool {
             return $sessions->modelKeys() === [$first->getKey(), $second->getKey()]
                 && $sessions->every(fn ($session): bool => ! array_key_exists('ends_at', $session->getAttributes())
+                    && array_key_exists('status', $session->getAttributes())
                     && array_key_exists('blocking_participant_count', $session->getAttributes())
                     && $session->ticketTypes->count() === 1
                     && \App\Support\OccurrenceBooking::priceCents($session) === 59000);
@@ -1678,7 +1680,10 @@ it('displays exact ticket prices including sen consistently across public bookin
     $this->get(route('home'))->assertOk()->assertSee('RM 590.50');
     $this->get(route('courses.show', $event->slug))->assertOk()->assertSee('RM 590.50');
     Livewire::test(CourseCatalog::class)->assertSee('RM 590.50');
-    Livewire::test(Checkout::class, ['occurrence' => $session->getKey()])->assertSee('RM 590.50');
+    Livewire::test(Checkout::class, ['occurrence' => $session->getKey()])
+        ->assertSee('RM 590.50')
+        ->set('pax', 3)
+        ->assertSee('RM 1,771.50');
 });
 
 it('syncs the public ticket price when an event price changes', function (): void {

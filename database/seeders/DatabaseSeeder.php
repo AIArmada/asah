@@ -2,12 +2,16 @@
 
 namespace Database\Seeders;
 
+use AIArmada\Events\Contracts\EventLifecycleWorkflow;
+use AIArmada\Events\Features\Catalog\Actions\CreateEventOccurrenceAction;
+use AIArmada\Events\Features\Catalog\Actions\UpdateEventOccurrenceAction;
 use AIArmada\Events\Features\Catalog\Models\Event;
 use AIArmada\Events\Features\Catalog\Models\EventOccurrence;
 use AIArmada\Events\Features\Commerce\Actions\EnsureTicketTypeForOccurrenceAction;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
@@ -256,19 +260,20 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($courses as $courseData) {
-            $sessions = $courseData['sessions'];
-            unset($courseData['sessions']);
+            DB::transaction(function () use ($courseData): void {
+                $sessions = $courseData['sessions'];
+                unset($courseData['sessions']);
 
-            $priceCents = isset($courseData['price_per_pax']) ? (int) round($courseData['price_per_pax'] * 100) : null;
+                $priceCents = isset($courseData['price_per_pax']) ? (int) round($courseData['price_per_pax'] * 100) : null;
 
-            $event = Event::query()->updateOrCreate(
-                ['slug' => $courseData['slug']],
-                [
+                $event = Event::query()->firstOrNew(['slug' => $courseData['slug']]);
+                $publish = ! $event->exists && ($courseData['is_published'] ?? false);
+
+                $event->fill([
                     'title' => $courseData['title'],
                     'summary' => $courseData['short_description'],
                     'description' => $courseData['description'],
                     'type' => 'course',
-                    'status' => ($courseData['is_published'] ?? false) ? 'published' : 'draft',
                     'visibility' => 'public',
                     'timezone' => 'Asia/Kuala_Lumpur',
                     'pricing_mode' => 'paid',
@@ -284,54 +289,67 @@ class DatabaseSeeder extends Seeder
                         'outcomes' => $courseData['outcomes'] ?? [],
                         'gallery' => $courseData['gallery'] ?? [],
                     ],
-                ],
-            );
+                ]);
 
-            foreach ($sessions as $index => $session) {
-                $seedKey = $courseData['slug'].'-'.$index;
-
-                $attributes = [
-                    'title' => $courseData['title'].' — '.$session['starts_at']->format('d M Y'),
-                    'slug' => $seedKey,
-                    'status' => 'scheduled',
-                    'visibility' => 'public',
-                    'capacity' => $session['capacity'] ?? 20,
-                    'starts_at' => $session['starts_at'],
-                    'ends_at' => $session['ends_at'] ?? null,
-                    'timezone' => 'Asia/Kuala_Lumpur',
-                    'pricing_mode' => 'paid',
-                    'registration_mode' => 'required',
-                    'metadata' => [
-                        'seed_key' => $seedKey,
-                        'mode' => $session['mode'] ?? 'online',
-                        'location' => $session['location'] ?? null,
-                        'meeting_url' => $session['meeting_url'] ?? null,
-                    ],
-                ];
-
-                $existing = EventOccurrence::query()
-                    ->where('event_id', $event->getKey())
-                    ->where('metadata->seed_key', $seedKey)
-                    ->first();
-
-                $occurrence = $existing instanceof EventOccurrence
-                    ? tap($existing)->update($attributes)
-                    : $event->occurrences()->create($attributes);
-
-                if ($priceCents !== null) {
-                    app(EnsureTicketTypeForOccurrenceAction::class)->handle(
-                        'occurrence',
-                        (string) $occurrence->getKey(),
-                        [
-                            'name' => $courseData['title'].' — Standard',
-                            'price' => $priceCents,
-                            'currency' => 'MYR',
-                            'quota' => $session['capacity'] ?? 20,
-                            'max_quantity' => $session['capacity'] ?? 20,
-                        ],
-                    );
+                if (! $event->exists) {
+                    $event->status = $publish ? 'scheduled' : 'draft';
                 }
-            }
+
+                $event->save();
+
+                foreach ($sessions as $index => $session) {
+                    $seedKey = $courseData['slug'].'-'.$index;
+
+                    $attributes = [
+                        'title' => $courseData['title'].' — '.$session['starts_at']->format('d M Y'),
+                        'slug' => $seedKey,
+                        'status' => 'scheduled',
+                        'visibility' => 'public',
+                        'capacity' => $session['capacity'] ?? 20,
+                        'starts_at' => $session['starts_at'],
+                        'ends_at' => $session['ends_at'] ?? null,
+                        'timezone' => 'Asia/Kuala_Lumpur',
+                        'pricing_mode' => 'paid',
+                        'registration_mode' => 'required',
+                        'metadata' => [
+                            'seed_key' => $seedKey,
+                            'mode' => $session['mode'] ?? 'online',
+                            'location' => $session['location'] ?? null,
+                            'meeting_url' => $session['meeting_url'] ?? null,
+                        ],
+                    ];
+
+                    $existing = EventOccurrence::query()
+                        ->where('event_id', $event->getKey())
+                        ->where('metadata->seed_key', $seedKey)
+                        ->first();
+
+                    if ($existing instanceof EventOccurrence) {
+                        unset($attributes['status']);
+                        $occurrence = app(UpdateEventOccurrenceAction::class)->handle($existing, $attributes)['occurrence'];
+                    } else {
+                        $occurrence = app(CreateEventOccurrenceAction::class)->handle($event, $attributes);
+                    }
+
+                    if ($priceCents !== null) {
+                        app(EnsureTicketTypeForOccurrenceAction::class)->handle(
+                            'occurrence',
+                            (string) $occurrence->getKey(),
+                            [
+                                'name' => $courseData['title'].' — Standard',
+                                'price' => $priceCents,
+                                'currency' => 'MYR',
+                                'quota' => $session['capacity'] ?? 20,
+                                'max_quantity' => $session['capacity'] ?? 20,
+                            ],
+                        );
+                    }
+                }
+
+                if ($publish) {
+                    app(EventLifecycleWorkflow::class)->publish((string) $event->getKey());
+                }
+            });
         }
 
         $this->call(TrainingEventSeeder::class);

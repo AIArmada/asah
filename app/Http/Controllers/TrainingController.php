@@ -63,7 +63,7 @@ class TrainingController extends Controller
             ->map(fn ($event): EventPresenter => new EventPresenter($event));
 
         $upcomingSessions = EventOccurrence::query()
-            ->select(['id', 'event_id', 'starts_at', 'capacity', 'metadata'])
+            ->select(['id', 'event_id', 'starts_at', 'status', 'capacity', 'metadata'])
             ->with([
                 'event:id,title',
                 'ticketTypes' => EventPresenter::constrainDisplayTicket(...),
@@ -72,7 +72,7 @@ class TrainingController extends Controller
             ->whereIn('status', ['scheduled', 'published', 'live'])
             ->where('visibility', 'public')
             ->where('starts_at', '>', now())
-            ->whereHas('event', fn (Builder $query) => $query->where('status', 'published')->public())
+            ->whereHas('event', fn (Builder $query) => $query->published()->public())
             ->whereHas('ticketTypes', OccurrenceBooking::constrainEligibleTickets(...))
             ->orderBy('starts_at')
             ->orderBy('id')

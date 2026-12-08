@@ -41,7 +41,6 @@ return [
     ],
 
     'database' => [
-        'json_column_type' => env('EVENTS_JSON_COLUMN_TYPE', 'jsonb'),
         'tables' => [
             'events' => env('EVENTS_TABLE_EVENTS', $tablePrefix . 'events'),
             'event_occurrences' => env('EVENTS_TABLE_OCCURRENCES', $tablePrefix . 'event_occurrences'),
@@ -130,6 +129,7 @@ return [
         ],
         'enforce_scope_capacity_on_paid_registrations' => (bool) env('EVENTS_ENFORCE_SCOPE_CAPACITY_PAID', false),
         'commerce' => [
+            'default_pricing_mode' => env('EVENTS_DEFAULT_PRICING_MODE', 'free'),
             'refunds_enabled_by_default' => (bool) env('EVENTS_REFUNDS_ENABLED_BY_DEFAULT', false),
             'refund_self_service_hours' => (int) env('EVENTS_REFUND_SELF_SERVICE_HOURS', 48),
         ],

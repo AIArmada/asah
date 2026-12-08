@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use AIArmada\CommerceSupport\Support\MoneyFormatter;
 use AIArmada\Events\Features\Catalog\Models\EventOccurrence;
 use AIArmada\Ticketing\Features\TicketTypes\Models\TicketType;
 use Illuminate\Database\Eloquent\Builder;
@@ -117,7 +118,8 @@ final class OccurrenceBooking
     {
         $ticket = self::ticketType($occurrence);
 
-        return self::maximumParticipants($ticket, self::displayRemainingSlots($occurrence)) >= self::minimumParticipants($ticket);
+        return self::acceptsBookings($occurrence)
+            && self::maximumParticipants($ticket, self::displayRemainingSlots($occurrence)) >= self::minimumParticipants($ticket);
     }
 
     public static function priceLabel(EventOccurrence $occurrence): string
@@ -129,14 +131,19 @@ final class OccurrenceBooking
     {
         return $cents === null
             ? 'Price to be announced'
-            : 'RM '.number_format($cents / 100, $cents % 100 === 0 ? 0 : 2);
+            : 'RM '.MoneyFormatter::decimalFromMinor($cents, 'MYR', $cents % 100 === 0 ? 0 : 2);
     }
 
     public static function isBookable(EventOccurrence $occurrence, int $requestedSeats = 1): bool
     {
-        return $requestedSeats >= 1
-            && self::acceptsBookings($occurrence)
-            && self::remainingSlots($occurrence) >= $requestedSeats;
+        if (! self::acceptsBookings($occurrence)) {
+            return false;
+        }
+
+        $ticket = self::ticketType($occurrence);
+
+        return $requestedSeats >= self::minimumParticipants($ticket)
+            && $requestedSeats <= self::maximumParticipants($ticket, self::remainingSlots($occurrence));
     }
 
     public static function acceptsBookings(EventOccurrence $occurrence): bool

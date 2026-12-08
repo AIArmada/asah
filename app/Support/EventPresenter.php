@@ -33,7 +33,7 @@ final readonly class EventPresenter
             ->where('slug', $slug)
             ->with(['occurrences' => function (Relation $query): void {
                 self::constrainUpcomingOccurrences($query);
-                $query->select(['id', 'event_id', 'starts_at', 'capacity', 'metadata'])
+                $query->select(['id', 'event_id', 'starts_at', 'status', 'capacity', 'metadata'])
                     ->withSum(['registrations as blocking_participant_count' => fn (Builder $registrationQuery) => $registrationQuery->whereIn('status', config('events.lifecycle.registration.capacity_blocking_statuses'))], 'total_participants');
             }])
             ->first();
@@ -44,7 +44,7 @@ final readonly class EventPresenter
     /** @return Builder<Event> */
     public static function activeQuery(): Builder
     {
-        return Event::query()->where('status', 'published')->public();
+        return Event::query()->published()->public();
     }
 
     /** @return Builder<Event> */
